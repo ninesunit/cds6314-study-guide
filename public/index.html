@@ -13,17 +13,21 @@
 <meta name="claude:search" content="A mobile-friendly study guide for a university data mining midterm covering data mining concepts, exploring data, data preprocessing and association rule mining. Readers study illustrated notes, a formula sheet and flashcards, answer an interactive question bank, sit timed sample tests and check answers with built-in calculators. Also called a revision site, exam prep or practice test.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f5d8a'/%3E%3Ctext x='32' y='42' font-size='28' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EDM%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="css/style.css?v=1797586708">
+<link rel="stylesheet" href="css/style.css?v=1797587438">
 </head>
 <body>
 <header class="topbar">
   <button class="iconbtn" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="brand">CDS6314 Midterm <small>· Topics 1–4</small></div>
+  <button class="iconbtn qvbtn" id="qvBtn" aria-label="Quick view: show only main points" title="Quick view: main points only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="19" cy="6" r="1.5" fill="currentColor"/></svg></button>
+  <button class="iconbtn" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <button class="iconbtn" id="topBtn" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 </header>
 <div class="scrim" id="scrim"></div>
+<div class="searchwrap" id="searchWrap" role="dialog" aria-label="Search"><div class="searchbox"><div class="row"><input type="search" id="searchIn" placeholder="Search e.g. lift, IQR, binning, CRISP-DM…" autocomplete="off" enterkeyhint="search"><button class="btn" id="searchClose" style="min-height:44px">Close</button></div><div class="res" id="searchRes"><div class="hint">Type a keyword. Results come from the notes, formula sheet, code page, flashcards and question bank.</div></div></div></div>
 <div class="layout">
 <nav class="sidebar" id="sidebar" aria-label="Sections">
+  <button class="sidesearch" id="sideSearch" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search notes &amp; questions…</button>
   <div class="navgroup">Start</div>
   <a class="nav" href="#home" data-page="home"><span class="dot" style="background:var(--accent)"></span>Home &amp; test info</a>
   <div class="navgroup">Study notes</div>
@@ -98,15 +102,19 @@
 <p class="small muted">Lectures 5 (Advanced Frequent Pattern Mining) and 6 (Classification) are not in this guide because you said the test covers topics 1–4.</p>
 </section>
 
-<section class="page" id="page-t1">
+<section class="page topic" id="page-t1">
 <div class="hero t1">
   <div class="kicker">Topic 1 · Lecture 1</div>
   <h1>Data Mining Concepts</h1>
   <p>Mostly definitions and "explain / list / give an example" questions, which makes it common MCQ and discussion material.</p>
   <div class="toc"><a href="#t1-what">What is DM</a><a href="#t1-motiv">Motivation &amp; uses</a><a href="#t1-kdd">KDD process</a><a href="#t1-models">CRISP-DM &amp; SEMMA</a><a href="#t1-arch">Architecture &amp; BI</a><a href="#t1-data">Kinds of data</a><a href="#t1-func">Functionalities</a><a href="#t1-interest">Interestingness</a><a href="#t1-issues">Major issues</a></div>
 </div>
+<div class="must" data-auto><span class="ttl">Must know for the test</span><ol><li>Data mining = finding <b>interesting</b> patterns: <b>non-trivial, implicit, previously unknown, potentially useful</b>.</li><li>It is <b>inductive</b> (data → generalisation). SQL queries and expert systems are <b>not</b> data mining.</li><li>Know the <b>KDD steps</b>, and that <b>cleaning/preprocessing ≈ 60%</b> of the effort.</li><li>Know <b>CRISP-DM</b> (6 phases, open standard) vs <b>SEMMA</b> (SAS: Sample, Explore, Modify, Model, Assess).</li><li>Know the <b>functionalities</b>: characterization, discrimination, association, classification/prediction, clustering, outlier, trend.</li><li>Interestingness: <b>objective</b> (support, confidence) vs <b>subjective</b> (unexpectedness, novelty, actionability).</li></ol></div>
+
 
 <h2 id="t1-what">1.1 What is data mining?</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Data mining means <b>digging useful, hidden patterns out of big data</b>.</li><li>It works <b>bottom-up (inductive)</b>: look at lots of data, then generalise.</li><li>Just looking something up with a query is <b>not</b> data mining.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 12</span>Data mining (knowledge discovery in databases): Extraction of interesting information or patterns (<b>non-trivial, implicit, previously unknown, and potentially useful</b>) from data in large databases.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 13</span>Data mining is <b>inductive</b> (bottom-up reasoning, from observations to generalizations). What is not data mining? (Deductive) query processing. Expert systems or small statistical programs.</blockquote>
+
 <div class="callout"><span class="ttl">Definition (learn this word for word)</span>
 Data mining (knowledge discovery in databases, KDD) is the <b>extraction of interesting information or patterns</b> from data in large databases. The patterns must be <b>non-trivial, implicit, previously unknown and potentially useful</b>.</div>
 <p><b>Other names:</b> knowledge discovery (mining) in databases (KDD), knowledge extraction, data/pattern analysis, data archaeology, data dredging, information harvesting, business intelligence.</p>
@@ -132,6 +140,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 <div class="cap">The key exam distinction: DM discovers patterns you didn't already know.</div></div>
 
 <h2 id="t1-motiv">1.2 Why data mining? Motivation and applications</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>We have <b>too much data</b>, and SQL, simple statistics and human experts can't find everything.</li><li>Data mining helps in <b>market analysis, risk analysis and fraud detection</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 14</span>Data explosion problem: Too much data. (From database to data warehouse). Limitations of SQL commands, statistical presentations. Limitations of experts' knowledge in certain areas.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 21</span>Fraud detection approach: Use <b>historical data</b> to build models of fraudulent behavior and use data mining to help identify similar instances.</blockquote>
+
 <ul>
 <li><b>Data explosion problem</b>: there's far too much data (it has grown from databases into data warehouses). We are "data rich but information poor".</li>
 <li><b>Limitations of SQL commands and statistical presentations</b>: they only answer questions you already thought to ask.</li>
@@ -148,6 +158,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 </table></div>
 
 <h2 id="t1-kdd">1.3 Data mining as a step in the KDD process</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Data mining is only <b>one step</b> inside the bigger <b>KDD process</b>.</li><li>Order: <b>clean → integrate → select → transform → mine → evaluate → present</b>.</li><li>Cleaning and preprocessing is the <b>biggest job (≈60%)</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 25</span>Data mining: the <b>core of knowledge discovery process</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 26</span>Data cleaning and preprocessing (<b>may take 60% of effort!</b>)</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 51</span>A KDD process includes data cleaning, data integration, data selection, data transformation, data mining, pattern evaluation and knowledge presentation.</blockquote>
+
 <p>Data mining is the <b>core</b> of the knowledge discovery process, but it's only one step of it.</p>
 <div class="figure">
 <svg viewBox="0 0 700 250" role="img" aria-label="KDD process">
@@ -186,6 +198,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 <div class="callout tip"><span class="ttl">Summary-slide version (a 7-step list)</span>Data cleaning, data integration, data selection, data transformation, data mining, pattern evaluation, knowledge presentation. If a question asks for "the KDD steps", this is the shortest correct list.</div>
 
 <h2 id="t1-models">1.4 Process models: CRISP-DM and SEMMA</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>CRISP-DM</b> has 6 phases, from <b>business understanding</b> to <b>deployment</b>, and is an open standard.</li><li><b>SEMMA</b> comes from <b>SAS</b>: <b>Sample, Explore, Modify, Model, Assess</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 28</span>CRISP-DM: <b>Cross-Industry Standard Process for Data Mining</b>. Open standard process model of data mining lifecycle.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 29</span>SEMMA: SAS Institute definition of data mining. <b>Sample, Explore, Modify, Model, Assess</b>.</blockquote>
+
 <div class="grid two">
 <div class="figure" style="margin:0">
 <svg viewBox="0 0 320 300" role="img" aria-label="CRISP-DM cycle">
@@ -227,6 +241,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 <li>Both are <b>iterative</b>, and both put heavy weight on data preparation (CRISP-DM "Data preparation" ≈ SEMMA "Modify").</li></ul></div>
 
 <h2 id="t1-arch">1.5 Architecture of a typical data mining system, and BI</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>A DM system has layers: <b>data sources → DB/warehouse server → mining engine → pattern evaluation → user interface</b>, guided by a <b>knowledge base</b>.</li><li>Start any DM project by asking <b>what you want to achieve</b>, what data you need, which functionality fits, and how to make the results <b>actionable</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 32</span>Clarity of the main aim will drive subsequent processes towards gaining <b>interesting and actionable insights</b>.</blockquote>
+
 <div class="grid two">
 <div class="figure" style="margin:0">
 <svg viewBox="0 0 300 330" role="img" aria-label="Typical data mining system architecture">
@@ -274,6 +290,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 </svg></div>
 
 <h2 id="t1-data">1.6 What kinds of data can be mined?</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>DM works on many kinds of data: <b>relational, warehouse, transactional</b>, and also spatial, time-series, text, multimedia and the WWW.</li><li>Watch the three time-related types: <b>time-series</b> (regular times), <b>sequence</b> (ordered events), <b>temporal</b> (table + time attribute).</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 33</span>Data warehouses (repository, from multiple sources) ... Spatial databases (relating to space: geographic DB). <b>Time-series data</b> (data collected hr, daily, weekly), <b>sequence database</b> (sequence of ordered events), and <b>temporal data</b> (relational data with time attribute).</blockquote>
+
 <div class="tablewrap"><table>
 <tr><th>Repository</th><th>Notes / example</th></tr>
 <tr><td>Relational databases</td><td>Tables of rows (tuples) and columns (attributes), e.g. customer table</td></tr>
@@ -291,6 +309,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 <div class="callout tip"><span class="ttl">Don't mix these up</span><b>Time-series</b> = values at regular time intervals. <b>Sequence</b> = ordered events (no fixed time step needed). <b>Temporal</b> = ordinary relational data plus a time attribute.</div>
 
 <h2 id="t1-func">1.7 Data mining functionalities (what kinds of patterns)</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Characterization</b> = describe ONE class. <b>Discrimination</b> = COMPARE classes.</li><li><b>Association</b> = what happens together (support and confidence).</li><li><b>Classification</b> = predict a label from <b>training data</b>. <b>Prediction</b> = predict a <b>number</b>.</li><li><b>Clustering</b> = make groups when there are <b>no labels</b>. <b>Outlier</b> = the odd one out (fraud).</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 34</span><b>Data characterization</b>: refers to a summarization of the general characteristics or features of a target class of data. <b>Data discrimination</b>: refers to a comparison of the general features of target class data objects with the general features of objects from one or set of contrasting classes.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 37</span><b>Classification</b>: predict the class label given new observation. <b>Prediction</b>: predict some unknown or missing numerical values.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 39</span>Class label is unknown: Group data to form new classes ... Clustering based on the principle: <b>maximizing the intra-class similarity and minimizing interclass similarity</b>.</blockquote>
+
 <div class="figure">
 <svg viewBox="0 0 680 260" role="img" aria-label="Map of data mining functionalities">
   <rect x="265" y="105" width="150" height="50" rx="25" style="fill:var(--t1);fill-opacity:.22;stroke:var(--t1)" stroke-width="2"/><text x="340" y="127" text-anchor="middle" font-weight="700">DM</text><text x="340" y="145" text-anchor="middle" font-weight="700">functionalities</text>
@@ -366,6 +386,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 </table></div>
 
 <h2 id="t1-interest">1.8 Are all patterns interesting?</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Not every pattern found is worth keeping. A good pattern is <b>understandable, valid, useful and novel</b>.</li><li><b>Objective</b> measures use numbers (support, confidence). <b>Subjective</b> measures use the user's opinion (unexpected, new, actionable).</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 42</span>A pattern is interesting if: It is <b>easily understood</b> by humans. It is <b>valid</b> on new or test data with some degree of certainty. It is <b>potentially useful</b>. It is <b>novel</b>. It validates a hypothesis that the user sought to confirm.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 43</span><b>Objective</b>: Based on statistics and structures of patterns, e.g. support and confidence ... <b>Subjective</b>: Based on user's belief in the data, e.g. unexpectedness, novelty, actionability.</blockquote>
+
 <p>No. A DM system can generate thousands of patterns. A pattern is <b>interesting</b> if it is:</p>
 <ol><li><b>easily understood</b> by humans,</li><li><b>valid</b> on new or test data with some degree of certainty,</li><li><b>potentially useful</b>,</li><li><b>novel</b>, or</li><li>it <b>validates a hypothesis</b> the user wanted to confirm.</li></ol>
 <p>An interesting pattern represents <b>knowledge</b>.</p>
@@ -384,6 +406,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 </table></div>
 
 <h2 id="t1-issues">1.9 Major issues in data mining</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>There are 5 groups of issues: <b>methodology, user interaction, performance/scalability, data types, applications &amp; social impact</b>.</li><li>Remember <b>noise &amp; incomplete data</b>, the <b>interestingness problem</b>, <b>scalability</b>, the <b>knowledge fusion problem</b> and <b>privacy</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 47</span>Handling noise and incomplete data. Pattern evaluation: <b>the interestingness problem</b>. Not all patterns are interesting.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 49</span>Integration of the discovered knowledge with existing knowledge: A <b>knowledge fusion problem</b>. Protection of data <b>security, integrity, and privacy</b>.</blockquote>
+
 <div class="grid two">
 <div class="card"><h4 style="margin-top:0">1. Mining methodology</h4><ul class="small"><li>Mining different kinds of knowledge</li><li>Mining in multi-dimensional space</li><li>Handling <b>noise and incomplete data</b></li><li>Pattern evaluation: the <b>interestingness problem</b></li></ul></div>
 <div class="card"><h4 style="margin-top:0">2. User interaction</h4><ul class="small"><li>Interactive mining with user interfaces</li><li>Incorporating <b>background knowledge</b></li><li>Expressing and <b>visualising</b> results</li></ul></div>
@@ -400,15 +424,19 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 <div class="pager"><a class="btn" href="#home">← Home</a><a class="btn primary next" href="#t2">Topic 2 →</a></div>
 </section>
 
-<section class="page" id="page-t2">
+<section class="page topic" id="page-t2">
 <div class="hero t2">
   <div class="kicker">Topic 2 · Lecture 2 · Tutorial 2</div>
   <h1>Getting to Know Your Data</h1>
   <p>The most calculation-heavy topic. Practise every worked example with a calculator until you can do it without looking.</p>
   <div class="toc"><a href="#t2-sets">Data set types</a><a href="#t2-attr">Attribute types</a><a href="#t2-central">Mean / median / mode</a><a href="#t2-spread">Variance &amp; SD</a><a href="#t2-box">Quartiles &amp; boxplot</a><a href="#t2-plots">Graphs</a><a href="#t2-prox">Similarity &amp; distance</a><a href="#t2-num">Minkowski</a><a href="#t2-bin">Binary &amp; Jaccard</a><a href="#t2-cat">Nominal / ordinal / ratio</a><a href="#t2-cos">Cosine, Hamming, edit</a></div>
 </div>
+<div class="must" data-auto><span class="ttl">Must know for the test</span><ol><li>Attribute types: <b>nominal, binary (symmetric/asymmetric), ordinal, interval, ratio</b>. Interval has <b>no true zero</b>.</li><li>Central tendency: <b>mean</b> (weighted, trimmed), <b>median</b> (incl. grouped formula), <b>mode</b>.</li><li>Spread: <b>variance / SD</b> (N vs n−1), <b>quartiles, IQR = Q3 − Q1</b>, outlier = beyond <b>1.5×IQR</b>.</li><li>Plots: <b>boxplot, histogram, quantile, Q-Q, scatter</b>, and what each one shows.</li><li>Distances: <b>Minkowski</b> (Manhattan p=1, Euclidean p=2, supremum p→∞), <b>binary / Jaccard</b>, nominal, ordinal, ratio (log).</li><li><b>Cosine</b> for documents/count vectors; <b>Hamming</b> for bit strings; <b>edit distance</b> for strings.</li></ol></div>
+
 
 <h2 id="t2-sets">2.1 Types of data sets</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Data sets come as <b>records, graphs, ordered data, or spatial/image/multimedia</b>.</li><li><b>Rows = data objects</b> (samples, tuples). <b>Columns = attributes</b> (features, variables).</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 8</span><b>Dimensionality</b>: Curse of dimensionality. <b>Sparsity</b>: ... Only presence counts. <b>Resolution</b>: Patterns depend on the scale. <b>Distribution</b>: Centrality and dispersion.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 9</span>Database: <b>rows → data objects; columns → attributes</b>.</blockquote>
+
 <div class="grid two">
 <div class="card"><h4 style="margin-top:0">(1) Record data</h4><ul class="small"><li><b>Relational records</b>: a highly structured table</li><li><b>Data matrix</b>: numerical matrix, cross-tabs</li><li><b>Transaction data</b>: TID plus a list of items</li><li><b>Document data</b>: a term-frequency vector per document</li></ul></div>
 <div class="card"><h4 style="margin-top:0">(2) Graphs &amp; networks</h4><ul class="small"><li>Transportation networks</li><li>World Wide Web</li><li>Molecular structures</li><li>Social or information networks</li></ul></div>
@@ -428,6 +456,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 <li>An <b>attribute</b> is a data field representing a characteristic of a data object. Other names: dimension, <b>feature</b>, variable. In a database, <b>columns</b> are attributes.</li></ul>
 
 <h2 id="t2-attr">2.2 Attribute types (very commonly tested)</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Nominal</b> = just names. <b>Binary</b> = 2 states. <b>Ordinal</b> = has an order.</li><li><b>Interval</b> = numbers with <b>no true zero</b> (°C, year). <b>Ratio</b> = numbers <b>with a true zero</b> (Kelvin, money, counts).</li><li>IDs and zip codes are <b>nominal</b>, even though they're numbers.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 11</span><b>Nominal</b>: categories, states, or "name of things" ... ID numbers, zip codes. <b>Asymmetrical binary</b>: outcomes not equally important ... Convention: assign 1 to most important outcome. <b>Ordinal</b>: Values have a meaningful order (ranking) but magnitude between successive values is not known.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slides 12–13</span><b>Interval</b>: No true zero-point, e.g. 0°C nor 0°F does not indicate "no temperature". <b>Ratio</b>: Inherent zero-point ... (10°K is twice as high as 5°K).</blockquote>
+
 <div class="figure">
 <svg viewBox="0 0 680 250" role="img" aria-label="Attribute type tree">
   <g font-size="13" text-anchor="middle">
@@ -473,6 +503,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 </ul></div>
 
 <h2 id="t2-central">2.3 Measuring central tendency</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Mean</b> = average; it gets pulled by outliers. Use the <b>trimmed mean</b> to cut extremes.</li><li><b>Median</b> = middle value; <b>best for skewed data</b>.</li><li><b>Mode</b> = most frequent value. Data can be uni-, bi- or tri-modal.</li><li>Skew: the <b>mean moves toward the long tail</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 20</span>Trimmed mean: Chopping extreme values (reduce the effects of outlier bias) ... Avoid trimming too large a portion (such as 20%) at both ends ... **must be in numeric order</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 21</span>Median: Middle value if odd number of values, or average of the middle two values otherwise ... <b>Suitable for skewed data</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 23</span>Empirical formula: <b>mean − mode = 3×(mean − median)</b>. Under normal distribution, mean = mode = median.</blockquote>
+
 <h3>Mean</h3>
 <div class="formula">\[ \bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i \ \ (\text{sample}) \qquad \mu=\frac{\sum x}{N}\ \ (\text{population}) \]</div>
 <div class="card"><b>Worked example</b>: salaries (in $1000s): 30, 36, 47, 50, 52, 52, 56, 60, 63, 70, 70, 110
@@ -523,6 +555,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 <div class="cap">The <b>mean is pulled toward the long tail</b>. Right skew: mode &lt; median &lt; mean. Left skew: mean &lt; median &lt; mode.</div></div>
 
 <h2 id="t2-spread">2.4 Dispersion: variance and standard deviation</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Variance / SD</b> tell you how spread out the data is.</li><li>Population divides by <b>N</b>; sample divides by <b>n − 1</b>.</li><li>The <b>z-score</b> = how many SDs a value is from the mean.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 25</span>For normal distribution, you need only two parameters, <b>μ and σ²</b> ... The Standard Deviation is a measure of <b>how spread out the numbers are</b> ... Standard deviations from the mean is also called the "Standard Score", "sigma" or "z-score".</blockquote>
+
 <div class="formula">Population: \[ \sigma^2=\frac{1}{N}\sum_{i=1}^{N}(x_i-\mu)^2=\frac{1}{N}\sum x_i^2-\mu^2 \]
 Sample: \[ s^2=\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2=\frac{1}{n-1}\left[\sum x_i^2-\frac{1}{n}\Big(\sum x_i\Big)^2\right] \]
 Standard deviation = √variance.</div>
@@ -546,6 +580,8 @@ Standard deviation = √variance.</div>
 <p>For the salary data: 95% of salaries lie within μ ± 2σ = 58 ± 38.9, i.e. <b>19.1 to 96.9</b>. The person earning 110 has z = (110 − 58)/19.47 ≈ <b>2.67</b>, so they're far out in the tail.</p>
 
 <h2 id="t2-box">2.5 Quartiles, IQR, five-number summary and boxplots</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Q1</b> = 25%, <b>Q3</b> = 75%, <b>IQR = Q3 − Q1</b> (the middle half).</li><li>A boxplot draws the <b>five-number summary</b>: min, Q1, median, Q3, max.</li><li>Outlier = more than <b>1.5 × IQR</b> beyond Q1 or Q3.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 30</span>Five number summary: min, Q1, median, Q3, max ... Outlier: usually, a value <b>higher/lower than 1.5×IQR from Q3/Q1</b>.</blockquote>
+
 <ul><li><b>Q1</b> = 25th percentile, <b>Q2</b> = median, <b>Q3</b> = 75th percentile</li>
 <li><b>IQR = Q3 − Q1</b>: the spread of the middle 50% of the data</li>
 <li><b>Five-number summary</b>: min, Q1, median, Q3, max</li>
@@ -572,6 +608,8 @@ Standard deviation = √variance.</div>
 <div class="callout warn"><span class="ttl">Quartile methods differ</span>Hand-calculation methods (median of each half) and pandas' <code>df.quantile()</code> / <code>describe()</code> (linear interpolation) can give slightly different Q1/Q3. For this data pandas gives Q1 = 49.25 and Q3 = 64.75. In the test, state your method and be consistent.</div>
 
 <h2 id="t2-plots">2.6 Graphic displays</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Histogram</b> = shape of one numeric variable. <b>Bar chart</b> = compare categories.</li><li><b>Q-Q plot</b>: points on the straight line mean the data is normal or the distributions match.</li><li><b>Scatter plot</b> = relationship between 2 numeric variables (positive, negative, none).</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 31</span>Histogram are used to show distributions of variables while bar charts are used to compare variables ... <b>Bars can be reordered in bar charts but not in histograms</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 32</span>The two histograms ... may have the <b>same boxplot representation</b> ... But they have rather different data distributions.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 35</span>If the data distribution is close to normal, the plotted points will <b>lie close to a sloped straight line</b>.</blockquote>
+
 <div class="tablewrap"><table>
 <tr><th>Plot</th><th>What it shows</th><th>Use it to…</th></tr>
 <tr><td><b>Boxplot</b></td><td>Five-number summary + outliers</td><td>compare spread, spot outliers</td></tr>
@@ -613,6 +651,8 @@ Standard deviation = √variance.</div>
 <div class="cap">If the distribution is close to normal, the points lie near a straight sloped line. The slide example plots Branch 1 vs Branch 2 unit prices: the points fall below the line, so Branch 1 prices tend to be <b>lower</b>.</div></div>
 
 <h2 id="t2-prox">2.7 Similarity, dissimilarity and proximity</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Similarity</b>: higher = more alike. <b>Dissimilarity (distance)</b>: lower = more alike.</li><li><b>Data matrix</b> = objects × attributes. <b>Dissimilarity matrix</b> = objects × objects (triangle, 0 on the diagonal).</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 43</span>Similarity ... The higher value, the more alike. Often falls in the range [0,1] ... Dissimilarity ... The lower, the more alike. Minimum dissimilarity is often 0.</blockquote>
+
 <div class="grid two">
 <div class="card"><h4 style="margin-top:0">Similarity</h4><p class="small">How <b>alike</b> two objects are. <b>Higher means more alike.</b> Often in [0, 1], where 0 = no similarity and 1 = completely similar.</p></div>
 <div class="card"><h4 style="margin-top:0">Dissimilarity (distance)</h4><p class="small">How <b>different</b> two objects are. <b>Lower means more alike.</b> The minimum is usually 0. The range is [0, 1] or [0, ∞).</p></div>
@@ -626,6 +666,8 @@ Standard deviation = √variance.</div>
 </div>
 
 <h2 id="t2-num">2.8 Numeric data: Minkowski distance</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Manhattan</b> = add up the differences. <b>Euclidean</b> = straight-line distance. <b>Supremum</b> = the biggest single difference.</li><li>A <b>metric</b> must satisfy: positivity, symmetry, triangle inequality.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 48</span><b>p = 1</b>: (L1 norm) Manhattan (or city block) distance ... <b>p = 2</b>: (L2 norm) Euclidean distance ... <b>p → ∞</b>: (Lmax norm, L∞ norm) "supremum" distance: The maximum difference between any component (attribute) of the vectors.</blockquote>
+
 <div class="formula">\[ d(i,j)=\sqrt[p]{|x_{i1}-x_{j1}|^p+|x_{i2}-x_{j2}|^p+\cdots+|x_{il}-x_{jl}|^p} \quad (L_p \text{ norm}) \]</div>
 <div class="grid three">
 <div class="card"><h4 style="margin-top:0">p = 1: Manhattan (L₁)</h4><p class="small">"City block": the sum of absolute differences. \(\sum|x_{if}-x_{jf}|\). Hamming distance is L₁ on bit vectors.</p></div>
@@ -663,6 +705,8 @@ Standard deviation = √variance.</div>
 <p>A distance that satisfies all three is a <b>metric</b>. Minkowski distances are metrics. <b>Cosine similarity is non-metric.</b></p>
 
 <h2 id="t2-bin">2.9 Binary attributes: contingency table and Jaccard</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Use the q, r, s, t table: q = both 1, t = both 0.</li><li><b>Asymmetric</b> attributes (like disease tests) <b>ignore t</b>, because 0–0 matches don't count.</li><li><b>Jaccard = q / (q + r + s)</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 50</span>For asymmetric binary attributes, the two states are not equally important, such as the positive (1) and negative (0) outcomes of a disease test. Thus, <b>t is considered unimportant</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 52</span>Jim and Mary are unlikely to have a similar Disease because they have the highest dissimilarity value among the three pairs. Of the three patients, <b>Jack and Mary are the most likely to have a similar disease</b>.</blockquote>
+
 <div class="grid two">
 <div class="card"><div class="tablewrap" style="margin:0"><table>
 <tr><th></th><th colspan="2" style="text-align:center">Object j</th><th></th></tr>
@@ -693,6 +737,8 @@ Standard deviation = √variance.</div>
 <li><b>Conclusion</b>: Jack and Mary are the most likely to have a similar disease (lowest d). Jim and Mary are the least likely (highest d).</li></ol>
 
 <h2 id="t2-cat">2.10 Nominal, ordinal, ratio-scaled and mixed types</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Nominal</b>: count the mismatches, d = (p − m)/p.</li><li><b>Ordinal</b>: turn each rank into a 0–1 number, z = (r − 1)/(M − 1), then use Euclidean.</li><li><b>Ratio-scaled</b>: take the <b>log</b> first, then use Euclidean.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 53</span>Method 1: Simple matching. m: # of matches, p: total # of categorical/nominal variables ... Method 2: Use a large number of binary attributes.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 57</span>Treat them like interval-scaled variables – <b>not a good choice because the scale may be distorted</b>. Apply logarithmic transformation.</blockquote>
+
 <p>All three use the same mixed-type table:</p>
 <div class="tablewrap"><table>
 <tr><th>Object</th><th>Test-1 (nominal)</th><th>Test-2 (ordinal)</th><th>Test-3 (ratio)</th></tr>
@@ -716,6 +762,8 @@ Standard deviation = √variance.</div>
 </div>
 
 <h2 id="t2-cos">2.11 Cosine similarity, Hamming distance and edit distance</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Cosine</b> compares the <b>direction</b> of two vectors; use it for documents and word counts.</li><li>cos = 1 means very similar; cos = 0 means no match (90°).</li><li><b>Hamming</b> = number of positions that differ. <b>Edit distance</b> = number of inserts and deletes.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 61</span>A cosine value of 0 means that the two vectors are at 90 degrees to each other (orthogonal) and have no match ... The closer the cosine value to 1, the smaller the angle and the greater the match ... referred to as a <b>nonmetric measure</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 63</span>The edit distance of two strings is the number of inserts and deletes of characters needed to turn one into the other.</blockquote>
+
 <h3>Cosine similarity (documents and term-frequency vectors)</h3>
 <div class="formula">\[ \cos(d_1,d_2)=\frac{d_1\cdot d_2}{\lVert d_1\rVert\times\lVert d_2\rVert},\qquad \lVert d\rVert=\sqrt{x_1^2+x_2^2+\cdots+x_p^2} \]</div>
 <div class="tablewrap"><table>
@@ -759,15 +807,19 @@ Standard deviation = √variance.</div>
 <div class="pager"><a class="btn" href="#t1">← Topic 1</a><a class="btn primary next" href="#t3">Topic 3 →</a></div>
 </section>
 
-<section class="page" id="page-t3">
+<section class="page topic" id="page-t3">
 <div class="hero t3">
   <div class="kicker">Topic 3 · Lecture 3 · Tutorials 3 &amp; 4</div>
   <h1>Data Preprocessing</h1>
   <p>Covers cleaning, integration, reduction and transformation. It's the biggest topic, has the most calculations (binning, χ², covariance, correlation, normalisation), and Tutorials 3–4 code maps straight onto it.</p>
   <div class="toc"><a href="#t3-why">Why &amp; quality</a><a href="#t3-clean">Cleaning</a><a href="#t3-binning">Binning</a><a href="#t3-integ">Integration</a><a href="#t3-chi">χ² test</a><a href="#t3-cov">Covariance</a><a href="#t3-corr">Correlation</a><a href="#t3-red">Reduction</a><a href="#t3-dim">PCA &amp; selection</a><a href="#t3-trans">Normalisation</a><a href="#t3-disc">Discretisation</a><a href="#t3-imb">Imbalanced data</a></div>
 </div>
+<div class="must" data-auto><span class="ttl">Must know for the test</span><ol><li>Data quality: <b>accuracy, completeness, consistency, timeliness, believability, interpretability</b>.</li><li>4 major tasks: <b>cleaning, integration, reduction, transformation &amp; discretization</b>.</li><li>Cleaning: handle <b>missing</b> (ignore tuple, mean, class mean, most probable) and <b>noisy</b> data (<b>binning</b>, regression, clustering).</li><li>Integration: schema integration, entity identification, value conflicts, <b>redundancy</b> found by <b>χ²</b> (nominal) or <b>correlation/covariance</b> (numeric).</li><li>Reduction: <b>regression, histograms, clustering, sampling, data cube, compression, PCA, attribute subset selection</b>.</li><li>Transformation: <b>min-max, z-score, decimal scaling</b>; <b>discretization</b>; <b>concept hierarchies</b>.</li></ol></div>
+
 
 <h2 id="t3-why">3.1 Why preprocess? Major tasks and data quality</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Real data is <b>dirty</b>, so you must clean and prepare it before mining.</li><li>There are 4 jobs: <b>cleaning, integration, reduction, transformation</b>.</li><li>Good data is <b>accurate, complete, consistent, timely, believable and interpretable</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 4</span><b>Data cleaning</b>: Handle missing data, smooth noisy data, identify or remove outliers, and resolve inconsistencies. <b>Data integration</b> ... <b>Data reduction</b> ... <b>Data transformation and data discretization</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 5</span>Accuracy: correct or wrong ... Completeness: not recorded, unavailable ... Consistency: some modified but some not ... Timeliness: timely update? Believability: <b>how trustable the data are correct?</b> Interpretability: <b>how easily the data can be understood?</b></blockquote>
+
 <p>Real-world data is <b>dirty</b>: incomplete, noisy and inconsistent. <b>No quality data means no quality mining results.</b> Preprocessing can take around 60% of the KDD effort.</p>
 <div class="figure">
 <svg viewBox="0 0 660 200" role="img" aria-label="Four major preprocessing tasks">
@@ -804,6 +856,8 @@ Standard deviation = √variance.</div>
 <div class="tip callout"><span class="ttl">Memory aid: "ACC-TBI"</span>Accuracy, Completeness, Consistency · Timeliness, Believability, Interpretability</div>
 
 <h2 id="t3-clean">3.2 Data cleaning</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Dirty data can be <b>incomplete, noisy, inconsistent or intentional</b> (fake defaults).</li><li>Missing values: <b>drop the row</b> (if the label is missing) or <b>fill</b> (constant, mean, class mean, most probable value).</li><li>Noise: smooth it with <b>binning, regression or clustering</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 7</span>Incomplete ... e.g., Occupation = " ". Noisy ... e.g., Salary = "−10". Inconsistent ... Age = "42", Birthday = "03/07/2010". Intentional (e.g., <b>disguised missing data</b>): Jan. 1 as everyone's birthday?</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 9</span><b>Ignore the tuple</b>: usually done when class label is missing ... Fill in it automatically with a global constant ... the attribute mean ... the attribute mean for all samples belonging to the same class ... the most probable value.</blockquote>
+
 <h3>Data quality issues: the four kinds of dirty data</h3>
 <div class="grid two">
 <div class="card"><b>Incomplete</b><p class="small">Lacking attribute values, lacking attributes of interest, or containing only aggregate data. E.g. <code>Occupation = " "</code>.</p></div>
@@ -829,6 +883,8 @@ Standard deviation = √variance.</div>
 <p><b>How to handle noise:</b> <b>binning</b>, <b>regression</b> (fit the data to a function), <b>clustering</b> (detect and remove outliers), and <b>semi-supervised</b> combined computer + human inspection (the computer flags suspicious values and a human checks them).</p>
 
 <h2 id="t3-binning">3.3 Binning (smoothing noisy data) ★ calculation</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Sort</b> the data, then split it into bins.</li><li><b>Equal-width</b>: same range per bin. <b>Equal-depth</b>: same count per bin.</li><li>Then replace each value with the bin's <b>mean</b>, <b>median</b> or <b>closest boundary</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 11</span>First sort data and partition into (equal-frequency) bins. Then one can smooth by bin means, bin median, bin boundaries ... Each bin value is then replaced by the <b>closest boundary value</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 12</span>Equal-width ... W = (B – A)/N ... outliers may dominate presentation. Skewed data is not handled well. Equal-depth ... each containing approximately same number of samples.</blockquote>
+
 <div class="grid two">
 <div class="card"><h4 style="margin-top:0">Equal-width (distance)</h4><p class="small">Divide the range into N intervals of equal size: <b>W = (B − A)/N</b>. Most straightforward, but <b>outliers may dominate</b> and skewed data isn't handled well.</p></div>
 <div class="card"><h4 style="margin-top:0">Equal-depth (frequency)</h4><p class="small">N intervals, each with roughly the <b>same number of samples</b>. Good data scaling. Categorical attributes can be tricky.</p></div>
@@ -865,6 +921,8 @@ Standard deviation = √variance.</div>
 </ul>
 
 <h2 id="t3-integ">3.4 Data integration</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Integration = <b>merging several data sources</b> into one.</li><li>Problems: <b>different names for the same thing</b>, the <b>same entity written differently</b>, <b>different units</b>, and <b>redundant columns</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 20</span>Schema integration: e.g., A.cust-id ≡ B.cust-# ... Entity identification: ... Bill Clinton = William Clinton. Detecting and resolving data value conflicts ... different scales, e.g., metric vs. British units.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 21</span>Redundant attributes may be able to be detected by <b>correlation analysis and covariance analysis</b>.</blockquote>
+
 <p>Combining data from multiple sources into a <b>coherent store</b>.</p>
 <div class="figure">
 <svg viewBox="0 0 640 170" role="img" aria-label="Data integration problems">
@@ -890,6 +948,8 @@ Standard deviation = √variance.</div>
 <div class="callout"><span class="ttl">From Tutorial 3: merging in pandas</span><code>pd.merge(df1, df2, on="key", how=...)</code> works like SQL joins. <b>inner</b> keeps only matching keys; <b>outer</b> keeps all keys from both (NaN where there's no match); <b>left</b> keeps all left rows; <b>right</b> keeps all right rows. <code>pd.concat([df1, df2], axis=0)</code> stacks rows; <code>axis=1</code> stacks columns. BigMart: <code>test.csv</code> lacks the <code>Item_Outlet_Sales</code> column, so concatenating train and test by rows gives NaN for test sales.</div>
 
 <h2 id="t3-chi">3.5 Correlation analysis for nominal data: χ² (chi-square) test ★</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>The <b>χ² test</b> checks whether two <b>categorical</b> attributes are related.</li><li>Expected count = <b>row total × column total ÷ grand total</b>.</li><li>If χ² is <b>bigger than the table value</b>, they are correlated. Correlation is <b>not causation</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 22</span>Null hypothesis: The two distributions (attributes) are <b>independent</b> (no correlation) ... <b>The larger the χ² value, the more likely the variables are related</b> ... Correlation does not imply causality.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 24</span>Compute the degree of freedom, (row − 1) × (column − 1) ... 507.93 &gt; 10.828. It shows that gender and preferred_reading are correlated in the group.</blockquote>
+
 <div class="formula">\[ \chi^2=\sum\frac{(O_i-E_i)^2}{E_i},\qquad E_{ij}=\frac{\text{row}_i\ \text{total}\times\text{col}_j\ \text{total}}{n},\qquad df=(r-1)(c-1) \]</div>
 <ul><li><b>Null hypothesis H₀</b>: the two attributes are <b>independent</b> (not correlated).</li><li>The cells that contribute most to χ² are those where the <b>observed count is very different from the expected count</b>.</li><li>A <b>larger χ²</b> means the variables are more likely to be related. If χ² &gt; the critical value, <b>reject H₀</b> → they're correlated.</li><li><b>Correlation does not imply causality.</b> The number of hospitals and the number of car thefts in a city are correlated, but both are caused by a third variable: <b>population</b>.</li></ul>
 <h3>Worked example: gender vs preferred reading (1500 people)</h3>
@@ -909,6 +969,8 @@ Standard deviation = √variance.</div>
 <div class="callout"><span class="ttl">Tutorial 3 / scipy version</span><code>chi2_contingency(pd.crosstab(a, b))</code> returns <code>(chi2, p, dof, expected)</code>. Interpret it with the <b>p-value</b>: if <b>p ≤ α (0.05)</b>, the attributes are <b>dependent</b> (reject H₀); otherwise they're independent. That's equivalent to comparing χ² with the critical value. (Common critical values: df = 1 → 3.841 at 0.05, 10.828 at 0.001.)</div>
 
 <h2 id="t3-cov">3.6 Covariance for numeric data ★</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Covariance</b> tells you whether two numbers move together (+) or opposite (−).</li><li>Formula: <b>average of (a×b) − (mean a × mean b)</b>.</li><li>Independent means Cov = 0, but Cov = 0 does <b>not</b> always mean independent.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 27</span>Positive covariance: If Cov &gt; 0. Negative covariance: If Cov &lt; 0. Independence: If X_A and X_B are independent, Cov = 0 <b>but the reverse is not true</b>.</blockquote>
+
 <div class="formula">\[ E(A)=\bar A=\frac{\sum a_i}{n},\qquad Cov(A,B)=E(A\cdot B)-\bar A\,\bar B=\frac{\sum a_ib_i}{n}-\bar A\bar B \]</div>
 <ul><li><b>Cov &gt; 0</b>: positive, they tend to rise together. <b>Cov &lt; 0</b>: negative, one rises while the other falls.</li><li>If A and B are <b>independent → Cov = 0</b>. The <b>reverse is NOT true</b>: Cov = 0 doesn't imply independence (unless extra assumptions hold, e.g. a multivariate normal distribution).</li><li>Covariance depends on the <b>units/scale</b>, so its magnitude is hard to compare across attributes. Tutorial 3 noted the covariance heatmap was misleading for this reason.</li></ul>
 <div class="card"><b>Worked example</b>: stocks (A, B) over one week = (2, 5), (3, 8), (5, 10), (4, 11), (6, 14)
@@ -918,6 +980,8 @@ Standard deviation = √variance.</div>
 <p class="small">Variances are on the diagonal, and the matrix is symmetric. PCA uses the eigenvectors of this matrix.</p>
 
 <h2 id="t3-corr">3.7 Correlation coefficient (Pearson's r) ★</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Correlation r</b> = covariance <b>divided by both SDs</b>, so it has no units.</li><li>It always lies <b>between −1 and +1</b>: + means they go up together, − means opposite, 0 means unrelated.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 31</span>Correlation coefficient between two variables ... is the standard covariance, obtained by <b>normalizing the covariance with the standard deviation</b> of each variable. Also known as <b>Pearson's product moment coefficient</b>.</blockquote>
+
 <div class="formula">\[ r_{A,B}=\frac{Cov(A,B)}{\sigma_A\sigma_B}\qquad\text{or}\qquad r=\frac{n\sum xy-(\sum x)(\sum y)}{\sqrt{[n\sum x^2-(\sum x)^2][n\sum y^2-(\sum y)^2]}} \]</div>
 <ul><li>This is <b>normalised covariance</b>: it's <b>unit-less</b> and always lies in <b>[−1, 1]</b>.</li><li>r &gt; 0 means positively correlated (the higher, the stronger); r = 0 means uncorrelated; r &lt; 0 means negatively correlated.</li><li>Also called <b>Pearson's product moment coefficient</b>, written ρ (rho).</li><li>If |r| is very high (e.g. &gt; 0.95), one of the two attributes may be <b>redundant</b> and can be dropped (Tutorial 4 does this with the upper triangle of the correlation matrix).</li></ul>
 <div class="figure">
@@ -926,6 +990,8 @@ Standard deviation = √variance.</div>
 <div class="card"><b>Stock example continued</b>: σ<sub>A</sub> = √2 = 1.414 and σ<sub>B</sub> = √9.04 = 3.007 (population). r = 4/(1.414 × 3.007) = <b>0.94</b>, a strong positive correlation.</div>
 
 <h2 id="t3-red">3.8 Data reduction</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Reduction = <b>make the data smaller</b> but get <b>almost the same results</b>.</li><li><b>Parametric</b> (regression): keep only the model's numbers. <b>Non-parametric</b>: histograms, clustering, sampling, data cubes.</li><li>Use <b>stratified sampling</b> when the data is skewed.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 34</span>Obtain a reduced representation of the data set: much smaller in volume but yet produces <b>almost the same analytical results</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 35</span>Parametric methods (e.g., regression): Assume the data fits some model, estimate model parameters, <b>store only the parameters</b>, and discard the data (except possible outliers).</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 41</span>Key principle: Choose a <b>representative subset</b> of the data. Simple random sampling may have very poor performance in the presence of skew.</blockquote>
+
 <p>Obtain a <b>reduced representation</b> that is much smaller in volume but produces <b>(almost) the same analytical results</b>. Why: a warehouse may hold terabytes, and complex analysis would take too long on the full data.</p>
 <div class="figure">
 <svg viewBox="0 0 660 190" role="img" aria-label="Data reduction strategies">
@@ -967,6 +1033,8 @@ Standard deviation = √variance.</div>
 <ul class="small"><li><b>String compression</b>: well-studied algorithms, typically <b>lossless</b>, but only limited manipulation is possible without expanding the data.</li><li><b>Audio/video compression</b>: typically <b>lossy</b> with progressive refinement. Small fragments can sometimes be reconstructed without reconstructing the whole.</li><li>Time sequences are not audio: they're typically short and vary slowly with time.</li><li>Dimensionality and numerosity reduction can also be seen as forms of compression.</li></ul>
 
 <h2 id="t3-dim">3.9 Dimensionality reduction: PCA and attribute subset selection</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Too many columns cause the <b>curse of dimensionality</b>: data gets sparse and distances stop meaning much.</li><li><b>Feature selection</b> keeps some original columns. <b>Feature extraction (PCA)</b> builds new combined columns.</li><li>PCA keeps the <b>strongest components</b> (most variance) and drops the weak ones. <b>Numeric data only.</b></li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 46</span>When dimensionality increases, data becomes increasingly sparse. Density and distance between points ... becomes less meaningful.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 48</span>PCA: A statistical procedure that uses an <b>orthogonal transformation</b> to convert a set of observations of possibly correlated variables into a set of values of <b>linearly uncorrelated variables called principal components</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 51</span>There are 2^d possible attribute combinations of d attributes ... Step-wise forward attribute selection ... Step-wise backward attribute elimination.</blockquote>
+
 <h3>Curse of dimensionality</h3>
 <ul><li>As dimensionality increases, data becomes increasingly <b>sparse</b>.</li><li><b>Density and distance between points</b>, which are critical for clustering and outlier analysis, become <b>less meaningful</b>.</li><li>The number of possible subspace combinations grows <b>exponentially</b>.</li></ul>
 <p><b>Advantages of dimensionality reduction:</b> it avoids the curse of dimensionality, helps eliminate irrelevant features and reduce noise, reduces the time and space needed for mining, and makes visualisation easier.</p>
@@ -1010,6 +1078,8 @@ Standard deviation = √variance.</div>
 <p>Create new attributes that capture important information more effectively: <b>attribute extraction</b> (domain-specific), <b>mapping to a new space</b> (Fourier/wavelet, not covered), and <b>attribute construction</b> (combining features, e.g. <i>area = height × width</i>; data discretisation).</p>
 
 <h2 id="t3-trans">3.10 Data transformation and normalisation ★</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Normalization <b>rescales</b> numbers so that no attribute dominates.</li><li><b>Min-max</b> maps values to a range like [0, 1]. <b>Z-score</b> = (v − mean)/SD. <b>Decimal scaling</b> = divide by 10ʲ.</li><li>Use z-score when the <b>min/max are unknown or there are outliers</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 55</span>Z-score ... useful when the actual minimum and maximum of attribute A are unknown, or when there are outliers that dominate the min-max normalization.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 56</span>Necessary to save the normalization parameters ... so that future data can be normalized in a uniform manner. <b>Normalizing the data attempts to give all attributes an equal weight</b>.</blockquote>
+
 <p>A function that maps the entire set of values of an attribute to a new set of replacement values, such that <b>each old value can be identified with one of the new values</b>. Methods: <b>smoothing</b> (remove noise), <b>attribute construction</b>, <b>aggregation</b> (summarisation, data cubes), <b>normalisation</b> (scale to a smaller range), and <b>discretisation</b> (concept hierarchy climbing).</p>
 <div class="grid three">
 <div class="card"><h4 style="margin-top:0">Min-max</h4>
@@ -1044,6 +1114,8 @@ Standard deviation = √variance.</div>
 <ul class="small"><li>It gives all attributes an <b>equal weight</b>. Otherwise attributes with large ranges (income in RM) <b>outweigh</b> attributes with small ranges (age, or binary attributes) in distance calculations.</li><li>It's essential for <b>distance-based methods</b> (k-NN, clustering) and helps <b>neural networks</b> learn faster.</li><li><b>Save the normalisation parameters</b> (min/max, or μ/σ) so future data can be normalised the same way. In sklearn this is <code>scaler.fit()</code> on the training data, then <code>transform()</code> on new data; <code>inverse_transform()</code> recovers the originals.</li><li>Slide scenario: clustering customers on age, income, purchases and location with Euclidean distance → the crucial step is <b>C. data normalisation</b>.</li></ul></div>
 
 <h2 id="t3-disc">3.11 Discretisation and concept hierarchies</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Discretization turns <b>continuous numbers into intervals/labels</b>, e.g. age → youth/adult/senior.</li><li>Decision trees and ChiMerge use <b>class labels</b> (supervised). Binning, histograms and clustering don't.</li><li>Concept hierarchy: <b>street &lt; city &lt; state &lt; country</b>. The most distinct values go at the bottom.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 57</span>Discretization: Divide the range of a continuous attribute into intervals. Interval labels can then be used to replace actual data values.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 63</span>The attribute with the <b>most distinct values is placed at the lowest level</b> of the hierarchy. Exceptions, e.g., weekday, month, quarter, year.</blockquote>
+
 <p><b>Discretisation</b>: divide the range of a continuous attribute into <b>intervals</b>, then replace the actual values with interval labels. This <b>reduces data size</b> and prepares data for further analysis (e.g. classification). It can be <b>supervised or unsupervised</b>, <b>split (top-down) or merge (bottom-up)</b>, and applied <b>recursively</b>.</p>
 <div class="tablewrap"><table>
 <tr><th>Method</th><th>Supervised?</th><th>Direction</th></tr>
@@ -1075,6 +1147,8 @@ Standard deviation = √variance.</div>
 </div>
 
 <h2 id="t3-imb">3.12 Imbalanced data and sampling (Tutorial 4)</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>When one class is much bigger, <b>oversample</b> the small class (e.g. SMOTE) or <b>undersample</b> the big one.</li><li>SMOTE uses nearest neighbours, so <b>normalise first</b>. (This section is from Tutorial 4, not the slides.)</li></ul></div>
+
 <p>When one class dominates (e.g. 95% "not fraud"), models are biased toward the majority class.</p>
 <div class="tablewrap"><table>
 <tr><th>Approach</th><th>Method</th><th>Drawback</th></tr>
@@ -1104,15 +1178,19 @@ Standard deviation = √variance.</div>
 <div class="pager"><a class="btn" href="#t2">← Topic 2</a><a class="btn primary next" href="#t4">Topic 4 →</a></div>
 </section>
 
-<section class="page" id="page-t4">
+<section class="page topic" id="page-t4">
 <div class="hero t4">
   <div class="kicker">Topic 4 · Lecture 4</div>
   <h1>Association Rule Mining: Basic Concepts &amp; Methods</h1>
   <p>Expect at least one full Apriori trace, support/confidence calculations, and a "which measure is better" question on lift, χ² and null-invariance.</p>
   <div class="toc"><a href="#t4-basic">Basic concepts</a><a href="#t4-sc">Support &amp; confidence</a><a href="#t4-chal">The challenge</a><a href="#t4-apriori">Apriori</a><a href="#t4-trace">Full trace</a><a href="#t4-rules">Generating rules</a><a href="#t4-improve">Improving Apriori</a><a href="#t4-eclat">ECLAT</a><a href="#t4-fp">FP-growth</a><a href="#t4-lift">Lift &amp; χ²</a><a href="#t4-null">Null-invariance</a><a href="#t4-kulc">Kulc &amp; IR</a></div>
 </div>
+<div class="must" data-auto><span class="ttl">Must know for the test</span><ol><li><b>Support</b> = how often X and Y appear together; <b>confidence</b> = sup(X∪Y)/sup(X).</li><li><b>Apriori property</b>: any subset of a frequent itemset must be frequent, so supersets of infrequent itemsets are pruned.</li><li>Apriori = <b>join</b> Fₖ₋₁ with itself, then <b>prune</b>, then scan to count. Practise the full trace!</li><li><b>ECLAT</b> = vertical tid-lists + intersection. <b>FP-growth</b> = FP-tree, no candidate generation.</li><li><b>Lift</b>: = 1 independent, &gt; 1 positive, &lt; 1 negative. Strong rules are not always interesting.</li><li><b>Lift and χ² are not null-invariant</b>. Use <b>Kulczynski + Imbalance Ratio</b> when null transactions dominate.</li></ol></div>
+
 
 <h2 id="t4-basic">4.1 What is association mining?</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Association mining finds <b>items that appear together</b> (market basket analysis).</li><li>A rule reads <b>IF antecedent THEN consequent</b>, e.g. bread ⇒ milk.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 4</span>Finding <b>frequent patterns, associations, correlations, or causal structures</b> among sets of items or objects in transaction databases, relational databases, and other information repositories.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 8</span>Find: ALL rules that correlate the presence of one set of items with that of another set of items.</blockquote>
+
 <p>Also called <b>affinity analysis</b> or <b>market basket analysis</b>: finding <b>frequent patterns, associations, correlations or causal structures</b> among sets of items in transaction databases, relational databases and other repositories.</p>
 <ul><li><b>Frequent pattern</b>: a pattern (set of items, sequence, etc.) that occurs frequently in a database.</li>
 <li><b>Motivation</b>: finding regularities. Which products are bought together (bread &amp; milk)? What's bought after a PC? Which DNA is sensitive to a new drug? Can web documents be classified automatically?</li>
@@ -1125,6 +1203,8 @@ Standard deviation = √variance.</div>
 <p><b>Given</b> (1) a database of transactions, where (2) each transaction is a list of items bought in one visit. <b>Find ALL rules</b> that correlate the presence of one set of items with another, e.g. 98% of people who buy tyres and auto accessories also get automotive services done.</p>
 
 <h2 id="t4-sc">4.2 Itemsets, support and confidence ★</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Support</b> = % of ALL transactions that contain X <b>and</b> Y.</li><li><b>Confidence</b> = of the transactions with X, the % that also have Y = sup(X∪Y) / sup(X).</li><li>An itemset is <b>frequent</b> if support ≥ min_sup.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 9</span>(relative) support, s: The fraction of transactions that contains X ... An itemset X is <b>frequent</b> if the support of X is no less than a min_sup threshold.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 10</span>Support, s: The probability that a transaction contains X∪Y. Confidence, c: The conditional probability that a transaction containing X also contains Y. <b>c = sup(X∪Y) / sup(X)</b>.</blockquote>
+
 <ul><li><b>Itemset</b>: a set of one or more items. A <b>k-itemset</b> has k items, X = {x₁, …, x<sub>k</sub>}.</li>
 <li><b>Absolute support (support count)</b> of X: the <b>number</b> of transactions containing X.</li>
 <li><b>Relative support s</b>: the <b>fraction</b> of transactions containing X, i.e. the probability that a transaction contains X.</li>
@@ -1155,11 +1235,15 @@ Standard deviation = √variance.</div>
 <p>Pattern mining generates huge numbers of rules, and not all are interesting. <b>Objective</b> measures use thresholds set by the user: support, confidence, correlation. <b>Subjective</b> measures are based on the user's experience and beliefs: <b>query-based</b> (relevant to the user's request), <b>actionable</b> (the user can do something with it), and against the user's knowledge base (<b>unexpected</b>, fresh, timely).</p>
 
 <h2 id="t4-chal">4.3 The challenge: too many patterns</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>A long pattern has a <b>huge number of sub-patterns</b> (2¹⁰⁰ − 1 for 100 items), so we need smart algorithms.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 13</span>There are too many frequent patterns from a large dataset. Especially if the minimum support is set low.</blockquote>
+
 <p>A long pattern contains a combinatorial number of sub-patterns. A frequent itemset of length 100 contains:</p>
 <div class="formula">\[ \binom{100}{1}+\binom{100}{2}+\cdots+\binom{100}{100}=2^{100}-1\approx1.27\times10^{30} \text{ frequent sub-patterns} \]</div>
 <p>That's too many to compute or store, especially when min_sup is low. In general, d items give <b>2<sup>d</sup> − 1</b> possible non-empty itemsets.</p>
 
 <h2 id="t4-apriori">4.4 The Apriori algorithm</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>If a set is frequent, <b>all its subsets are frequent</b>.</li><li>So if a set is <b>infrequent</b>, skip all its <b>supersets</b> (prune).</li><li>Work level by level: <b>join</b> → <b>prune</b> → <b>count</b> → repeat.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 17</span>Apriori property: <b>Any subset of a frequent itemset must be frequent</b>. Apriori pruning principle: If there is ANY itemset that is infrequent, its superset should not be generated/tested.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 18</span>Join Step: Cₖ is generated by joining Fₖ₋₁ with itself. Prune Step: Any (k−1)-itemset that is not frequent cannot be a subset of a frequent k-itemset.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 20</span>acde is removed because ade is not in F3. C4 = {abcd}.</blockquote>
+
 <div class="callout"><span class="ttl">Downward closure (Apriori) property</span><b>Any subset of a frequent itemset must also be frequent.</b> If {beer, diaper, nuts} is frequent, so is {beer, diaper}, because every transaction containing {beer, diaper, nuts} also contains {beer, diaper}.<br><b>Apriori pruning principle</b> (the contrapositive): if an itemset is <b>infrequent</b>, none of its <b>supersets</b> can be frequent, so don't generate or test them.</div>
 <div class="figure">
 <svg viewBox="0 0 640 270" role="img" aria-label="Itemset lattice with pruning">
@@ -1198,6 +1282,8 @@ return union of all Fk</code></pre>
 <ul class="small"><li>Self-join F₃ * F₃: <b>abcd</b> from abc + abd (both share "ab"); <b>acde</b> from acd + ace (share "ac")</li><li>Pruning: the 3-subsets of acde are acd ✔, ace ✔, <b>ade ✘</b> (not in F₃), cde ✘ → <b>acde removed</b></li><li>The 3-subsets of abcd are abc ✔, abd ✔, acd ✔, bcd ✔ → kept. <b>C₄ = {abcd}</b></li></ul></div>
 
 <h2 id="t4-trace">4.5 Full Apriori trace (the classic exam question) ★</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Write out <b>C1 → F1 → C2 → F2 → C3 → F3</b>, crossing out anything below min_sup.</li><li>Stop when no new candidates can be made.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 19</span>To generate C2, F1 join F1. To generate C3, F2 join F2.</blockquote>
+
 <div class="grid two">
 <div class="card"><b>Database TDB</b>, min_sup = 2 (count)
 <div class="tablewrap" style="margin:6px 0 0"><table><tr><th>TID</th><th>Items</th></tr><tr><td>10</td><td>A, C, D</td></tr><tr><td>20</td><td>B, C, E</td></tr><tr><td>30</td><td>A, B, C, E</td></tr><tr><td>40</td><td>B, E</td></tr></table></div></div>
@@ -1238,6 +1324,8 @@ return union of all Fk</code></pre>
 </svg></div>
 
 <h2 id="t4-rules">4.6 Generating association rules from frequent itemsets</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>From each frequent itemset, try every split <b>LHS ⇒ RHS</b> and keep the ones with confidence ≥ min_conf.</li><li><b>Strong rule</b> = high support <b>and</b> high confidence. <b>Exact rule</b> = 100% confidence.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 34</span>If confidence gets a value of 100% the rule is an <b>exact rule</b> ... Rules that have both high confidence and support are called <b>strong rules</b>. But strong rules are not necessarily interesting.</blockquote>
+
 <p>For each frequent itemset ℓ, generate every non-empty proper subset s. Output <b>s ⇒ (ℓ − s)</b> if <b>sup(ℓ)/sup(s) ≥ min_conf</b>. Support is automatically satisfied because ℓ is frequent. An itemset of size k gives 2<sup>k</sup> − 2 candidate rules.</p>
 <div class="tablewrap"><table>
 <tr><th>Rule from ℓ = {B, C, E} (sup 2)</th><th class="num">Confidence</th><th>min_conf = 70%?</th></tr>
@@ -1253,6 +1341,8 @@ return union of all Fk</code></pre>
 <ul class="small"><li><b>Confidence = 100%</b> → an <b>exact rule</b>.</li><li>Even high confidence isn't useful unless support is also high.</li><li>Rules with both high support and high confidence are <b>strong rules</b>, but <b>strong rules are not necessarily interesting</b> (see lift below).</li></ul></div>
 
 <h2 id="t4-improve">4.7 Challenges and ways to improve Apriori</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Apriori is slow because of <b>many DB scans, many candidates and heavy counting</b>.</li><li>Fixes: <b>hashing, transaction reduction, partitioning, sampling, dynamic itemset counting</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 21</span>Challenges: Multiple scans of transaction database. Huge number of candidates. Tedious workload of support counting for candidates.</blockquote>
+
 <div class="grid two">
 <div class="card"><h4 style="margin-top:0">Challenges</h4><ul class="small"><li><b>Multiple scans</b> of the transaction DB (one per level k)</li><li><b>Huge number of candidates</b></li><li><b>Tedious support counting</b> for candidates</li></ul></div>
 <div class="card"><h4 style="margin-top:0">General ideas</h4><ul class="small"><li>Reduce the number of DB scans</li><li>Shrink the number of candidates</li><li>Make support counting easier</li></ul></div>
@@ -1267,6 +1357,8 @@ return union of all Fk</code></pre>
 </table></div>
 
 <h2 id="t4-eclat">4.8 ECLAT: vertical data format</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>ECLAT stores <b>item → list of transaction IDs</b> (vertical format).</li><li>Support = <b>size of the intersection</b> of tid-lists. It's fast, but the lists can <b>use too much memory</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 23</span>Determine the support of any k-itemset by <b>intersecting tid-lists</b> of two of its (k−1) subsets. Advantage: very fast support counting. Disadvantage: intermediate tid-lists may become too large for memory.</blockquote>
+
 <p><b>ECLAT</b> (Equivalence Class Transformation) stores, for each item, the list of <b>transaction IDs (tid-list)</b> that contain it. It's a <b>depth-first search</b> using <b>set intersection</b>.</p>
 <div class="grid two">
 <div class="card"><b>Horizontal</b> (TID → items)<div class="tablewrap" style="margin:6px 0 0"><table><tr><td>10</td><td>A, C, D</td></tr><tr><td>20</td><td>B, C, E</td></tr><tr><td>30</td><td>A, B, C, E</td></tr><tr><td>40</td><td>B, E</td></tr></table></div></div>
@@ -1276,6 +1368,8 @@ return union of all Fk</code></pre>
 <li>✔ <b>Advantage</b>: very fast support counting, with no need to rescan the DB.</li><li>✘ <b>Disadvantage</b>: intermediate tid-lists can get <b>too large for memory</b>.</li></ul>
 
 <h2 id="t4-fp">4.9 FP-Growth: mining without candidate generation ★</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>FP-growth <b>squeezes the database into a tree</b>, so there's <b>no candidate generation</b>.</li><li>Order items by <b>frequency (F-list)</b>, insert each transaction, and share common prefixes.</li><li>Mine each item's <b>conditional pattern base</b> (its prefix paths).</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 24</span>Method to mine frequent pattern <b>without candidate generation</b>. Compress a large database into a compact structure ... avoid costly database scans.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 31</span>For single branch FP-tree, all frequent patterns can be generated <b>in one shot</b>.</blockquote>
+
 <p>FP-growth <b>compresses</b> the database into a compact <b>FP-tree</b> (highly condensed, but complete for frequent pattern mining), so it <b>avoids costly DB scans</b> (only 2 are needed). It then mines with <b>divide and conquer</b>, decomposing the task into smaller ones and testing only sub-databases. There is <b>no candidate generation</b>.</p>
 <h3>Building the FP-tree</h3>
 <ol class="steps"><li>Create the root, labelled <b>null { }</b>.</li><li><b>Scan 1</b>: count 1-itemsets and sort them in <b>descending support order</b> (the F-list / L order).</li><li>Remove items below min_sup.</li><li><b>Scan 2</b>: sort the items in each transaction in F-list order.</li><li>Insert each transaction as a branch, writing <b>item:count</b> on each node.</li><li>When a prefix already exists, just <b>increment the counts</b> along the shared path.</li><li>Build a <b>header table</b>: each item points to its occurrences in the tree through a chain of <b>node-links</b>.</li><li>Mining the database becomes mining the FP-tree.</li></ol>
@@ -1334,6 +1428,8 @@ return union of all Fk</code></pre>
 </table></div></div>
 
 <h2 id="t4-lift">4.10 Beyond support and confidence: lift and χ² ★</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>High support and confidence can still be <b>misleading</b> (basketball ⇒ cereal).</li><li><b>Lift</b> compares with chance: <b>= 1</b> independent, <b>&gt; 1</b> positive, <b>&lt; 1</b> negative.</li><li><b>χ²</b> also tests the relationship; compare observed with expected to find the direction.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 36</span>lift(B, C) = 1: B and C are independent. &gt; 1: positively correlated. &lt; 1: negatively correlated ... Thus, B and C are negatively correlated since lift(B, C) &lt; 1.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 37</span>A lift ratio is greater than 1.0 suggest that there is some usefulness to the rule ... The larger the lift ratio, the greater the strength of the association.</blockquote>
+
 <h3>Why support and confidence can mislead</h3>
 <div class="tablewrap"><table>
 <tr><th></th><th class="num">Basketball</th><th class="num">Not basketball</th><th class="num">Sum (row)</th></tr>
@@ -1364,6 +1460,8 @@ A lift ratio &gt; 1 suggests the rule is useful: the antecedent and consequent a
 <p>χ² = (400−450)²/450 + (350−300)²/300 + (200−150)²/150 + (50−100)²/100 = 5.56 + 8.33 + 16.67 + 25 = <b>55.56</b>. χ² = 0 means independent; χ² &gt; 0 means correlated, but <b>χ² alone doesn't give the direction</b>, so compare observed with expected: observed B∧C = 400 &lt; expected 450 → <b>negatively correlated</b>.</p>
 
 <h2 id="t4-null">4.11 Null transactions and null-invariance</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>A <b>null transaction</b> contains <b>neither</b> item, and big databases are full of them.</li><li><b>Lift and χ² change</b> when null transactions are added, so they can lie.</li><li><b>Null-invariant</b> measures don't change: <b>AllConf, MaxConf, Kulc, Cosine, Jaccard</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 39</span>Null transactions: Transactions that contain neither B nor C ... <b>Too many null transactions may spoil interestingness indication</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 40</span>Null invariance: Value does not change with the # of null-transactions ... χ² and lift are not null-invariant. Jaccard, cosine, AllConf, MaxConf, and Kulczynski are null-invariant measures.</blockquote>
+
 <p>A <b>null transaction</b> contains <b>neither</b> of the items being examined. Big transaction DBs are full of them: most baskets contain neither milk nor coffee.</p>
 <div class="card"><b>Example</b>: BC = 100, ¬BC = 1000, B¬C = 1000, ¬B¬C = 100,000 (total 102,100). B and C rarely occur together, yet lift(B, C) = <b>8.44 ≫ 1</b> and χ² = <b>670</b> (observed 100 ≫ expected 11.85) both claim a <b>strong positive</b> correlation. The 100,000 null transactions <b>spoil</b> the measures.</div>
 <p>A measure is <b>null-invariant</b> if its value <b>doesn't change with the number of null transactions</b>. <b>Lift and χ² are NOT null-invariant.</b> These five are:</p>
@@ -1392,6 +1490,8 @@ A lift ratio &gt; 1 suggests the rule is useful: the antecedent and consequent a
 <li><b>D5 and D6</b>: the null-invariant measures <b>disagree</b>. That's where Kulc + IR are needed.</li></ul>
 
 <h2 id="t4-kulc">4.12 Kulczynski + Imbalance Ratio</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>When the null-invariant measures disagree, use <b>Kulc</b> (0.5 = neutral) <b>together with IR</b> (how unbalanced the two items are).</li><li>Rule of thumb: <b>few null transactions</b> → lift, χ² and cosine are OK. <b>Many null transactions</b> → use Kulc + IR.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 45</span>Kulczynski and Imbalance Ratio (IR) together present a clear picture ... D4 is neutral &amp; balanced; D5 is neutral but imbalanced; D6 is neutral but very imbalanced.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 46</span>Lift, χ² and cosine are good measures if null transactions are not predominant. <b>Kulczynski + Imbalance Ratio</b> should be used to judge the interestingness of a pattern for large datasets with significant amount of null value cases.</blockquote>
+
 <div class="formula">\[ IR(A,B)=\frac{|sup(A)-sup(B)|}{sup(A)+sup(B)-sup(A\cup B)} \]</div>
 <p>IR = 0 means perfectly balanced; IR close to 1 means very imbalanced.</p>
 <ul><li>In <b>D5</b>: mc/c = 1000/1100 = 0.91 (when c occurs, m very likely occurs), but mc/m = 1000/11000 = 0.09 (when m occurs, c is unlikely). This is "balanced skewness": the two conditional probabilities point opposite ways.</li>
@@ -1636,6 +1736,7 @@ B, E</textarea>
   <p>MCQs are marked instantly with an explanation. For short-answer, calculation and discussion questions, work it out on paper first, then tap <b>Show model answer</b> and mark yourself. Your answers are saved on this device.</p>
 </div>
 <div class="card">
+  <input type="search" id="bankQ" placeholder="Filter questions by keyword…" style="width:100%;font:16px var(--font);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:6px">
   <div class="filterbar"><span class="small muted" style="min-width:52px">Topic</span>
     <div class="seg" id="fTopic"><button data-v="all" class="on">All</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="code">Code</button></div></div>
   <div class="filterbar"><span class="small muted" style="min-width:52px">Type</span>
@@ -1663,8 +1764,8 @@ B, E</textarea>
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<script defer src="js/questions.js?v=1797586708"></script>
-<script defer src="js/mocks.js?v=1797586708"></script>
-<script defer src="js/app.js?v=1797586708"></script>
+<script defer src="js/questions.js?v=1797587438"></script>
+<script defer src="js/mocks.js?v=1797587438"></script>
+<script defer src="js/app.js?v=1797587438"></script>
 </body>
 </html>

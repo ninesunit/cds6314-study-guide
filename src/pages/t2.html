@@ -1,12 +1,16 @@
-<section class="page" id="page-t2">
+<section class="page topic" id="page-t2">
 <div class="hero t2">
   <div class="kicker">Topic 2 · Lecture 2 · Tutorial 2</div>
   <h1>Getting to Know Your Data</h1>
   <p>The most calculation-heavy topic. Practise every worked example with a calculator until you can do it without looking.</p>
   <div class="toc"><a href="#t2-sets">Data set types</a><a href="#t2-attr">Attribute types</a><a href="#t2-central">Mean / median / mode</a><a href="#t2-spread">Variance &amp; SD</a><a href="#t2-box">Quartiles &amp; boxplot</a><a href="#t2-plots">Graphs</a><a href="#t2-prox">Similarity &amp; distance</a><a href="#t2-num">Minkowski</a><a href="#t2-bin">Binary &amp; Jaccard</a><a href="#t2-cat">Nominal / ordinal / ratio</a><a href="#t2-cos">Cosine, Hamming, edit</a></div>
 </div>
+<div class="must" data-auto><span class="ttl">Must know for the test</span><ol><li>Attribute types: <b>nominal, binary (symmetric/asymmetric), ordinal, interval, ratio</b>. Interval has <b>no true zero</b>.</li><li>Central tendency: <b>mean</b> (weighted, trimmed), <b>median</b> (incl. grouped formula), <b>mode</b>.</li><li>Spread: <b>variance / SD</b> (N vs n−1), <b>quartiles, IQR = Q3 − Q1</b>, outlier = beyond <b>1.5×IQR</b>.</li><li>Plots: <b>boxplot, histogram, quantile, Q-Q, scatter</b>, and what each one shows.</li><li>Distances: <b>Minkowski</b> (Manhattan p=1, Euclidean p=2, supremum p→∞), <b>binary / Jaccard</b>, nominal, ordinal, ratio (log).</li><li><b>Cosine</b> for documents/count vectors; <b>Hamming</b> for bit strings; <b>edit distance</b> for strings.</li></ol></div>
+
 
 <h2 id="t2-sets">2.1 Types of data sets</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Data sets come as <b>records, graphs, ordered data, or spatial/image/multimedia</b>.</li><li><b>Rows = data objects</b> (samples, tuples). <b>Columns = attributes</b> (features, variables).</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 8</span><b>Dimensionality</b>: Curse of dimensionality. <b>Sparsity</b>: ... Only presence counts. <b>Resolution</b>: Patterns depend on the scale. <b>Distribution</b>: Centrality and dispersion.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 9</span>Database: <b>rows → data objects; columns → attributes</b>.</blockquote>
+
 <div class="grid two">
 <div class="card"><h4 style="margin-top:0">(1) Record data</h4><ul class="small"><li><b>Relational records</b>: a highly structured table</li><li><b>Data matrix</b>: numerical matrix, cross-tabs</li><li><b>Transaction data</b>: TID plus a list of items</li><li><b>Document data</b>: a term-frequency vector per document</li></ul></div>
 <div class="card"><h4 style="margin-top:0">(2) Graphs &amp; networks</h4><ul class="small"><li>Transportation networks</li><li>World Wide Web</li><li>Molecular structures</li><li>Social or information networks</li></ul></div>
@@ -26,6 +30,8 @@
 <li>An <b>attribute</b> is a data field representing a characteristic of a data object. Other names: dimension, <b>feature</b>, variable. In a database, <b>columns</b> are attributes.</li></ul>
 
 <h2 id="t2-attr">2.2 Attribute types (very commonly tested)</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Nominal</b> = just names. <b>Binary</b> = 2 states. <b>Ordinal</b> = has an order.</li><li><b>Interval</b> = numbers with <b>no true zero</b> (°C, year). <b>Ratio</b> = numbers <b>with a true zero</b> (Kelvin, money, counts).</li><li>IDs and zip codes are <b>nominal</b>, even though they're numbers.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 11</span><b>Nominal</b>: categories, states, or "name of things" ... ID numbers, zip codes. <b>Asymmetrical binary</b>: outcomes not equally important ... Convention: assign 1 to most important outcome. <b>Ordinal</b>: Values have a meaningful order (ranking) but magnitude between successive values is not known.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slides 12–13</span><b>Interval</b>: No true zero-point, e.g. 0°C nor 0°F does not indicate "no temperature". <b>Ratio</b>: Inherent zero-point ... (10°K is twice as high as 5°K).</blockquote>
+
 <div class="figure">
 <svg viewBox="0 0 680 250" role="img" aria-label="Attribute type tree">
   <g font-size="13" text-anchor="middle">
@@ -71,6 +77,8 @@
 </ul></div>
 
 <h2 id="t2-central">2.3 Measuring central tendency</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Mean</b> = average; it gets pulled by outliers. Use the <b>trimmed mean</b> to cut extremes.</li><li><b>Median</b> = middle value; <b>best for skewed data</b>.</li><li><b>Mode</b> = most frequent value. Data can be uni-, bi- or tri-modal.</li><li>Skew: the <b>mean moves toward the long tail</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 20</span>Trimmed mean: Chopping extreme values (reduce the effects of outlier bias) ... Avoid trimming too large a portion (such as 20%) at both ends ... **must be in numeric order</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 21</span>Median: Middle value if odd number of values, or average of the middle two values otherwise ... <b>Suitable for skewed data</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 23</span>Empirical formula: <b>mean − mode = 3×(mean − median)</b>. Under normal distribution, mean = mode = median.</blockquote>
+
 <h3>Mean</h3>
 <div class="formula">\[ \bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i \ \ (\text{sample}) \qquad \mu=\frac{\sum x}{N}\ \ (\text{population}) \]</div>
 <div class="card"><b>Worked example</b>: salaries (in $1000s): 30, 36, 47, 50, 52, 52, 56, 60, 63, 70, 70, 110
@@ -121,6 +129,8 @@
 <div class="cap">The <b>mean is pulled toward the long tail</b>. Right skew: mode &lt; median &lt; mean. Left skew: mean &lt; median &lt; mode.</div></div>
 
 <h2 id="t2-spread">2.4 Dispersion: variance and standard deviation</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Variance / SD</b> tell you how spread out the data is.</li><li>Population divides by <b>N</b>; sample divides by <b>n − 1</b>.</li><li>The <b>z-score</b> = how many SDs a value is from the mean.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 25</span>For normal distribution, you need only two parameters, <b>μ and σ²</b> ... The Standard Deviation is a measure of <b>how spread out the numbers are</b> ... Standard deviations from the mean is also called the "Standard Score", "sigma" or "z-score".</blockquote>
+
 <div class="formula">Population: \[ \sigma^2=\frac{1}{N}\sum_{i=1}^{N}(x_i-\mu)^2=\frac{1}{N}\sum x_i^2-\mu^2 \]
 Sample: \[ s^2=\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2=\frac{1}{n-1}\left[\sum x_i^2-\frac{1}{n}\Big(\sum x_i\Big)^2\right] \]
 Standard deviation = √variance.</div>
@@ -144,6 +154,8 @@ Standard deviation = √variance.</div>
 <p>For the salary data: 95% of salaries lie within μ ± 2σ = 58 ± 38.9, i.e. <b>19.1 to 96.9</b>. The person earning 110 has z = (110 − 58)/19.47 ≈ <b>2.67</b>, so they're far out in the tail.</p>
 
 <h2 id="t2-box">2.5 Quartiles, IQR, five-number summary and boxplots</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Q1</b> = 25%, <b>Q3</b> = 75%, <b>IQR = Q3 − Q1</b> (the middle half).</li><li>A boxplot draws the <b>five-number summary</b>: min, Q1, median, Q3, max.</li><li>Outlier = more than <b>1.5 × IQR</b> beyond Q1 or Q3.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 30</span>Five number summary: min, Q1, median, Q3, max ... Outlier: usually, a value <b>higher/lower than 1.5×IQR from Q3/Q1</b>.</blockquote>
+
 <ul><li><b>Q1</b> = 25th percentile, <b>Q2</b> = median, <b>Q3</b> = 75th percentile</li>
 <li><b>IQR = Q3 − Q1</b>: the spread of the middle 50% of the data</li>
 <li><b>Five-number summary</b>: min, Q1, median, Q3, max</li>
@@ -170,6 +182,8 @@ Standard deviation = √variance.</div>
 <div class="callout warn"><span class="ttl">Quartile methods differ</span>Hand-calculation methods (median of each half) and pandas' <code>df.quantile()</code> / <code>describe()</code> (linear interpolation) can give slightly different Q1/Q3. For this data pandas gives Q1 = 49.25 and Q3 = 64.75. In the test, state your method and be consistent.</div>
 
 <h2 id="t2-plots">2.6 Graphic displays</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Histogram</b> = shape of one numeric variable. <b>Bar chart</b> = compare categories.</li><li><b>Q-Q plot</b>: points on the straight line mean the data is normal or the distributions match.</li><li><b>Scatter plot</b> = relationship between 2 numeric variables (positive, negative, none).</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 31</span>Histogram are used to show distributions of variables while bar charts are used to compare variables ... <b>Bars can be reordered in bar charts but not in histograms</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 32</span>The two histograms ... may have the <b>same boxplot representation</b> ... But they have rather different data distributions.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 35</span>If the data distribution is close to normal, the plotted points will <b>lie close to a sloped straight line</b>.</blockquote>
+
 <div class="tablewrap"><table>
 <tr><th>Plot</th><th>What it shows</th><th>Use it to…</th></tr>
 <tr><td><b>Boxplot</b></td><td>Five-number summary + outliers</td><td>compare spread, spot outliers</td></tr>
@@ -211,6 +225,8 @@ Standard deviation = √variance.</div>
 <div class="cap">If the distribution is close to normal, the points lie near a straight sloped line. The slide example plots Branch 1 vs Branch 2 unit prices: the points fall below the line, so Branch 1 prices tend to be <b>lower</b>.</div></div>
 
 <h2 id="t2-prox">2.7 Similarity, dissimilarity and proximity</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Similarity</b>: higher = more alike. <b>Dissimilarity (distance)</b>: lower = more alike.</li><li><b>Data matrix</b> = objects × attributes. <b>Dissimilarity matrix</b> = objects × objects (triangle, 0 on the diagonal).</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 43</span>Similarity ... The higher value, the more alike. Often falls in the range [0,1] ... Dissimilarity ... The lower, the more alike. Minimum dissimilarity is often 0.</blockquote>
+
 <div class="grid two">
 <div class="card"><h4 style="margin-top:0">Similarity</h4><p class="small">How <b>alike</b> two objects are. <b>Higher means more alike.</b> Often in [0, 1], where 0 = no similarity and 1 = completely similar.</p></div>
 <div class="card"><h4 style="margin-top:0">Dissimilarity (distance)</h4><p class="small">How <b>different</b> two objects are. <b>Lower means more alike.</b> The minimum is usually 0. The range is [0, 1] or [0, ∞).</p></div>
@@ -224,6 +240,8 @@ Standard deviation = √variance.</div>
 </div>
 
 <h2 id="t2-num">2.8 Numeric data: Minkowski distance</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Manhattan</b> = add up the differences. <b>Euclidean</b> = straight-line distance. <b>Supremum</b> = the biggest single difference.</li><li>A <b>metric</b> must satisfy: positivity, symmetry, triangle inequality.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 48</span><b>p = 1</b>: (L1 norm) Manhattan (or city block) distance ... <b>p = 2</b>: (L2 norm) Euclidean distance ... <b>p → ∞</b>: (Lmax norm, L∞ norm) "supremum" distance: The maximum difference between any component (attribute) of the vectors.</blockquote>
+
 <div class="formula">\[ d(i,j)=\sqrt[p]{|x_{i1}-x_{j1}|^p+|x_{i2}-x_{j2}|^p+\cdots+|x_{il}-x_{jl}|^p} \quad (L_p \text{ norm}) \]</div>
 <div class="grid three">
 <div class="card"><h4 style="margin-top:0">p = 1: Manhattan (L₁)</h4><p class="small">"City block": the sum of absolute differences. \(\sum|x_{if}-x_{jf}|\). Hamming distance is L₁ on bit vectors.</p></div>
@@ -261,6 +279,8 @@ Standard deviation = √variance.</div>
 <p>A distance that satisfies all three is a <b>metric</b>. Minkowski distances are metrics. <b>Cosine similarity is non-metric.</b></p>
 
 <h2 id="t2-bin">2.9 Binary attributes: contingency table and Jaccard</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Use the q, r, s, t table: q = both 1, t = both 0.</li><li><b>Asymmetric</b> attributes (like disease tests) <b>ignore t</b>, because 0–0 matches don't count.</li><li><b>Jaccard = q / (q + r + s)</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 50</span>For asymmetric binary attributes, the two states are not equally important, such as the positive (1) and negative (0) outcomes of a disease test. Thus, <b>t is considered unimportant</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 52</span>Jim and Mary are unlikely to have a similar Disease because they have the highest dissimilarity value among the three pairs. Of the three patients, <b>Jack and Mary are the most likely to have a similar disease</b>.</blockquote>
+
 <div class="grid two">
 <div class="card"><div class="tablewrap" style="margin:0"><table>
 <tr><th></th><th colspan="2" style="text-align:center">Object j</th><th></th></tr>
@@ -291,6 +311,8 @@ Standard deviation = √variance.</div>
 <li><b>Conclusion</b>: Jack and Mary are the most likely to have a similar disease (lowest d). Jim and Mary are the least likely (highest d).</li></ol>
 
 <h2 id="t2-cat">2.10 Nominal, ordinal, ratio-scaled and mixed types</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Nominal</b>: count the mismatches, d = (p − m)/p.</li><li><b>Ordinal</b>: turn each rank into a 0–1 number, z = (r − 1)/(M − 1), then use Euclidean.</li><li><b>Ratio-scaled</b>: take the <b>log</b> first, then use Euclidean.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 53</span>Method 1: Simple matching. m: # of matches, p: total # of categorical/nominal variables ... Method 2: Use a large number of binary attributes.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 57</span>Treat them like interval-scaled variables – <b>not a good choice because the scale may be distorted</b>. Apply logarithmic transformation.</blockquote>
+
 <p>All three use the same mixed-type table:</p>
 <div class="tablewrap"><table>
 <tr><th>Object</th><th>Test-1 (nominal)</th><th>Test-2 (ordinal)</th><th>Test-3 (ratio)</th></tr>
@@ -314,6 +336,8 @@ Standard deviation = √variance.</div>
 </div>
 
 <h2 id="t2-cos">2.11 Cosine similarity, Hamming distance and edit distance</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Cosine</b> compares the <b>direction</b> of two vectors; use it for documents and word counts.</li><li>cos = 1 means very similar; cos = 0 means no match (90°).</li><li><b>Hamming</b> = number of positions that differ. <b>Edit distance</b> = number of inserts and deletes.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 61</span>A cosine value of 0 means that the two vectors are at 90 degrees to each other (orthogonal) and have no match ... The closer the cosine value to 1, the smaller the angle and the greater the match ... referred to as a <b>nonmetric measure</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 2, slide 63</span>The edit distance of two strings is the number of inserts and deletes of characters needed to turn one into the other.</blockquote>
+
 <h3>Cosine similarity (documents and term-frequency vectors)</h3>
 <div class="formula">\[ \cos(d_1,d_2)=\frac{d_1\cdot d_2}{\lVert d_1\rVert\times\lVert d_2\rVert},\qquad \lVert d\rVert=\sqrt{x_1^2+x_2^2+\cdots+x_p^2} \]</div>
 <div class="tablewrap"><table>

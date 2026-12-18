@@ -1,12 +1,16 @@
-<section class="page" id="page-t1">
+<section class="page topic" id="page-t1">
 <div class="hero t1">
   <div class="kicker">Topic 1 · Lecture 1</div>
   <h1>Data Mining Concepts</h1>
   <p>Mostly definitions and "explain / list / give an example" questions, which makes it common MCQ and discussion material.</p>
   <div class="toc"><a href="#t1-what">What is DM</a><a href="#t1-motiv">Motivation &amp; uses</a><a href="#t1-kdd">KDD process</a><a href="#t1-models">CRISP-DM &amp; SEMMA</a><a href="#t1-arch">Architecture &amp; BI</a><a href="#t1-data">Kinds of data</a><a href="#t1-func">Functionalities</a><a href="#t1-interest">Interestingness</a><a href="#t1-issues">Major issues</a></div>
 </div>
+<div class="must" data-auto><span class="ttl">Must know for the test</span><ol><li>Data mining = finding <b>interesting</b> patterns: <b>non-trivial, implicit, previously unknown, potentially useful</b>.</li><li>It is <b>inductive</b> (data → generalisation). SQL queries and expert systems are <b>not</b> data mining.</li><li>Know the <b>KDD steps</b>, and that <b>cleaning/preprocessing ≈ 60%</b> of the effort.</li><li>Know <b>CRISP-DM</b> (6 phases, open standard) vs <b>SEMMA</b> (SAS: Sample, Explore, Modify, Model, Assess).</li><li>Know the <b>functionalities</b>: characterization, discrimination, association, classification/prediction, clustering, outlier, trend.</li><li>Interestingness: <b>objective</b> (support, confidence) vs <b>subjective</b> (unexpectedness, novelty, actionability).</li></ol></div>
+
 
 <h2 id="t1-what">1.1 What is data mining?</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Data mining means <b>digging useful, hidden patterns out of big data</b>.</li><li>It works <b>bottom-up (inductive)</b>: look at lots of data, then generalise.</li><li>Just looking something up with a query is <b>not</b> data mining.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 12</span>Data mining (knowledge discovery in databases): Extraction of interesting information or patterns (<b>non-trivial, implicit, previously unknown, and potentially useful</b>) from data in large databases.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 13</span>Data mining is <b>inductive</b> (bottom-up reasoning, from observations to generalizations). What is not data mining? (Deductive) query processing. Expert systems or small statistical programs.</blockquote>
+
 <div class="callout"><span class="ttl">Definition (learn this word for word)</span>
 Data mining (knowledge discovery in databases, KDD) is the <b>extraction of interesting information or patterns</b> from data in large databases. The patterns must be <b>non-trivial, implicit, previously unknown and potentially useful</b>.</div>
 <p><b>Other names:</b> knowledge discovery (mining) in databases (KDD), knowledge extraction, data/pattern analysis, data archaeology, data dredging, information harvesting, business intelligence.</p>
@@ -32,6 +36,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 <div class="cap">The key exam distinction: DM discovers patterns you didn't already know.</div></div>
 
 <h2 id="t1-motiv">1.2 Why data mining? Motivation and applications</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>We have <b>too much data</b>, and SQL, simple statistics and human experts can't find everything.</li><li>Data mining helps in <b>market analysis, risk analysis and fraud detection</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 14</span>Data explosion problem: Too much data. (From database to data warehouse). Limitations of SQL commands, statistical presentations. Limitations of experts' knowledge in certain areas.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 21</span>Fraud detection approach: Use <b>historical data</b> to build models of fraudulent behavior and use data mining to help identify similar instances.</blockquote>
+
 <ul>
 <li><b>Data explosion problem</b>: there's far too much data (it has grown from databases into data warehouses). We are "data rich but information poor".</li>
 <li><b>Limitations of SQL commands and statistical presentations</b>: they only answer questions you already thought to ask.</li>
@@ -48,6 +54,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 </table></div>
 
 <h2 id="t1-kdd">1.3 Data mining as a step in the KDD process</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Data mining is only <b>one step</b> inside the bigger <b>KDD process</b>.</li><li>Order: <b>clean → integrate → select → transform → mine → evaluate → present</b>.</li><li>Cleaning and preprocessing is the <b>biggest job (≈60%)</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 25</span>Data mining: the <b>core of knowledge discovery process</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 26</span>Data cleaning and preprocessing (<b>may take 60% of effort!</b>)</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 51</span>A KDD process includes data cleaning, data integration, data selection, data transformation, data mining, pattern evaluation and knowledge presentation.</blockquote>
+
 <p>Data mining is the <b>core</b> of the knowledge discovery process, but it's only one step of it.</p>
 <div class="figure">
 <svg viewBox="0 0 700 250" role="img" aria-label="KDD process">
@@ -86,6 +94,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 <div class="callout tip"><span class="ttl">Summary-slide version (a 7-step list)</span>Data cleaning, data integration, data selection, data transformation, data mining, pattern evaluation, knowledge presentation. If a question asks for "the KDD steps", this is the shortest correct list.</div>
 
 <h2 id="t1-models">1.4 Process models: CRISP-DM and SEMMA</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>CRISP-DM</b> has 6 phases, from <b>business understanding</b> to <b>deployment</b>, and is an open standard.</li><li><b>SEMMA</b> comes from <b>SAS</b>: <b>Sample, Explore, Modify, Model, Assess</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 28</span>CRISP-DM: <b>Cross-Industry Standard Process for Data Mining</b>. Open standard process model of data mining lifecycle.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 29</span>SEMMA: SAS Institute definition of data mining. <b>Sample, Explore, Modify, Model, Assess</b>.</blockquote>
+
 <div class="grid two">
 <div class="figure" style="margin:0">
 <svg viewBox="0 0 320 300" role="img" aria-label="CRISP-DM cycle">
@@ -127,6 +137,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 <li>Both are <b>iterative</b>, and both put heavy weight on data preparation (CRISP-DM "Data preparation" ≈ SEMMA "Modify").</li></ul></div>
 
 <h2 id="t1-arch">1.5 Architecture of a typical data mining system, and BI</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>A DM system has layers: <b>data sources → DB/warehouse server → mining engine → pattern evaluation → user interface</b>, guided by a <b>knowledge base</b>.</li><li>Start any DM project by asking <b>what you want to achieve</b>, what data you need, which functionality fits, and how to make the results <b>actionable</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 32</span>Clarity of the main aim will drive subsequent processes towards gaining <b>interesting and actionable insights</b>.</blockquote>
+
 <div class="grid two">
 <div class="figure" style="margin:0">
 <svg viewBox="0 0 300 330" role="img" aria-label="Typical data mining system architecture">
@@ -174,6 +186,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 </svg></div>
 
 <h2 id="t1-data">1.6 What kinds of data can be mined?</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>DM works on many kinds of data: <b>relational, warehouse, transactional</b>, and also spatial, time-series, text, multimedia and the WWW.</li><li>Watch the three time-related types: <b>time-series</b> (regular times), <b>sequence</b> (ordered events), <b>temporal</b> (table + time attribute).</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 33</span>Data warehouses (repository, from multiple sources) ... Spatial databases (relating to space: geographic DB). <b>Time-series data</b> (data collected hr, daily, weekly), <b>sequence database</b> (sequence of ordered events), and <b>temporal data</b> (relational data with time attribute).</blockquote>
+
 <div class="tablewrap"><table>
 <tr><th>Repository</th><th>Notes / example</th></tr>
 <tr><td>Relational databases</td><td>Tables of rows (tuples) and columns (attributes), e.g. customer table</td></tr>
@@ -191,6 +205,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 <div class="callout tip"><span class="ttl">Don't mix these up</span><b>Time-series</b> = values at regular time intervals. <b>Sequence</b> = ordered events (no fixed time step needed). <b>Temporal</b> = ordinary relational data plus a time attribute.</div>
 
 <h2 id="t1-func">1.7 Data mining functionalities (what kinds of patterns)</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Characterization</b> = describe ONE class. <b>Discrimination</b> = COMPARE classes.</li><li><b>Association</b> = what happens together (support and confidence).</li><li><b>Classification</b> = predict a label from <b>training data</b>. <b>Prediction</b> = predict a <b>number</b>.</li><li><b>Clustering</b> = make groups when there are <b>no labels</b>. <b>Outlier</b> = the odd one out (fraud).</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 34</span><b>Data characterization</b>: refers to a summarization of the general characteristics or features of a target class of data. <b>Data discrimination</b>: refers to a comparison of the general features of target class data objects with the general features of objects from one or set of contrasting classes.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 37</span><b>Classification</b>: predict the class label given new observation. <b>Prediction</b>: predict some unknown or missing numerical values.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 39</span>Class label is unknown: Group data to form new classes ... Clustering based on the principle: <b>maximizing the intra-class similarity and minimizing interclass similarity</b>.</blockquote>
+
 <div class="figure">
 <svg viewBox="0 0 680 260" role="img" aria-label="Map of data mining functionalities">
   <rect x="265" y="105" width="150" height="50" rx="25" style="fill:var(--t1);fill-opacity:.22;stroke:var(--t1)" stroke-width="2"/><text x="340" y="127" text-anchor="middle" font-weight="700">DM</text><text x="340" y="145" text-anchor="middle" font-weight="700">functionalities</text>
@@ -266,6 +282,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 </table></div>
 
 <h2 id="t1-interest">1.8 Are all patterns interesting?</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Not every pattern found is worth keeping. A good pattern is <b>understandable, valid, useful and novel</b>.</li><li><b>Objective</b> measures use numbers (support, confidence). <b>Subjective</b> measures use the user's opinion (unexpected, new, actionable).</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 42</span>A pattern is interesting if: It is <b>easily understood</b> by humans. It is <b>valid</b> on new or test data with some degree of certainty. It is <b>potentially useful</b>. It is <b>novel</b>. It validates a hypothesis that the user sought to confirm.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 43</span><b>Objective</b>: Based on statistics and structures of patterns, e.g. support and confidence ... <b>Subjective</b>: Based on user's belief in the data, e.g. unexpectedness, novelty, actionability.</blockquote>
+
 <p>No. A DM system can generate thousands of patterns. A pattern is <b>interesting</b> if it is:</p>
 <ol><li><b>easily understood</b> by humans,</li><li><b>valid</b> on new or test data with some degree of certainty,</li><li><b>potentially useful</b>,</li><li><b>novel</b>, or</li><li>it <b>validates a hypothesis</b> the user wanted to confirm.</li></ol>
 <p>An interesting pattern represents <b>knowledge</b>.</p>
@@ -284,6 +302,8 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 </table></div>
 
 <h2 id="t1-issues">1.9 Major issues in data mining</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>There are 5 groups of issues: <b>methodology, user interaction, performance/scalability, data types, applications &amp; social impact</b>.</li><li>Remember <b>noise &amp; incomplete data</b>, the <b>interestingness problem</b>, <b>scalability</b>, the <b>knowledge fusion problem</b> and <b>privacy</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 47</span>Handling noise and incomplete data. Pattern evaluation: <b>the interestingness problem</b>. Not all patterns are interesting.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 1, slide 49</span>Integration of the discovered knowledge with existing knowledge: A <b>knowledge fusion problem</b>. Protection of data <b>security, integrity, and privacy</b>.</blockquote>
+
 <div class="grid two">
 <div class="card"><h4 style="margin-top:0">1. Mining methodology</h4><ul class="small"><li>Mining different kinds of knowledge</li><li>Mining in multi-dimensional space</li><li>Handling <b>noise and incomplete data</b></li><li>Pattern evaluation: the <b>interestingness problem</b></li></ul></div>
 <div class="card"><h4 style="margin-top:0">2. User interaction</h4><ul class="small"><li>Interactive mining with user interfaces</li><li>Incorporating <b>background knowledge</b></li><li>Expressing and <b>visualising</b> results</li></ul></div>

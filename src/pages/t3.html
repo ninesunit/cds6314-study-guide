@@ -1,12 +1,16 @@
-<section class="page" id="page-t3">
+<section class="page topic" id="page-t3">
 <div class="hero t3">
   <div class="kicker">Topic 3 · Lecture 3 · Tutorials 3 &amp; 4</div>
   <h1>Data Preprocessing</h1>
   <p>Covers cleaning, integration, reduction and transformation. It's the biggest topic, has the most calculations (binning, χ², covariance, correlation, normalisation), and Tutorials 3–4 code maps straight onto it.</p>
   <div class="toc"><a href="#t3-why">Why &amp; quality</a><a href="#t3-clean">Cleaning</a><a href="#t3-binning">Binning</a><a href="#t3-integ">Integration</a><a href="#t3-chi">χ² test</a><a href="#t3-cov">Covariance</a><a href="#t3-corr">Correlation</a><a href="#t3-red">Reduction</a><a href="#t3-dim">PCA &amp; selection</a><a href="#t3-trans">Normalisation</a><a href="#t3-disc">Discretisation</a><a href="#t3-imb">Imbalanced data</a></div>
 </div>
+<div class="must" data-auto><span class="ttl">Must know for the test</span><ol><li>Data quality: <b>accuracy, completeness, consistency, timeliness, believability, interpretability</b>.</li><li>4 major tasks: <b>cleaning, integration, reduction, transformation &amp; discretization</b>.</li><li>Cleaning: handle <b>missing</b> (ignore tuple, mean, class mean, most probable) and <b>noisy</b> data (<b>binning</b>, regression, clustering).</li><li>Integration: schema integration, entity identification, value conflicts, <b>redundancy</b> found by <b>χ²</b> (nominal) or <b>correlation/covariance</b> (numeric).</li><li>Reduction: <b>regression, histograms, clustering, sampling, data cube, compression, PCA, attribute subset selection</b>.</li><li>Transformation: <b>min-max, z-score, decimal scaling</b>; <b>discretization</b>; <b>concept hierarchies</b>.</li></ol></div>
+
 
 <h2 id="t3-why">3.1 Why preprocess? Major tasks and data quality</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Real data is <b>dirty</b>, so you must clean and prepare it before mining.</li><li>There are 4 jobs: <b>cleaning, integration, reduction, transformation</b>.</li><li>Good data is <b>accurate, complete, consistent, timely, believable and interpretable</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 4</span><b>Data cleaning</b>: Handle missing data, smooth noisy data, identify or remove outliers, and resolve inconsistencies. <b>Data integration</b> ... <b>Data reduction</b> ... <b>Data transformation and data discretization</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 5</span>Accuracy: correct or wrong ... Completeness: not recorded, unavailable ... Consistency: some modified but some not ... Timeliness: timely update? Believability: <b>how trustable the data are correct?</b> Interpretability: <b>how easily the data can be understood?</b></blockquote>
+
 <p>Real-world data is <b>dirty</b>: incomplete, noisy and inconsistent. <b>No quality data means no quality mining results.</b> Preprocessing can take around 60% of the KDD effort.</p>
 <div class="figure">
 <svg viewBox="0 0 660 200" role="img" aria-label="Four major preprocessing tasks">
@@ -43,6 +47,8 @@
 <div class="tip callout"><span class="ttl">Memory aid: "ACC-TBI"</span>Accuracy, Completeness, Consistency · Timeliness, Believability, Interpretability</div>
 
 <h2 id="t3-clean">3.2 Data cleaning</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Dirty data can be <b>incomplete, noisy, inconsistent or intentional</b> (fake defaults).</li><li>Missing values: <b>drop the row</b> (if the label is missing) or <b>fill</b> (constant, mean, class mean, most probable value).</li><li>Noise: smooth it with <b>binning, regression or clustering</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 7</span>Incomplete ... e.g., Occupation = " ". Noisy ... e.g., Salary = "−10". Inconsistent ... Age = "42", Birthday = "03/07/2010". Intentional (e.g., <b>disguised missing data</b>): Jan. 1 as everyone's birthday?</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 9</span><b>Ignore the tuple</b>: usually done when class label is missing ... Fill in it automatically with a global constant ... the attribute mean ... the attribute mean for all samples belonging to the same class ... the most probable value.</blockquote>
+
 <h3>Data quality issues: the four kinds of dirty data</h3>
 <div class="grid two">
 <div class="card"><b>Incomplete</b><p class="small">Lacking attribute values, lacking attributes of interest, or containing only aggregate data. E.g. <code>Occupation = " "</code>.</p></div>
@@ -68,6 +74,8 @@
 <p><b>How to handle noise:</b> <b>binning</b>, <b>regression</b> (fit the data to a function), <b>clustering</b> (detect and remove outliers), and <b>semi-supervised</b> combined computer + human inspection (the computer flags suspicious values and a human checks them).</p>
 
 <h2 id="t3-binning">3.3 Binning (smoothing noisy data) ★ calculation</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Sort</b> the data, then split it into bins.</li><li><b>Equal-width</b>: same range per bin. <b>Equal-depth</b>: same count per bin.</li><li>Then replace each value with the bin's <b>mean</b>, <b>median</b> or <b>closest boundary</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 11</span>First sort data and partition into (equal-frequency) bins. Then one can smooth by bin means, bin median, bin boundaries ... Each bin value is then replaced by the <b>closest boundary value</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 12</span>Equal-width ... W = (B – A)/N ... outliers may dominate presentation. Skewed data is not handled well. Equal-depth ... each containing approximately same number of samples.</blockquote>
+
 <div class="grid two">
 <div class="card"><h4 style="margin-top:0">Equal-width (distance)</h4><p class="small">Divide the range into N intervals of equal size: <b>W = (B − A)/N</b>. Most straightforward, but <b>outliers may dominate</b> and skewed data isn't handled well.</p></div>
 <div class="card"><h4 style="margin-top:0">Equal-depth (frequency)</h4><p class="small">N intervals, each with roughly the <b>same number of samples</b>. Good data scaling. Categorical attributes can be tricky.</p></div>
@@ -104,6 +112,8 @@
 </ul>
 
 <h2 id="t3-integ">3.4 Data integration</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Integration = <b>merging several data sources</b> into one.</li><li>Problems: <b>different names for the same thing</b>, the <b>same entity written differently</b>, <b>different units</b>, and <b>redundant columns</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 20</span>Schema integration: e.g., A.cust-id ≡ B.cust-# ... Entity identification: ... Bill Clinton = William Clinton. Detecting and resolving data value conflicts ... different scales, e.g., metric vs. British units.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 21</span>Redundant attributes may be able to be detected by <b>correlation analysis and covariance analysis</b>.</blockquote>
+
 <p>Combining data from multiple sources into a <b>coherent store</b>.</p>
 <div class="figure">
 <svg viewBox="0 0 640 170" role="img" aria-label="Data integration problems">
@@ -129,6 +139,8 @@
 <div class="callout"><span class="ttl">From Tutorial 3: merging in pandas</span><code>pd.merge(df1, df2, on="key", how=...)</code> works like SQL joins. <b>inner</b> keeps only matching keys; <b>outer</b> keeps all keys from both (NaN where there's no match); <b>left</b> keeps all left rows; <b>right</b> keeps all right rows. <code>pd.concat([df1, df2], axis=0)</code> stacks rows; <code>axis=1</code> stacks columns. BigMart: <code>test.csv</code> lacks the <code>Item_Outlet_Sales</code> column, so concatenating train and test by rows gives NaN for test sales.</div>
 
 <h2 id="t3-chi">3.5 Correlation analysis for nominal data: χ² (chi-square) test ★</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>The <b>χ² test</b> checks whether two <b>categorical</b> attributes are related.</li><li>Expected count = <b>row total × column total ÷ grand total</b>.</li><li>If χ² is <b>bigger than the table value</b>, they are correlated. Correlation is <b>not causation</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 22</span>Null hypothesis: The two distributions (attributes) are <b>independent</b> (no correlation) ... <b>The larger the χ² value, the more likely the variables are related</b> ... Correlation does not imply causality.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 24</span>Compute the degree of freedom, (row − 1) × (column − 1) ... 507.93 &gt; 10.828. It shows that gender and preferred_reading are correlated in the group.</blockquote>
+
 <div class="formula">\[ \chi^2=\sum\frac{(O_i-E_i)^2}{E_i},\qquad E_{ij}=\frac{\text{row}_i\ \text{total}\times\text{col}_j\ \text{total}}{n},\qquad df=(r-1)(c-1) \]</div>
 <ul><li><b>Null hypothesis H₀</b>: the two attributes are <b>independent</b> (not correlated).</li><li>The cells that contribute most to χ² are those where the <b>observed count is very different from the expected count</b>.</li><li>A <b>larger χ²</b> means the variables are more likely to be related. If χ² &gt; the critical value, <b>reject H₀</b> → they're correlated.</li><li><b>Correlation does not imply causality.</b> The number of hospitals and the number of car thefts in a city are correlated, but both are caused by a third variable: <b>population</b>.</li></ul>
 <h3>Worked example: gender vs preferred reading (1500 people)</h3>
@@ -148,6 +160,8 @@
 <div class="callout"><span class="ttl">Tutorial 3 / scipy version</span><code>chi2_contingency(pd.crosstab(a, b))</code> returns <code>(chi2, p, dof, expected)</code>. Interpret it with the <b>p-value</b>: if <b>p ≤ α (0.05)</b>, the attributes are <b>dependent</b> (reject H₀); otherwise they're independent. That's equivalent to comparing χ² with the critical value. (Common critical values: df = 1 → 3.841 at 0.05, 10.828 at 0.001.)</div>
 
 <h2 id="t3-cov">3.6 Covariance for numeric data ★</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Covariance</b> tells you whether two numbers move together (+) or opposite (−).</li><li>Formula: <b>average of (a×b) − (mean a × mean b)</b>.</li><li>Independent means Cov = 0, but Cov = 0 does <b>not</b> always mean independent.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 27</span>Positive covariance: If Cov &gt; 0. Negative covariance: If Cov &lt; 0. Independence: If X_A and X_B are independent, Cov = 0 <b>but the reverse is not true</b>.</blockquote>
+
 <div class="formula">\[ E(A)=\bar A=\frac{\sum a_i}{n},\qquad Cov(A,B)=E(A\cdot B)-\bar A\,\bar B=\frac{\sum a_ib_i}{n}-\bar A\bar B \]</div>
 <ul><li><b>Cov &gt; 0</b>: positive, they tend to rise together. <b>Cov &lt; 0</b>: negative, one rises while the other falls.</li><li>If A and B are <b>independent → Cov = 0</b>. The <b>reverse is NOT true</b>: Cov = 0 doesn't imply independence (unless extra assumptions hold, e.g. a multivariate normal distribution).</li><li>Covariance depends on the <b>units/scale</b>, so its magnitude is hard to compare across attributes. Tutorial 3 noted the covariance heatmap was misleading for this reason.</li></ul>
 <div class="card"><b>Worked example</b>: stocks (A, B) over one week = (2, 5), (3, 8), (5, 10), (4, 11), (6, 14)
@@ -157,6 +171,8 @@
 <p class="small">Variances are on the diagonal, and the matrix is symmetric. PCA uses the eigenvectors of this matrix.</p>
 
 <h2 id="t3-corr">3.7 Correlation coefficient (Pearson's r) ★</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Correlation r</b> = covariance <b>divided by both SDs</b>, so it has no units.</li><li>It always lies <b>between −1 and +1</b>: + means they go up together, − means opposite, 0 means unrelated.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 31</span>Correlation coefficient between two variables ... is the standard covariance, obtained by <b>normalizing the covariance with the standard deviation</b> of each variable. Also known as <b>Pearson's product moment coefficient</b>.</blockquote>
+
 <div class="formula">\[ r_{A,B}=\frac{Cov(A,B)}{\sigma_A\sigma_B}\qquad\text{or}\qquad r=\frac{n\sum xy-(\sum x)(\sum y)}{\sqrt{[n\sum x^2-(\sum x)^2][n\sum y^2-(\sum y)^2]}} \]</div>
 <ul><li>This is <b>normalised covariance</b>: it's <b>unit-less</b> and always lies in <b>[−1, 1]</b>.</li><li>r &gt; 0 means positively correlated (the higher, the stronger); r = 0 means uncorrelated; r &lt; 0 means negatively correlated.</li><li>Also called <b>Pearson's product moment coefficient</b>, written ρ (rho).</li><li>If |r| is very high (e.g. &gt; 0.95), one of the two attributes may be <b>redundant</b> and can be dropped (Tutorial 4 does this with the upper triangle of the correlation matrix).</li></ul>
 <div class="figure">
@@ -165,6 +181,8 @@
 <div class="card"><b>Stock example continued</b>: σ<sub>A</sub> = √2 = 1.414 and σ<sub>B</sub> = √9.04 = 3.007 (population). r = 4/(1.414 × 3.007) = <b>0.94</b>, a strong positive correlation.</div>
 
 <h2 id="t3-red">3.8 Data reduction</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Reduction = <b>make the data smaller</b> but get <b>almost the same results</b>.</li><li><b>Parametric</b> (regression): keep only the model's numbers. <b>Non-parametric</b>: histograms, clustering, sampling, data cubes.</li><li>Use <b>stratified sampling</b> when the data is skewed.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 34</span>Obtain a reduced representation of the data set: much smaller in volume but yet produces <b>almost the same analytical results</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 35</span>Parametric methods (e.g., regression): Assume the data fits some model, estimate model parameters, <b>store only the parameters</b>, and discard the data (except possible outliers).</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 41</span>Key principle: Choose a <b>representative subset</b> of the data. Simple random sampling may have very poor performance in the presence of skew.</blockquote>
+
 <p>Obtain a <b>reduced representation</b> that is much smaller in volume but produces <b>(almost) the same analytical results</b>. Why: a warehouse may hold terabytes, and complex analysis would take too long on the full data.</p>
 <div class="figure">
 <svg viewBox="0 0 660 190" role="img" aria-label="Data reduction strategies">
@@ -206,6 +224,8 @@
 <ul class="small"><li><b>String compression</b>: well-studied algorithms, typically <b>lossless</b>, but only limited manipulation is possible without expanding the data.</li><li><b>Audio/video compression</b>: typically <b>lossy</b> with progressive refinement. Small fragments can sometimes be reconstructed without reconstructing the whole.</li><li>Time sequences are not audio: they're typically short and vary slowly with time.</li><li>Dimensionality and numerosity reduction can also be seen as forms of compression.</li></ul>
 
 <h2 id="t3-dim">3.9 Dimensionality reduction: PCA and attribute subset selection</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Too many columns cause the <b>curse of dimensionality</b>: data gets sparse and distances stop meaning much.</li><li><b>Feature selection</b> keeps some original columns. <b>Feature extraction (PCA)</b> builds new combined columns.</li><li>PCA keeps the <b>strongest components</b> (most variance) and drops the weak ones. <b>Numeric data only.</b></li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 46</span>When dimensionality increases, data becomes increasingly sparse. Density and distance between points ... becomes less meaningful.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 48</span>PCA: A statistical procedure that uses an <b>orthogonal transformation</b> to convert a set of observations of possibly correlated variables into a set of values of <b>linearly uncorrelated variables called principal components</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 51</span>There are 2^d possible attribute combinations of d attributes ... Step-wise forward attribute selection ... Step-wise backward attribute elimination.</blockquote>
+
 <h3>Curse of dimensionality</h3>
 <ul><li>As dimensionality increases, data becomes increasingly <b>sparse</b>.</li><li><b>Density and distance between points</b>, which are critical for clustering and outlier analysis, become <b>less meaningful</b>.</li><li>The number of possible subspace combinations grows <b>exponentially</b>.</li></ul>
 <p><b>Advantages of dimensionality reduction:</b> it avoids the curse of dimensionality, helps eliminate irrelevant features and reduce noise, reduces the time and space needed for mining, and makes visualisation easier.</p>
@@ -249,6 +269,8 @@
 <p>Create new attributes that capture important information more effectively: <b>attribute extraction</b> (domain-specific), <b>mapping to a new space</b> (Fourier/wavelet, not covered), and <b>attribute construction</b> (combining features, e.g. <i>area = height × width</i>; data discretisation).</p>
 
 <h2 id="t3-trans">3.10 Data transformation and normalisation ★</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Normalization <b>rescales</b> numbers so that no attribute dominates.</li><li><b>Min-max</b> maps values to a range like [0, 1]. <b>Z-score</b> = (v − mean)/SD. <b>Decimal scaling</b> = divide by 10ʲ.</li><li>Use z-score when the <b>min/max are unknown or there are outliers</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 55</span>Z-score ... useful when the actual minimum and maximum of attribute A are unknown, or when there are outliers that dominate the min-max normalization.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 56</span>Necessary to save the normalization parameters ... so that future data can be normalized in a uniform manner. <b>Normalizing the data attempts to give all attributes an equal weight</b>.</blockquote>
+
 <p>A function that maps the entire set of values of an attribute to a new set of replacement values, such that <b>each old value can be identified with one of the new values</b>. Methods: <b>smoothing</b> (remove noise), <b>attribute construction</b>, <b>aggregation</b> (summarisation, data cubes), <b>normalisation</b> (scale to a smaller range), and <b>discretisation</b> (concept hierarchy climbing).</p>
 <div class="grid three">
 <div class="card"><h4 style="margin-top:0">Min-max</h4>
@@ -283,6 +305,8 @@
 <ul class="small"><li>It gives all attributes an <b>equal weight</b>. Otherwise attributes with large ranges (income in RM) <b>outweigh</b> attributes with small ranges (age, or binary attributes) in distance calculations.</li><li>It's essential for <b>distance-based methods</b> (k-NN, clustering) and helps <b>neural networks</b> learn faster.</li><li><b>Save the normalisation parameters</b> (min/max, or μ/σ) so future data can be normalised the same way. In sklearn this is <code>scaler.fit()</code> on the training data, then <code>transform()</code> on new data; <code>inverse_transform()</code> recovers the originals.</li><li>Slide scenario: clustering customers on age, income, purchases and location with Euclidean distance → the crucial step is <b>C. data normalisation</b>.</li></ul></div>
 
 <h2 id="t3-disc">3.11 Discretisation and concept hierarchies</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Discretization turns <b>continuous numbers into intervals/labels</b>, e.g. age → youth/adult/senior.</li><li>Decision trees and ChiMerge use <b>class labels</b> (supervised). Binning, histograms and clustering don't.</li><li>Concept hierarchy: <b>street &lt; city &lt; state &lt; country</b>. The most distinct values go at the bottom.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 57</span>Discretization: Divide the range of a continuous attribute into intervals. Interval labels can then be used to replace actual data values.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 63</span>The attribute with the <b>most distinct values is placed at the lowest level</b> of the hierarchy. Exceptions, e.g., weekday, month, quarter, year.</blockquote>
+
 <p><b>Discretisation</b>: divide the range of a continuous attribute into <b>intervals</b>, then replace the actual values with interval labels. This <b>reduces data size</b> and prepares data for further analysis (e.g. classification). It can be <b>supervised or unsupervised</b>, <b>split (top-down) or merge (bottom-up)</b>, and applied <b>recursively</b>.</p>
 <div class="tablewrap"><table>
 <tr><th>Method</th><th>Supervised?</th><th>Direction</th></tr>
@@ -314,6 +338,8 @@
 </div>
 
 <h2 id="t3-imb">3.12 Imbalanced data and sampling (Tutorial 4)</h2>
+<div class="tldr" data-auto><span class="ttl">In short</span><ul><li>When one class is much bigger, <b>oversample</b> the small class (e.g. SMOTE) or <b>undersample</b> the big one.</li><li>SMOTE uses nearest neighbours, so <b>normalise first</b>. (This section is from Tutorial 4, not the slides.)</li></ul></div>
+
 <p>When one class dominates (e.g. 95% "not fraud"), models are biased toward the majority class.</p>
 <div class="tablewrap"><table>
 <tr><th>Approach</th><th>Method</th><th>Drawback</th></tr>

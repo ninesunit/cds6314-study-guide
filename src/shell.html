@@ -19,11 +19,15 @@
 <header class="topbar">
   <button class="iconbtn" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="brand">CDS6314 Midterm <small>· Topics 1–4</small></div>
+  <button class="iconbtn qvbtn" id="qvBtn" aria-label="Quick view: show only main points" title="Quick view: main points only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="19" cy="6" r="1.5" fill="currentColor"/></svg></button>
+  <button class="iconbtn" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <button class="iconbtn" id="topBtn" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 </header>
 <div class="scrim" id="scrim"></div>
+<div class="searchwrap" id="searchWrap" role="dialog" aria-label="Search"><div class="searchbox"><div class="row"><input type="search" id="searchIn" placeholder="Search e.g. lift, IQR, binning, CRISP-DM…" autocomplete="off" enterkeyhint="search"><button class="btn" id="searchClose" style="min-height:44px">Close</button></div><div class="res" id="searchRes"><div class="hint">Type a keyword. Results come from the notes, formula sheet, code page, flashcards and question bank.</div></div></div></div>
 <div class="layout">
 <nav class="sidebar" id="sidebar" aria-label="Sections">
+  <button class="sidesearch" id="sideSearch" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search notes &amp; questions…</button>
   <div class="navgroup">Start</div>
   <a class="nav" href="#home" data-page="home"><span class="dot" style="background:var(--accent)"></span>Home &amp; test info</a>
   <div class="navgroup">Study notes</div>

@@ -74,7 +74,7 @@ $$("input[data-done]").forEach(cb=>{cb.checked=!!S.done[cb.dataset.done];cb.addE
 function renderMCQ(q,{instant=true,onPick=null,state=null}={}){
   const wrap=document.createElement("div");wrap.className="q";
   const order=shuffle(q.o.map((_,i)=>i));
-  wrap.innerHTML=`<div class="qhead">${q.t?`<span class="pill t${q.t}">${TLABEL[q.t]}</span>`:""}<span>MCQ</span></div><div class="qtext">${q.q}</div><div class="opts"></div><div class="fb"></div>`;
+  wrap.innerHTML=`<div class="qhead">${q.t?`<span class="pill t${q.t}">${TLABEL[q.t]}</span>`:""}<span>MCQ</span>${q.src?`<span class="srcchip">📖 ${q.src}</span>`:""}</div><div class="qtext">${q.q}</div><div class="opts"></div><div class="fb"></div>`;
   const opts=$(".opts",wrap), fb=$(".fb",wrap);
   const L="ABCDEFG";
   order.forEach((oi,pos)=>{
@@ -113,7 +113,7 @@ function renderWritten(q,{bank=true,mock=null}={}){
 }
 
 /* ---------- Question bank page ---------- */
-const F={topic:"all",type:"all",show:"all",seed:0};
+const F={topic:"all",type:"all",show:"all",seed:0,q:""};
 function syncSeg(){
   [["#fTopic","topic"],["#fType","type"],["#fShow","show"]].forEach(([sel,k])=>$$(sel+" button").forEach(b=>b.classList.toggle("on",b.dataset.v===F[k])));
 }
@@ -121,10 +121,12 @@ function syncSeg(){
   $$(sel+" button").forEach(b=>b.addEventListener("click",()=>{F[k]=b.dataset.v;syncSeg();renderBank();}));
 });
 let bankOrder=BANK.map((_,i)=>i);
+{let tmr=null;const bq=$("#bankQ");if(bq)bq.addEventListener("input",()=>{clearTimeout(tmr);tmr=setTimeout(()=>{F.q=bq.value.trim();renderBank();},250);});}
 $("#shuffleBtn").addEventListener("click",()=>{bankOrder=shuffle(bankOrder);renderBank();});
 $("#resetBank").addEventListener("click",async()=>{if(await ask("Clear all your saved question-bank answers on this device?","Clear")){S.ans={};S.self={};save();updateProgress();renderBank();}});
 function filtered(){
   return bankOrder.map(i=>BANK[i]).filter(q=>{
+    if(F.q){const hay=(q.q+" "+(q.o||[]).join(" ")+" "+(q.e||"")+" "+(q.ans||"")).replace(/<[^>]+>/g," ").toLowerCase();if(!F.q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>hay.includes(w)))return false;}
     if(F.topic!=="all"&&q.t!==F.topic)return false;
     if(F.type!=="all"&&q.type!==F.type)return false;
     if(F.show==="new"){if(q.type==="mcq"?S.ans[q.id]:S.self[q.id])return false;}
@@ -194,12 +196,12 @@ function startMock(m,timed,viewOnly){
     if(sec.instr){const p=document.createElement("p");p.className="small muted";p.textContent=sec.instr;run.appendChild(p);}
     sec.items.forEach((it,ii)=>{qn++;const key=si+"-"+ii;
       if(it.type==="mcq"){
-        const el=renderMCQ({q:`<span class="muted">Q${qn}.</span> ${it.q}`,o:it.o,a:it.a,e:it.e},{instant:false,onPick:v=>{picks[key]=v;}});
+        const el=renderMCQ({q:`<span class="muted">Q${qn}.</span> ${it.q}`,o:it.o,a:it.a,e:it.e,src:it.src},{instant:false,onPick:v=>{picks[key]=v;}});
         mcqEls.push({el,key,it});run.appendChild(el);
         if(viewOnly)el.reveal(null,false);
       }else{
         const el=document.createElement("div");el.className="q";
-        el.innerHTML=`<div class="qhead"><span class="muted">Q${qn}</span><span style="margin-left:auto;font-weight:700">[${it.marks} marks]</span></div><div class="qtext">${it.q}</div>
+        el.innerHTML=`<div class="qhead"><span class="muted">Q${qn}</span>${it.src?`<span class="srcchip">📖 ${it.src}</span>`:""}<span style="margin-left:auto;font-weight:700">[${it.marks} marks]</span></div><div class="qtext">${it.q}</div>
         ${viewOnly?"":`<label class="small muted">Your answer (optional, you can also write on paper)</label><textarea style="width:100%;min-height:90px;font:15px var(--font);padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></textarea>`}
         <div class="ansbox" ${viewOnly?"":"hidden"}><details class="reveal" ${viewOnly?"":"open"}><summary>Model answer</summary><div class="body small">${it.ans}</div></details>
         ${viewOnly?"":`<div class="selfmark"><label class="small" style="align-self:center">Your mark:</label><input type="number" min="0" max="${it.marks}" step="0.5" value="0" style="width:90px;font:16px var(--font);padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"> <span class="small muted" style="align-self:center">/ ${it.marks}</span></div>`}</div>`;
@@ -443,9 +445,95 @@ function bindTools(){
   tStats();tDist();tBin();tNorm();tChi();tCorr();tMeas();tApriori();
 }
 
+
+/* ---------- Search ---------- */
+const PAGE_NAME={home:"Home",t1:"Topic 1 · Concepts",t2:"Topic 2 · Know your data",t3:"Topic 3 · Preprocessing",t4:"Topic 4 · Association rules",formulas:"Formula sheet",code:"Code → concept",tools:"Calculators"};
+let IDX=null;
+const strip=h=>String(h).replace(/<[^>]+>/g," ").replace(/&[a-z]+;/g," ").replace(/\s+/g," ").trim();
+function textOf(el){const out=[];const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return p&&p.closest("svg,.katex,script,style")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});while(tw.nextNode())out.push(tw.currentNode.nodeValue);return out.join(" ").replace(/\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)/g," ");}
+function buildIndex(){
+  IDX=[];
+  Object.keys(PAGE_NAME).forEach(pid=>{
+    const page=document.getElementById("page-"+pid);if(!page)return;
+    const heads=$$("h1,h2,h3",page);let n=0;
+    heads.forEach(h=>{ if(!h.id)h.id=pid+"-s"+(++n);
+      let txt="",el=h.nextElementSibling;
+      while(el&&!/^H[123]$/.test(el.tagName)){ if(el.tagName!=="svg"&&!el.classList.contains("figure"))txt+=" "+textOf(el); else{const c=el.querySelector(".cap");if(c)txt+=" "+c.textContent;} el=el.nextElementSibling;}
+      IDX.push({kind:"note",page:pid,id:h.id,title:h.textContent.trim(),text:txt.replace(/\s+/g," ").trim()});
+    });
+  });
+  FLASH.forEach((c,i)=>IDX.push({kind:"flash",i,page:"flash",title:c[1],text:c[2],where:"Flashcard · Topic "+c[0]}));
+  BANK.forEach(q=>IDX.push({kind:"q",page:"practice",qid:q.id,title:strip(q.q).slice(0,140),text:strip((q.o||[]).join(" ")+" "+(q.e||"")+" "+(q.ans||"")),where:`Question bank · ${TLABEL[q.t]} · ${TYLABEL[q.type]}`}));
+}
+const escRe=w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+function snip(text,terms){
+  const lo=text.toLowerCase();let i=-1;for(const t of terms){i=lo.indexOf(t);if(i>=0)break;}
+  const st=Math.max(0,i-60),sn=(st>0?"…":"")+text.slice(st,st+180)+(text.length>st+180?"…":"");
+  let h=esc(sn);terms.forEach(t=>{h=h.replace(new RegExp("("+escRe(esc(t))+")","ig"),"<mark>$1</mark>");});return h;
+}
+function doSearch(q){
+  const box=$("#searchRes");const terms=q.toLowerCase().split(/\s+/).filter(w=>w.length>0);
+  if(!terms.length){box.innerHTML='<div class="hint">Type a keyword. Results come from the notes, formula sheet, code page, flashcards and question bank.</div>';return;}
+  if(!IDX)buildIndex();
+  const res=[];
+  IDX.forEach(e=>{const T=e.title.toLowerCase(),X=e.text.toLowerCase();
+    if(!terms.every(t=>T.includes(t)||X.includes(t)))return;
+    let sc=0;terms.forEach(t=>{if(T.includes(t))sc+=10;sc+=Math.min(5,X.split(t).length-1);});
+    if(e.kind==="note")sc+=3; if(e.kind==="q")sc-=2;
+    res.push([sc,e]);});
+  res.sort((a,b)=>b[0]-a[0]);
+  if(!res.length){box.innerHTML=`<div class="hint">No results for “${esc(q)}”. Try a shorter word (e.g. “norm” instead of “normalisation”).</div>`;return;}
+  box.innerHTML=res.slice(0,40).map(([,e],k)=>{
+    const where=e.where||PAGE_NAME[e.page];
+    let t=esc(e.title);terms.forEach(w=>{t=t.replace(new RegExp("("+escRe(esc(w))+")","ig"),"<mark>$1</mark>");});
+    return `<a class="sr" href="#" data-k="${k}"><div class="where">${esc(where)}</div><div class="t">${t}</div><div class="sn">${snip(e.text||e.title,terms)}</div></a>`;}).join("")+(res.length>40?`<div class="hint">${res.length-40} more results. Add another word to narrow down.</div>`:"");
+  $$(".sr",box).forEach(a=>a.addEventListener("click",ev=>{ev.preventDefault();openResult(res[+a.dataset.k][1],terms);}));
+}
+function clearMarks(){$$("mark.sh").forEach(m=>{const t=document.createTextNode(m.textContent);m.replaceWith(t);t.parentNode&&t.parentNode.normalize();});}
+function markIn(nodes,terms){
+  const re=new RegExp("("+terms.map(escRe).join("|")+")","ig");
+  nodes.forEach(root=>{if(!root||root.closest&&root.closest("svg"))return;
+    const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest("svg,.katex,script,style,mark"))return NodeFilter.FILTER_REJECT;return re.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+    const list=[];while(tw.nextNode())list.push(tw.currentNode);
+    list.forEach(n=>{const f=document.createDocumentFragment();n.nodeValue.split(re).forEach((part,i)=>{if(i%2){const m=document.createElement("mark");m.className="sh";m.textContent=part;f.appendChild(m);}else if(part)f.appendChild(document.createTextNode(part));});n.replaceWith(f);});
+  });
+}
+function openResult(e,terms){
+  closeSearch();clearMarks();
+  if(e.kind==="note"){
+    if(document.body.classList.contains("quick"))setQuick(false);
+    location.hash=e.id; if(decodeURIComponent(location.hash.slice(1))===e.id)route();
+    setTimeout(()=>{const h=document.getElementById(e.id);if(!h)return;const nodes=[h];let el=h.nextElementSibling;while(el&&!/^H[123]$/.test(el.tagName)){nodes.push(el);el=el.nextElementSibling;}
+      $$("details",h.parentElement).forEach(d=>{if(nodes.some(n=>n.contains(d)))d.open=true;});
+      markIn(nodes,terms);h.classList.remove("flashsec");void h.offsetWidth;h.classList.add("flashsec");h.scrollIntoView({behavior:"smooth",block:"start"});},80);
+  }else if(e.kind==="flash"){
+    location.hash="flash";flTopic="all";$$("#flTopic button").forEach(x=>x.classList.toggle("on",x.dataset.v==="all"));flList=FLASH.slice();flI=e.i;setTimeout(flRender,50);
+  }else{
+    const q=BANK.find(x=>x.id===e.qid);F.topic="all";F.type="all";F.show="all";syncSeg();
+    F.q=terms.join(" ");const bq=$("#bankQ");if(bq)bq.value=F.q;
+    location.hash="practice";setTimeout(()=>{renderBank();banked=true;},30);
+  }
+}
+const sw=$("#searchWrap"),si=$("#searchIn");
+function openSearch(){closeMenu();sw.classList.add("open");si.focus();si.select();}
+function closeSearch(){sw.classList.remove("open");}
+$("#searchBtn").addEventListener("click",openSearch);$("#sideSearch").addEventListener("click",openSearch);
+$("#searchClose").addEventListener("click",closeSearch);
+sw.addEventListener("click",e=>{if(e.target===sw)closeSearch();});
+{let tmr=null;si.addEventListener("input",()=>{clearTimeout(tmr);tmr=setTimeout(()=>doSearch(si.value.trim()),120);});}
+si.addEventListener("keydown",e=>{if(e.key==="Enter"){const a=$("#searchRes .sr");if(a)a.click();}if(e.key==="Escape")closeSearch();});
+document.addEventListener("keydown",e=>{if((e.key==="/"&&!/input|textarea/i.test(document.activeElement.tagName))||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k")){e.preventDefault();openSearch();}});
+
+/* ---------- Quick view ---------- */
+const qv=$("#qvBtn");
+function setQuick(on){document.body.classList.toggle("quick",on);qv.classList.toggle("on",on);S.quick=on;save();}
+qv.addEventListener("click",()=>{setQuick(!document.body.classList.contains("quick"));window.scrollTo(0,0);});
+if(S.quick)setQuick(true);
+
 /* ---------- Page hooks ---------- */
 let banked=false,toolsBound=false;
 function onShow(id){
+  qv.classList.toggle("show",/^t[1-4]$/.test(id));
   if(id==="home")updateProgress();
   if(id==="practice"&&!banked){banked=true;renderBank();}
   if(id==="practice")updateStats();
