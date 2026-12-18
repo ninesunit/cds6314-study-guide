@@ -1,0 +1,493 @@
+WEBVTT
+
+00:00:01.000 --> 00:00:04.116
+Welcome to Topic 3: Data Preprocessing.
+
+00:00:04.166 --> 00:00:11.314
+Real-world data is dirty, and preprocessing can take about 60% of the effort in a data mining project.
+
+00:00:11.364 --> 00:00:17.061
+We'll cover data quality, data cleaning and binning, data integration with the chi-square test,
+
+00:00:17.111 --> 00:00:25.347
+covariance and correlation, data reduction including sampling and PCA, and data transformation with normalization,
+
+00:00:25.397 --> 00:00:28.236
+discretization and concept hierarchies.
+
+00:00:29.136 --> 00:00:32.102
+Data preprocessing has four major tasks.
+
+00:00:32.152 --> 00:00:40.708
+Data cleaning handles missing data, smooths noisy data, identifies or removes outliers, and resolves inconsistencies.
+
+00:00:40.758 --> 00:00:45.602
+Data integration combines multiple databases, data cubes or files.
+
+00:00:45.902 --> 00:00:52.005
+Data reduction covers dimensionality reduction, numerosity reduction and data compression.
+
+00:00:52.055 --> 00:00:58.926
+And data transformation and discretization covers normalization and concept hierarchy generation.
+
+00:00:59.226 --> 00:01:02.192
+Data quality is measured in six dimensions.
+
+00:01:02.242 --> 00:01:04.164
+Accuracy: is it correct?
+
+00:01:04.213 --> 00:01:06.924
+Completeness: is anything not recorded?
+
+00:01:06.974 --> 00:01:10.751
+Consistency: was some data modified but not the rest?
+
+00:01:10.801 --> 00:01:13.363
+Timeliness: is it updated in time?
+
+00:01:13.413 --> 00:01:17.233
+Believability: how much do we trust that the data is correct?
+
+00:01:17.283 --> 00:01:21.060
+And interpretability: how easily can the data be understood?
+
+00:01:21.960 --> 00:01:24.436
+Real data is dirty in four ways.
+
+00:01:24.486 --> 00:01:27.282
+Incomplete, like occupation left blank.
+
+00:01:27.332 --> 00:01:30.085
+Noisy, like salary equals minus ten.
+
+00:01:30.135 --> 00:01:36.686
+Inconsistent, like age forty two but a birthday in 2010, or ratings that change from one,
+
+00:01:36.736 --> 00:01:38.529
+two, three to A, B, C.
+
+00:01:38.579 --> 00:01:44.703
+And intentional, which means disguised missing data, like January first as everyone's birthday.
+
+00:01:45.003 --> 00:01:48.247
+Missing data can be caused by equipment malfunction,
+
+00:01:48.297 --> 00:01:54.485
+data deleted because it was inconsistent with other data, data not entered due to misunderstanding,
+
+00:01:54.535 --> 00:02:00.851
+data not considered important at the time of entry, or history and changes not being registered.
+
+00:02:01.151 --> 00:02:03.094
+How do we handle missing data?
+
+00:02:03.144 --> 00:02:07.711
+We can ignore the tuple, which is usually done when the class label is missing.
+
+00:02:07.761 --> 00:02:10.621
+We can fill it in manually, but that's tedious.
+
+00:02:10.671 --> 00:02:16.368
+Or we can fill it in automatically with a global constant like unknown, the attribute mean,
+
+00:02:16.418 --> 00:02:21.411
+the attribute mean for all samples of the same class, or the most probable value,
+
+00:02:21.461 --> 00:02:24.791
+inferred with a Bayesian formula or a decision tree.
+
+00:02:25.091 --> 00:02:28.655
+Noise is random error or variance in a measured variable.
+
+00:02:28.705 --> 00:02:38.242
+It comes from faulty collection instruments, data entry problems, transmission problems, technology limitations and inconsistent naming conventions.
+
+00:02:38.292 --> 00:02:46.549
+We handle noise with binning, regression, clustering to detect and remove outliers, or combined computer and human inspection.
+
+00:02:47.449 --> 00:02:51.205
+Binning first sorts the data and partitions it into bins.
+
+00:02:51.255 --> 00:02:57.827
+In equal-width partitioning, each interval has the same size: W equals B minus A over N.
+
+00:02:57.877 --> 00:03:03.041
+It's straightforward, but outliers may dominate and skewed data isn't handled well.
+
+00:03:03.091 --> 00:03:09.215
+In equal-depth, or equal-frequency, partitioning, each bin has about the same number of samples.
+
+00:03:09.515 --> 00:03:15.575
+Here's the slide's data: four, eight, fifteen, twenty one, twenty one, twenty four, twenty five,
+
+00:03:15.625 --> 00:03:19.296
+twenty eight, thirty four, in three equal-frequency bins.
+
+00:03:19.346 --> 00:03:25.662
+Smoothing by bin means replaces every value with its bin's mean: nine, twenty two and twenty nine.
+
+00:03:25.712 --> 00:03:27.527
+That's answer C on the slide.
+
+00:03:27.827 --> 00:03:33.033
+Smoothing by bin boundaries uses each bin's minimum and maximum as boundaries,
+
+00:03:33.083 --> 00:03:36.583
+then replaces every value with the closest boundary.
+
+00:03:36.633 --> 00:03:40.987
+In bin one, eight is closer to four than to fifteen, so it becomes four.
+
+00:03:41.037 --> 00:03:44.345
+In bin three, twenty eight is closer to twenty five.
+
+00:03:44.395 --> 00:03:51.479
+The result is four, four, fifteen; twenty one, twenty one, twenty four; twenty five, twenty five, thirty four.
+
+00:03:51.529 --> 00:03:52.938
+That's answer A.
+
+00:03:53.238 --> 00:03:55.351
+Data cleaning is a process.
+
+00:03:55.401 --> 00:04:03.467
+First, discrepancy detection using metadata: check that values fall in the expected range, check known dependencies,
+
+00:04:03.517 --> 00:04:07.465
+and flag values more than two standard deviations from the mean.
+
+00:04:07.515 --> 00:04:16.455
+Also check for inconsistent representations like different date formats, field overloading, and the uniqueness, consecutive and null rules.
+
+00:04:16.505 --> 00:04:21.263
+Then use data migration and E T L tools to transform the data.
+
+00:04:22.163 --> 00:04:27.477
+Data integration combines data from multiple sources into a coherent store.
+
+00:04:27.527 --> 00:04:34.717
+Schema integration matches metadata, like customer ID in one database and customer number in another.
+
+00:04:34.767 --> 00:04:41.617
+Entity identification recognises the same real-world entity, like Bill Clinton and William Clinton.
+
+00:04:41.667 --> 00:04:46.767
+And we must resolve data value conflicts, such as metric versus British units.
+
+00:04:47.067 --> 00:04:49.863
+Integration often creates redundancy.
+
+00:04:49.913 --> 00:04:56.613
+The same attribute may have different names, or one attribute may be derived from another, like annual revenue.
+
+00:04:56.663 --> 00:05:02.061
+Redundant attributes can be detected with correlation and covariance analysis.
+
+00:05:02.961 --> 00:05:05.992
+For nominal data we use the chi-square test.
+
+00:05:06.042 --> 00:05:13.041
+Chi-square is the sum, over all cells, of observed minus expected, squared, divided by expected.
+
+00:05:13.091 --> 00:05:17.039
+The null hypothesis is that the two attributes are independent.
+
+00:05:17.089 --> 00:05:21.591
+The larger the chi-square value, the more likely the variables are related.
+
+00:05:21.641 --> 00:05:24.629
+And correlation does not imply causality.
+
+00:05:24.930 --> 00:05:29.795
+The slide's example: fifteen hundred people, gender against preferred reading.
+
+00:05:29.845 --> 00:05:36.225
+The expected count for male and fiction is the row total times the column total over the grand total:
+
+00:05:36.275 --> 00:05:40.415
+four fifty times three hundred over fifteen hundred, which is ninety.
+
+00:05:40.715 --> 00:05:46.049
+Chi-square is two fifty minus ninety, squared, over ninety, plus the other three cells,
+
+00:05:46.099 --> 00:05:49.514
+which adds up to five hundred and seven point nine three.
+
+00:05:49.564 --> 00:05:54.920
+The degrees of freedom are rows minus one times columns minus one, which is one.
+
+00:05:54.970 --> 00:06:00.774
+The critical value at the zero point zero zero one level is ten point eight two eight.
+
+00:06:00.824 --> 00:06:07.332
+Since five hundred and seven point nine three is much bigger, gender and preferred reading are correlated.
+
+00:06:08.232 --> 00:06:11.049
+For numeric attributes we use covariance.
+
+00:06:11.099 --> 00:06:15.773
+Covariance of A and B equals the expected value of A times B,
+
+00:06:15.823 --> 00:06:18.363
+minus the mean of A times the mean of B.
+
+00:06:18.413 --> 00:06:24.323
+Positive covariance means they rise together, negative means one rises while the other falls.
+
+00:06:24.373 --> 00:06:29.687
+If A and B are independent, the covariance is zero, but the reverse is not true.
+
+00:06:29.987 --> 00:06:36.388
+The slide's two stocks over one week: two five, three eight, five ten, four eleven, six fourteen.
+
+00:06:36.438 --> 00:06:40.066
+The mean of A is four and the mean of B is nine point six.
+
+00:06:40.116 --> 00:06:45.472
+The average of the products is two hundred and twelve over five, which is forty two point four.
+
+00:06:45.522 --> 00:06:49.726
+Subtract four times nine point six, and the covariance is four.
+
+00:06:49.776 --> 00:06:52.721
+It's positive, so both stocks rise together.
+
+00:06:53.021 --> 00:06:59.103
+The variances and covariances of several variables can be summarised in a covariance matrix,
+
+00:06:59.153 --> 00:07:01.565
+with the variances on the diagonal.
+
+00:07:01.865 --> 00:07:05.087
+Covariance depends on units, so we normalise it.
+
+00:07:05.137 --> 00:07:10.045
+The correlation coefficient, also called Pearson's product moment coefficient,
+
+00:07:10.096 --> 00:07:14.939
+is the covariance divided by the standard deviations of both variables.
+
+00:07:14.990 --> 00:07:18.170
+It always lies between minus one and plus one.
+
+00:07:18.220 --> 00:07:25.261
+Above zero is positively correlated, zero is independent, and below zero is negatively correlated.
+
+00:07:26.161 --> 00:07:32.733
+Data reduction obtains a reduced representation of the data set that is much smaller in volume,
+
+00:07:32.783 --> 00:07:35.899
+yet produces almost the same analytical results.
+
+00:07:35.949 --> 00:07:36.932
+Why?
+
+00:07:36.982 --> 00:07:39.308
+A data warehouse may store terabytes,
+
+00:07:39.358 --> 00:07:43.904
+and complex analysis on the complete data could take a very long time.
+
+00:07:44.204 --> 00:07:50.306
+Parametric methods, like regression, assume the data fits a model, estimate the model parameters,
+
+00:07:50.356 --> 00:07:53.451
+store only the parameters, and discard the data.
+
+00:07:53.501 --> 00:07:59.092
+Linear regression is Y equals w X plus b, fitted with the least squares method.
+
+00:07:59.142 --> 00:08:03.794
+Multiple regression models Y as a linear function of several variables.
+
+00:08:04.094 --> 00:08:07.082
+Non-parametric methods don't assume a model.
+
+00:08:07.132 --> 00:08:11.677
+Histograms divide data into buckets and store the average per bucket.
+
+00:08:11.727 --> 00:08:16.870
+Clustering stores only cluster representations like centroid and diameter.
+
+00:08:16.920 --> 00:08:19.908
+Sampling picks a small representative subset.
+
+00:08:19.958 --> 00:08:27.170
+Data cube aggregation summarises data at higher levels, like quarterly sales rolled up into annual sales.
+
+00:08:27.470 --> 00:08:31.652
+Sampling's key principle is to choose a representative subset.
+
+00:08:31.702 --> 00:08:37.122
+Simple random sampling gives every item an equal chance, with or without replacement,
+
+00:08:37.172 --> 00:08:40.096
+but it may perform poorly when the data is skewed.
+
+00:08:40.146 --> 00:08:47.124
+Stratified sampling partitions the data and draws proportionally from each partition, so rare groups are kept.
+
+00:08:48.024 --> 00:08:53.742
+The curse of dimensionality: as dimensions increase, data becomes increasingly sparse,
+
+00:08:53.792 --> 00:08:57.655
+and density and distance between points become less meaningful.
+
+00:08:57.705 --> 00:09:06.816
+Dimensionality reduction avoids this, removes irrelevant features and noise, reduces time and space, and makes visualisation easier.
+
+00:09:07.116 --> 00:09:09.954
+Principal component analysis, P C A,
+
+00:09:10.004 --> 00:09:19.627
+uses an orthogonal transformation to convert possibly correlated variables into linearly uncorrelated variables called principal components.
+
+00:09:19.677 --> 00:09:23.326
+Watch: P C one points in the direction of most variance,
+
+00:09:23.376 --> 00:09:26.087
+and P C two is at a right angle to it.
+
+00:09:26.137 --> 00:09:30.405
+When we project the points onto P C one, two columns become one.
+
+00:09:30.705 --> 00:09:36.914
+The method: normalise the input data, compute k orthonormal vectors, the principal components,
+
+00:09:36.964 --> 00:09:40.294
+which are the eigenvectors of the covariance matrix.
+
+00:09:40.344 --> 00:09:45.913
+Sort them by decreasing significance, and eliminate the weak components with low variance.
+
+00:09:45.963 --> 00:09:49.122
+Remember, P C A works for numeric data only.
+
+00:09:49.422 --> 00:09:57.082
+Attribute subset selection removes redundant attributes, like purchase price and sales tax, and irrelevant attributes,
+
+00:09:57.132 --> 00:10:00.184
+like a student ID for predicting GPA.
+
+00:10:00.234 --> 00:10:05.632
+With d attributes there are two to the power d possible subsets, so we use heuristics:
+
+00:10:05.682 --> 00:10:09.822
+step-wise forward selection adds the best attribute each time,
+
+00:10:09.872 --> 00:10:13.970
+and step-wise backward elimination removes the worst each time.
+
+00:10:14.870 --> 00:10:20.460
+Data transformation maps all values of an attribute to new replacement values.
+
+00:10:20.510 --> 00:10:27.253
+Methods include smoothing, attribute construction, aggregation, normalization and discretization.
+
+00:10:27.553 --> 00:10:31.181
+Min-max normalization maps values to a new range.
+
+00:10:31.231 --> 00:10:34.624
+With income from twelve thousand to ninety eight thousand,
+
+00:10:34.674 --> 00:10:39.220
+seventy three thousand six hundred maps to zero point seven one six.
+
+00:10:39.270 --> 00:10:44.882
+Z-score normalization subtracts the mean and divides by the standard deviation.
+
+00:10:44.932 --> 00:10:49.413
+With mean fifty four thousand and standard deviation sixteen thousand,
+
+00:10:49.463 --> 00:10:52.579
+the same income becomes one point two two five.
+
+00:10:52.879 --> 00:11:00.048
+Z-score is useful when the actual minimum and maximum are unknown, or when outliers would dominate min-max.
+
+00:11:00.098 --> 00:11:03.620
+Decimal scaling divides by ten to the power j,
+
+00:11:03.670 --> 00:11:09.175
+where j is the smallest integer that makes the maximum absolute value less than one.
+
+00:11:09.475 --> 00:11:11.162
+Why normalize at all?
+
+00:11:11.212 --> 00:11:17.677
+Normalizing gives all attributes an equal weight, so attributes with large ranges, like income,
+
+00:11:17.727 --> 00:11:20.011
+don't outweigh small ones, like age.
+
+00:11:20.061 --> 00:11:24.820
+It's essential for distance-based methods like nearest neighbour and clustering.
+
+00:11:24.870 --> 00:11:30.204
+Save the normalization parameters so future data can be normalized the same way.
+
+00:11:30.254 --> 00:11:38.640
+This is the slide's scenario question: before clustering customers with Euclidean distance, the crucial step is normalization.
+
+00:11:39.540 --> 00:11:47.989
+Discretization divides the range of a continuous attribute into intervals, and interval labels then replace the actual values.
+
+00:11:48.039 --> 00:11:51.774
+It reduces data size and prepares data for analysis.
+
+00:11:51.824 --> 00:11:57.009
+It can be supervised or unsupervised, and split top-down or merged bottom-up.
+
+00:11:57.309 --> 00:12:04.009
+K-means clustering usually gives better discretization results than equal-width or equal-depth binning,
+
+00:12:04.059 --> 00:12:07.452
+because the intervals follow the natural groups in the data.
+
+00:12:07.752 --> 00:12:14.687
+A concept hierarchy organises attribute values into levels, like street, city, province and country.
+
+00:12:14.737 --> 00:12:19.218
+It lets us drill down and roll up to view data at different granularities.
+
+00:12:19.268 --> 00:12:25.542
+It can be generated automatically: the attribute with the most distinct values goes at the lowest level.
+
+00:12:25.592 --> 00:12:30.585
+Street has six hundred and seventy four thousand values and country has fifteen.
+
+00:12:30.635 --> 00:12:35.031
+Exceptions are time attributes like weekday, month, quarter and year.
+
+00:12:35.331 --> 00:12:38.916
+From Tutorial 4, one more idea: imbalanced data.
+
+00:12:38.966 --> 00:12:42.658
+If one class is much smaller, we can oversample it with SMOTE,
+
+00:12:42.708 --> 00:12:50.070
+which creates synthetic points between minority neighbours, or undersample the majority class, which loses information.
+
+00:12:50.970 --> 00:12:52.699
+To recap Topic 3.
+
+00:12:52.749 --> 00:12:56.889
+Know the six data quality dimensions and the four major tasks.
+
+00:12:56.939 --> 00:13:02.444
+For cleaning, know how to handle missing values and how to smooth noisy data by binning,
+
+00:13:02.494 --> 00:13:04.949
+using bin means and bin boundaries.
+
+00:13:05.249 --> 00:13:11.906
+For integration, use chi-square for nominal data and covariance or correlation for numeric data.
+
+00:13:11.956 --> 00:13:19.318
+For reduction, know regression, histograms, clustering, sampling, data cubes, P C A and attribute selection.
+
+00:13:19.368 --> 00:13:26.324
+For transformation, know min-max, z-score, decimal scaling, discretization and concept hierarchies.
+
+00:13:26.374 --> 00:13:28.700
+Now try the Topic 3 questions!

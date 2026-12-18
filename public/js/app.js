@@ -447,7 +447,7 @@ function bindTools(){
 
 
 /* ---------- Search ---------- */
-const PAGE_NAME={home:"Home",t1:"Topic 1 · Concepts",t2:"Topic 2 · Know your data",t3:"Topic 3 · Preprocessing",t4:"Topic 4 · Association rules",formulas:"Formula sheet",code:"Code → concept",tools:"Calculators"};
+const PAGE_NAME={home:"Home",videos:"Video lessons",t1:"Topic 1 · Concepts",t2:"Topic 2 · Know your data",t3:"Topic 3 · Preprocessing",t4:"Topic 4 · Association rules",formulas:"Formula sheet",code:"Code → concept",tools:"Calculators"};
 let IDX=null;
 const strip=h=>String(h).replace(/<[^>]+>/g," ").replace(/&[a-z]+;/g," ").replace(/\s+/g," ").trim();
 function textOf(el){const out=[];const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return p&&p.closest("svg,.katex,script,style")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});while(tw.nextNode())out.push(tw.currentNode.nodeValue);return out.join(" ").replace(/\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)/g," ");}
@@ -530,6 +530,23 @@ function setQuick(on){document.body.classList.toggle("quick",on);qv.classList.to
 qv.addEventListener("click",()=>{setQuick(!document.body.classList.contains("quick"));window.scrollTo(0,0);});
 if(S.quick)setQuick(true);
 
+/* ---------- Videos ---------- */
+function renderVideos(){
+  const box=$("#videoList");if(!box||box.dataset.done)return;box.dataset.done=1;
+  const V=window.VIDEOS||[];
+  if(!V.length){box.innerHTML='<div class="card muted">Videos are being prepared.</div>';return;}
+  if(!/vercel\.app$|localhost$/.test(location.hostname)){
+    box.innerHTML='<div class="card"><p style="margin-top:0">Videos play on the website version of this guide.</p><a class="btn primary" href="https://cds6314-study-guide.vercel.app/#videos" target="_blank" rel="noopener">Open the video lessons ↗</a><p class="small muted">'+V.map(v=>"Topic "+v.topic+": "+esc(v.title)).join(" · ")+'</p></div>';return;}
+  const fmtT=s=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+  V.forEach(v=>{const d=document.createElement("div");d.className="card";
+    d.innerHTML=`<span class="pill t${v.topic}">Topic ${v.topic} · ${fmtT(v.duration)}</span><h3 style="margin:.4em 0">${esc(v.title)}</h3>
+    <video controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000;aspect-ratio:16/9" src="${v.src}"><track kind="subtitles" srclang="en" label="English" src="${v.vtt}"></video>
+    <div class="small muted" style="margin:8px 0 4px">Chapters</div><div class="toc">${v.chapters.map(c=>`<a href="#" data-t="${c.t}">${fmtT(c.t)} · ${esc(c.title)}</a>`).join("")}</div>
+    <div class="btnrow"><a class="btn" href="${v.src}" download>Download video</a><a class="btn" href="${v.srt}" download>Subtitles (.srt)</a></div>`;
+    const vid=$("video",d);$$("[data-t]",d).forEach(a=>a.addEventListener("click",e=>{e.preventDefault();vid.currentTime=+a.dataset.t;vid.play().catch(()=>{});}));
+    box.appendChild(d);});
+}
+
 /* ---------- Page hooks ---------- */
 let banked=false,toolsBound=false;
 function onShow(id){
@@ -540,6 +557,7 @@ function onShow(id){
   if(id==="code")renderCodeQuiz();
   if(id==="mock")mockList();
   if(id==="flash")flRender();
+  if(id==="videos")renderVideos();
   if(id==="tools"&&!toolsBound){toolsBound=true;bindTools();}
 }
 // data-topic links set the filter, then navigate

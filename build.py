@@ -49,7 +49,7 @@ a = rng.normal(size=60); b = 0.6*a + 0.25*rng.normal(size=60)
 F["PCA_PTS"] = circles(160 + a*55, 115 - b*80, r=3, style="fill:var(--muted)")
 F["SMOTE_MAJ"] = "".join(f'<circle cx="{rng.uniform(170,295):.1f}" cy="{rng.uniform(40,130):.1f}" r="4"/>' for _ in range(22)) + "".join(f'<circle cx="{rng.uniform(25,160):.1f}" cy="{rng.uniform(120,135):.1f}" r="4"/>' for _ in range(5))
 
-pages = ["home", "t1", "t2", "t3", "t4", "formulas", "code", "flash", "tools", "practice", "mock"]
+pages = ["home", "videos", "t1", "t2", "t3", "t4", "formulas", "code", "flash", "tools", "practice", "mock"]
 body = "\n".join(open(os.path.join(ROOT, "src/pages", p + ".html"), encoding="utf-8").read() for p in pages)
 for kk, v in F.items(): body = body.replace("{{" + kk + "}}", v)
 assert "{{" not in body, [l for l in body.split("\n") if "{{" in l][:3]

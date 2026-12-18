@@ -1,0 +1,646 @@
+WEBVTT
+
+00:00:01.000 --> 00:00:03.881
+Welcome to Topic 2: Getting to Know Your Data.
+
+00:00:03.931 --> 00:00:09.991
+We'll cover types of data sets, attribute types, measures of central tendency and dispersion,
+
+00:00:10.041 --> 00:00:16.634
+boxplots and other graphs, and finally how to measure similarity and dissimilarity between data objects.
+
+00:00:16.684 --> 00:00:19.309
+This topic has lots of calculations,
+
+00:00:19.359 --> 00:00:24.011
+so keep a calculator ready and pause whenever you want to try one yourself.
+
+00:00:24.911 --> 00:00:27.323
+Data sets come in four broad types.
+
+00:00:27.373 --> 00:00:36.164
+First, record data: relational tables, data matrices, transaction data, and document data stored as term-frequency vectors.
+
+00:00:36.214 --> 00:00:43.298
+Second, graphs and networks, like transport networks, the World Wide Web, molecular structures and social networks.
+
+00:00:43.598 --> 00:00:52.624
+Third, ordered data: video as a sequence of images, temporal time-series data, sequential transaction data, and genetic sequences.
+
+00:00:52.673 --> 00:00:58.030
+Fourth, spatial, image and multimedia data, such as maps, images and video.
+
+00:00:58.329 --> 00:01:01.616
+Structured data has four important characteristics.
+
+00:01:01.666 --> 00:01:05.998
+Dimensionality, where too many dimensions cause the curse of dimensionality.
+
+00:01:06.048 --> 00:01:10.956
+Sparsity, where values are present in small amounts and only presence counts.
+
+00:01:11.006 --> 00:01:14.165
+Resolution, because patterns depend on the scale.
+
+00:01:14.215 --> 00:01:17.630
+And distribution, meaning centrality and dispersion.
+
+00:01:17.930 --> 00:01:20.704
+Data sets are made up of data objects.
+
+00:01:20.754 --> 00:01:25.684
+A data object represents an entity, like a customer, patient or student.
+
+00:01:25.734 --> 00:01:34.290
+Data objects are also called samples, examples, instances, data points or tuples, and they are described by attributes.
+
+00:01:34.340 --> 00:01:38.778
+In a database, rows are data objects and columns are attributes.
+
+00:01:39.678 --> 00:01:42.623
+This is one of the most tested parts of Topic 2.
+
+00:01:42.673 --> 00:01:45.363
+Attributes are qualitative or quantitative.
+
+00:01:45.413 --> 00:01:48.870
+The qualitative types are nominal, binary and ordinal.
+
+00:01:48.920 --> 00:01:52.783
+The quantitative, or numeric, types are interval and ratio.
+
+00:01:53.083 --> 00:01:59.719
+Nominal means categories, states, or names of things, like hair colour, marital status or occupation.
+
+00:01:59.769 --> 00:02:04.975
+Watch out: ID numbers and zip codes are nominal too, even though they're numbers,
+
+00:02:05.025 --> 00:02:07.757
+because adding or averaging them means nothing.
+
+00:02:08.057 --> 00:02:12.496
+Binary is a nominal attribute with only two states, zero and one.
+
+00:02:12.546 --> 00:02:17.326
+Symmetric binary means both outcomes are equally important, like gender.
+
+00:02:17.376 --> 00:02:23.159
+Asymmetric binary means the outcomes are not equally important, like a medical test.
+
+00:02:23.209 --> 00:02:29.055
+By convention, we assign one to the most important outcome, such as HIV positive.
+
+00:02:29.355 --> 00:02:32.599
+Ordinal values have a meaningful order or ranking,
+
+00:02:32.650 --> 00:02:38.923
+but the magnitude between successive values is not known, like small, medium and large, grades,
+
+00:02:38.973 --> 00:02:40.489
+or army rankings.
+
+00:02:40.789 --> 00:02:42.518
+Now the numeric types.
+
+00:02:42.568 --> 00:02:44.895
+Interval has no true zero point.
+
+00:02:44.945 --> 00:02:48.445
+Zero degrees Celsius does not mean no temperature.
+
+00:02:48.495 --> 00:02:53.403
+Values have order and we can measure differences, but we can't say twice as hot.
+
+00:02:53.453 --> 00:02:55.609
+Calendar years are interval too.
+
+00:02:55.659 --> 00:03:01.676
+Ratio has an inherent zero point, like temperature in Kelvin, length, counts and money.
+
+00:03:01.726 --> 00:03:05.034
+Ten Kelvin really is twice as hot as five Kelvin.
+
+00:03:05.334 --> 00:03:08.365
+Attributes can also be discrete or continuous.
+
+00:03:08.415 --> 00:03:12.960
+Discrete attributes have a finite or countably infinite set of values,
+
+00:03:13.010 --> 00:03:16.126
+like zip codes or the set of words in documents,
+
+00:03:16.176 --> 00:03:18.908
+and binary is a special case of discrete.
+
+00:03:18.958 --> 00:03:26.042
+Continuous attributes have real-number values, like temperature, height or weight, usually stored as floating point.
+
+00:03:26.342 --> 00:03:28.669
+Try the slide's check-your-understanding.
+
+00:03:28.719 --> 00:03:34.054
+MMU trimester code is interval, internship grade pass or fail is binary,
+
+00:03:34.104 --> 00:03:38.116
+and attendance percentage is ratio, because it has a true zero.
+
+00:03:39.016 --> 00:03:40.489
+Now statistics.
+
+00:03:40.539 --> 00:03:43.719
+The mean is the sum of the values divided by n.
+
+00:03:43.769 --> 00:03:49.061
+Using the slide's salary data, in thousands: thirty, thirty six, forty seven,
+
+00:03:49.111 --> 00:03:51.416
+and so on up to one hundred and ten.
+
+00:03:51.466 --> 00:03:55.350
+The total is six hundred and ninety six, divided by twelve,
+
+00:03:55.400 --> 00:03:59.156
+which gives a mean of fifty eight, or fifty eight thousand dollars.
+
+00:03:59.456 --> 00:04:02.999
+The weighted mean multiplies each value by its weight.
+
+00:04:03.049 --> 00:04:07.424
+Project eighty eight with weight thirty, test seventy one with weight twenty,
+
+00:04:07.474 --> 00:04:12.019
+lab test ninety seven with weight ten, and final ninety with weight forty,
+
+00:04:12.069 --> 00:04:13.926
+gives eighty six point three.
+
+00:04:14.226 --> 00:04:19.604
+The trimmed mean chops extreme values off both ends to reduce outlier bias.
+
+00:04:19.654 --> 00:04:22.023
+The data must be in numeric order.
+
+00:04:22.073 --> 00:04:27.600
+For twelve, fourteen, nineteen and so on up to fifty, the mean is twenty three point eight.
+
+00:04:27.650 --> 00:04:31.918
+Remove one value from each end and the trimmed mean becomes twenty two.
+
+00:04:31.968 --> 00:04:35.788
+Don't trim too much, like twenty percent, or you lose information.
+
+00:04:36.088 --> 00:04:41.422
+The median is the middle value, or the average of the two middle values when n is even.
+
+00:04:41.472 --> 00:04:45.122
+It's suitable for skewed data because outliers don't pull it.
+
+00:04:45.172 --> 00:04:51.189
+For four, five, eight, eleven, twelve, twenty one, the median is eight plus eleven over two,
+
+00:04:51.239 --> 00:04:53.054
+which is nine point five.
+
+00:04:53.354 --> 00:04:57.195
+For grouped data we estimate the median by interpolation.
+
+00:04:57.245 --> 00:04:59.294
+The formula is: L one,
+
+00:04:59.344 --> 00:05:04.018
+plus n over two minus the sum of frequencies before the median interval,
+
+00:05:04.068 --> 00:05:08.208
+divided by the frequency of the median interval, times the width.
+
+00:05:08.508 --> 00:05:12.733
+With one hundred and seventy eight families, n over two is eighty nine.
+
+00:05:12.783 --> 00:05:17.542
+The first cumulative frequency above eighty nine is one hundred and seven,
+
+00:05:17.592 --> 00:05:21.476
+so the median class is two hundred to two hundred and ninety nine.
+
+00:05:21.526 --> 00:05:26.626
+Then the median is two hundred, plus eighty nine minus seventy five over thirty two,
+
+00:05:26.676 --> 00:05:30.965
+times ninety nine, which is two hundred and forty three point three one.
+
+00:05:31.265 --> 00:05:34.232
+The mode is the value that occurs most frequently.
+
+00:05:34.282 --> 00:05:37.419
+Data can be unimodal, bimodal with two peaks,
+
+00:05:37.469 --> 00:05:43.913
+which often comes from combining two different processes like male and female body mass, or trimodal.
+
+00:05:43.963 --> 00:05:51.367
+For moderately skewed data there's an empirical formula: mean minus mode equals three times mean minus median.
+
+00:05:51.667 --> 00:05:52.991
+Look at the shape.
+
+00:05:53.041 --> 00:05:56.925
+In symmetric data, mean, median and mode are equal.
+
+00:05:56.975 --> 00:06:00.646
+In positively skewed data the long tail is on the right,
+
+00:06:00.696 --> 00:06:04.046
+so mode is less than median, which is less than mean.
+
+00:06:04.096 --> 00:06:06.466
+Negative skew is the mirror image.
+
+00:06:06.516 --> 00:06:09.504
+The rule: the mean is pulled toward the long tail.
+
+00:06:10.404 --> 00:06:12.154
+Variance measures spread.
+
+00:06:12.204 --> 00:06:18.926
+Population variance sigma squared is one over N times the sum of each value minus mu, squared.
+
+00:06:18.976 --> 00:06:23.030
+A quicker form is the mean of the squares minus the square of the mean.
+
+00:06:23.080 --> 00:06:26.303
+The sample variance divides by n minus one.
+
+00:06:26.603 --> 00:06:28.823
+Why n minus one for a sample?
+
+00:06:28.873 --> 00:06:32.842
+Sample values sit closer to the sample mean than to the true mean,
+
+00:06:32.892 --> 00:06:36.371
+so dividing by n would underestimate the variance.
+
+00:06:36.421 --> 00:06:40.241
+Dividing by n minus one makes the estimate unbiased.
+
+00:06:40.541 --> 00:06:42.100
+For the salary data,
+
+00:06:42.150 --> 00:06:48.295
+the sum of squares divided by twelve is three thousand seven hundred and forty three point three three.
+
+00:06:48.345 --> 00:06:53.338
+Subtract fifty eight squared and the variance is three seventy nine point one seven.
+
+00:06:53.388 --> 00:06:57.720
+The standard deviation is the square root: nineteen point four seven.
+
+00:06:58.020 --> 00:07:02.907
+A normal distribution needs only two parameters: the mean and the variance.
+
+00:07:02.957 --> 00:07:09.337
+About sixty eight percent of values lie within one standard deviation, ninety five percent within two,
+
+00:07:09.387 --> 00:07:12.119
+and ninety nine point seven percent within three.
+
+00:07:12.169 --> 00:07:18.016
+The z-score is the number of standard deviations from the mean, x minus mu over sigma.
+
+00:07:18.066 --> 00:07:22.483
+For the salary of one hundred and ten, z is about two point six seven,
+
+00:07:22.533 --> 00:07:24.092
+far out in the tail.
+
+00:07:24.992 --> 00:07:28.022
+Quartiles split sorted data into four parts.
+
+00:07:28.072 --> 00:07:32.724
+Q one is the twenty fifth percentile and Q three is the seventy fifth.
+
+00:07:32.774 --> 00:07:38.728
+The interquartile range, I Q R, is Q three minus Q one: the middle half of the data.
+
+00:07:38.778 --> 00:07:42.832
+Note the slide has a typo that writes Q one minus Q three.
+
+00:07:42.882 --> 00:07:45.956
+The correct formula is Q three minus Q one.
+
+00:07:46.256 --> 00:07:49.180
+Watch the boxplot build from the salary data.
+
+00:07:49.230 --> 00:07:51.044
+The median is fifty four.
+
+00:07:51.094 --> 00:07:55.064
+Q one, the median of the lower half, is forty eight point five.
+
+00:07:55.114 --> 00:07:57.526
+Q three is sixty six point five.
+
+00:07:57.576 --> 00:08:01.716
+The box goes from Q one to Q three, with a line at the median.
+
+00:08:02.016 --> 00:08:09.356
+An outlier is usually a value more than one point five times the I Q R beyond Q one or Q three.
+
+00:08:09.406 --> 00:08:11.434
+Here the I Q R is eighteen,
+
+00:08:11.484 --> 00:08:15.773
+so the fences are twenty one point five and ninety three point five.
+
+00:08:15.823 --> 00:08:21.008
+One hundred and ten is above the upper fence, so it's an outlier, plotted on its own.
+
+00:08:21.058 --> 00:08:25.241
+The whiskers stop at the most extreme values that are not outliers.
+
+00:08:26.141 --> 00:08:33.076
+A histogram shows the distribution of one numeric variable using bins, while a bar chart compares categories.
+
+00:08:33.126 --> 00:08:38.418
+Histograms plot binned quantitative data and bar charts plot categorical data.
+
+00:08:38.468 --> 00:08:42.373
+Bars can be reordered in bar charts but not in histograms.
+
+00:08:42.423 --> 00:08:46.563
+In a histogram it's the area of the bar that represents the value.
+
+00:08:46.863 --> 00:08:55.184
+Histograms often tell more than boxplots, because two quite different distributions can have exactly the same five-number summary.
+
+00:08:55.484 --> 00:08:59.603
+A quantile plot pairs each sorted value x i with f i,
+
+00:08:59.653 --> 00:09:03.004
+which equals i minus zero point five over N,
+
+00:09:03.054 --> 00:09:08.516
+meaning about f i times one hundred percent of the data is at or below x i.
+
+00:09:08.566 --> 00:09:13.133
+A Q-Q plot graphs the quantiles of one distribution against another.
+
+00:09:13.183 --> 00:09:17.366
+If the data is close to normal, the points lie close to a straight line.
+
+00:09:17.666 --> 00:09:20.824
+In the slide's example, the points fall below the line,
+
+00:09:20.874 --> 00:09:24.908
+so unit prices at branch one tend to be lower than at branch two.
+
+00:09:25.208 --> 00:09:28.388
+A scatter plot shows each pair of values as a point,
+
+00:09:28.438 --> 00:09:33.644
+which gives a first look at bivariate data: clusters, outliers and correlation.
+
+00:09:33.694 --> 00:09:38.922
+Points can be positively correlated, negatively correlated, or uncorrelated.
+
+00:09:38.972 --> 00:09:43.219
+A scatterplot matrix shows scatter plots for every pair of attributes.
+
+00:09:44.119 --> 00:09:45.571
+Now proximity.
+
+00:09:45.621 --> 00:09:50.977
+A similarity measure says how alike two objects are: the higher the value, the more alike,
+
+00:09:51.027 --> 00:09:53.354
+often in the range zero to one.
+
+00:09:53.404 --> 00:09:58.845
+A dissimilarity, or distance, measure says how different they are: the lower, the more alike,
+
+00:09:58.895 --> 00:10:00.688
+with a minimum of zero.
+
+00:10:00.988 --> 00:10:06.707
+A data matrix is an object-by-attribute structure: n objects by l attributes.
+
+00:10:06.757 --> 00:10:13.329
+A dissimilarity matrix is an object-by-object structure that stores d of i, j for every pair.
+
+00:10:13.379 --> 00:10:18.628
+It's usually symmetric, so it's stored as a triangle, with zeros on the diagonal.
+
+00:10:19.528 --> 00:10:23.668
+For numeric data, the popular choice is the Minkowski distance:
+
+00:10:23.718 --> 00:10:28.712
+the p-th root of the sum of absolute differences raised to the power p.
+
+00:10:28.762 --> 00:10:31.408
+The special cases are what you need to know.
+
+00:10:31.708 --> 00:10:35.038
+Take x one at one, two and x two at three, five.
+
+00:10:35.088 --> 00:10:41.809
+With p equals one, Manhattan or city block distance, add up the differences: two plus three is five.
+
+00:10:41.859 --> 00:10:45.658
+With p equals two, Euclidean distance, it's the straight line:
+
+00:10:45.708 --> 00:10:50.189
+the square root of two squared plus three squared, which is three point six one.
+
+00:10:50.239 --> 00:10:56.022
+As p goes to infinity, the supremum distance is the largest single difference: three.
+
+00:10:56.322 --> 00:10:59.950
+A distance is a metric if it satisfies three properties.
+
+00:11:00.000 --> 00:11:05.612
+Positivity: the distance is positive, and zero only for an object with itself.
+
+00:11:05.662 --> 00:11:08.948
+Symmetry: d of i, j equals d of j, i.
+
+00:11:08.998 --> 00:11:15.549
+And the triangle inequality: going directly from i to j is never longer than a detour through k.
+
+00:11:16.449 --> 00:11:19.949
+For binary attributes we build a contingency table.
+
+00:11:19.999 --> 00:11:22.432
+q counts where both objects are one,
+
+00:11:22.482 --> 00:11:25.577
+r where object i is one and j is zero,
+
+00:11:25.627 --> 00:11:29.767
+s where i is zero and j is one, and t where both are zero.
+
+00:11:30.067 --> 00:11:36.298
+For symmetric binary attributes, distance is r plus s over q plus r plus s plus t.
+
+00:11:36.348 --> 00:11:41.917
+For asymmetric attributes, like disease tests, the two states are not equally important,
+
+00:11:41.967 --> 00:11:45.168
+so t is considered unimportant and we drop it:
+
+00:11:45.218 --> 00:11:47.972
+r plus s over q plus r plus s.
+
+00:11:48.022 --> 00:11:53.570
+The Jaccard coefficient is the similarity version: q over q plus r plus s.
+
+00:11:53.870 --> 00:11:55.663
+Now the slide's patients.
+
+00:11:55.713 --> 00:12:01.282
+We drop gender because it's symmetric, and code yes and positive as one, no as zero.
+
+00:12:01.332 --> 00:12:07.286
+Jack is one zero one zero zero zero, Mary is one zero one zero one zero,
+
+00:12:07.336 --> 00:12:10.601
+and Jim is one one zero zero zero zero.
+
+00:12:10.901 --> 00:12:15.916
+Jack and Mary: q is two, r zero, s one, so the distance is one third,
+
+00:12:15.966 --> 00:12:17.652
+zero point three three.
+
+00:12:17.702 --> 00:12:20.413
+Jack and Jim: zero point six seven.
+
+00:12:20.463 --> 00:12:24.091
+Jim and Mary: three quarters, zero point seven five.
+
+00:12:24.141 --> 00:12:28.004
+So Jack and Mary are the most likely to have a similar disease,
+
+00:12:28.054 --> 00:12:29.911
+and Jim and Mary the least.
+
+00:12:30.811 --> 00:12:35.527
+For nominal or categorical attributes, method one is simple matching.
+
+00:12:35.577 --> 00:12:38.053
+The distance is p minus m over p,
+
+00:12:38.103 --> 00:12:42.051
+where m is the number of matches and p the number of attributes.
+
+00:12:42.101 --> 00:12:46.518
+Method two creates a new binary attribute for each nominal state.
+
+00:12:46.818 --> 00:12:50.404
+For ordinal attributes, replace each value by its rank,
+
+00:12:50.454 --> 00:12:55.959
+then map it to zero to one with z equals r minus one over M minus one.
+
+00:12:56.009 --> 00:13:00.277
+For fair, good, excellent, that gives zero, zero point five, and one.
+
+00:13:00.327 --> 00:13:02.206
+Then use Euclidean distance.
+
+00:13:02.506 --> 00:13:09.163
+For ratio-scaled attributes with huge ranges, treating them like interval data is not a good choice,
+
+00:13:09.213 --> 00:13:11.390
+because the scale may be distorted.
+
+00:13:11.440 --> 00:13:16.583
+Apply a log transform first: log of four four five is two point six five,
+
+00:13:16.633 --> 00:13:19.600
+log of twenty two is one point three four.
+
+00:13:19.650 --> 00:13:21.528
+Then use Euclidean distance.
+
+00:13:22.428 --> 00:13:25.928
+Documents are represented as term-frequency vectors.
+
+00:13:25.978 --> 00:13:32.145
+To compare them we use cosine similarity: the dot product divided by the product of the lengths.
+
+00:13:32.195 --> 00:13:36.868
+Watch the angle: as the vectors line up, the cosine moves towards one.
+
+00:13:37.168 --> 00:13:42.759
+The slide example: the dot product of document one and document two is twenty five.
+
+00:13:42.809 --> 00:13:48.165
+The length of d one is six point four eight one and of d two is four point one two.
+
+00:13:48.215 --> 00:13:54.446
+Twenty five divided by their product gives zero point nine four, so the documents are very similar.
+
+00:13:54.746 --> 00:13:59.888
+A cosine of zero means the vectors are at ninety degrees and have no match.
+
+00:13:59.938 --> 00:14:04.953
+Cosine doesn't obey all the metric properties, so it's called a nonmetric measure.
+
+00:14:05.253 --> 00:14:09.841
+Hamming distance is the number of positions in which two bit vectors differ.
+
+00:14:09.891 --> 00:14:16.335
+One zero one zero one and one zero zero one one differ in the third and fourth positions,
+
+00:14:16.385 --> 00:14:18.072
+so the distance is two.
+
+00:14:18.372 --> 00:14:23.898
+Edit distance is the number of inserts and deletes needed to turn one string into another.
+
+00:14:23.948 --> 00:14:27.811
+To turn a b c d e into b c d u v e, delete a,
+
+00:14:27.861 --> 00:14:29.590
+then insert u and v.
+
+00:14:29.640 --> 00:14:31.668
+That's an edit distance of three.
+
+00:14:31.718 --> 00:14:35.666
+It's used for typing errors and comparing DNA sequences.
+
+00:14:35.966 --> 00:14:44.608
+Finally, the slide's check-your-understanding: students' participation counts across seminars, hackathons, internships and volunteering.
+
+00:14:44.658 --> 00:14:48.670
+These are count vectors, so the best measure is cosine similarity.
+
+00:14:49.570 --> 00:14:51.235
+To recap Topic 2.
+
+00:14:51.285 --> 00:14:55.361
+Know the attribute types, especially interval versus ratio.
+
+00:14:55.411 --> 00:15:01.386
+Be able to compute mean, weighted mean, trimmed mean, median including the grouped formula, mode,
+
+00:15:01.436 --> 00:15:03.656
+variance and standard deviation.
+
+00:15:03.706 --> 00:15:07.099
+Draw a boxplot from Q one, median and Q three,
+
+00:15:07.149 --> 00:15:10.926
+and find outliers with one point five times the I Q R.
+
+00:15:11.226 --> 00:15:18.204
+For proximity: Minkowski for numbers, asymmetric binary and Jaccard for rare yes-or-no attributes,
+
+00:15:18.254 --> 00:15:24.847
+simple matching for nominal, ranks for ordinal, logs for ratio-scaled, cosine for documents,
+
+00:15:24.897 --> 00:15:26.882
+plus Hamming and edit distance.
+
+00:15:26.932 --> 00:15:31.798
+Practise the patients and documents examples, then try the Topic 2 questions.

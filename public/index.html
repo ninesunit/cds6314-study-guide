@@ -13,7 +13,7 @@
 <meta name="claude:search" content="A mobile-friendly study guide for a university data mining midterm covering data mining concepts, exploring data, data preprocessing and association rule mining. Readers study illustrated notes, a formula sheet and flashcards, answer an interactive question bank, sit timed sample tests and check answers with built-in calculators. Also called a revision site, exam prep or practice test.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f5d8a'/%3E%3Ctext x='32' y='42' font-size='28' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EDM%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="css/style.css?v=1797587438">
+<link rel="stylesheet" href="css/style.css?v=1797589861">
 </head>
 <body>
 <header class="topbar">
@@ -35,6 +35,8 @@
   <a class="nav" href="#t2" data-page="t2"><span class="dot" style="background:var(--t2)"></span>2 · Getting to Know Your Data<span class="tick"></span></a>
   <a class="nav" href="#t3" data-page="t3"><span class="dot" style="background:var(--t3)"></span>3 · Data Preprocessing<span class="tick"></span></a>
   <a class="nav" href="#t4" data-page="t4"><span class="dot" style="background:var(--t4)"></span>4 · Association Rule Mining<span class="tick"></span></a>
+  <div class="navgroup">Watch</div>
+  <a class="nav" href="#videos" data-page="videos"><span class="dot" style="background:var(--t4)"></span>Video lessons</a>
   <div class="navgroup">Revise</div>
   <a class="nav" href="#formulas" data-page="formulas"><span class="dot" style="background:var(--muted)"></span>Formula sheet</a>
   <a class="nav" href="#code" data-page="code"><span class="dot" style="background:var(--muted)"></span>Code → concept (tutorials)</a>
@@ -66,6 +68,9 @@
   <div class="progressbar"><span id="progBar"></span></div>
   <div class="small muted" id="quizText">No questions answered yet.</div>
 </div>
+
+<h2 style="border:none">Video lessons</h2>
+<div class="tiles"><a class="tile t4" href="#videos" style="grid-column:1/-1"><h3>Watch the 4 topic videos</h3><p>Narrated, animated lessons with subtitles. Every subtopic from Lectures 1–4, with worked examples, and chapters you can jump to.</p></a></div>
 
 <h2 style="border:none">Study notes</h2>
 <div class="tiles">
@@ -100,6 +105,17 @@
 <li>Lecture 2's grouped-median example uses an interval width of 99. Many textbooks use 100 (the class width), which gives 243.75 instead of 243.31. Use whichever method your lecturer uses, and show your working.</li>
 </ul></div>
 <p class="small muted">Lectures 5 (Advanced Frequent Pattern Mining) and 6 (Classification) are not in this guide because you said the test covers topics 1–4.</p>
+</section>
+
+<section class="page" id="page-videos">
+<div class="hero">
+  <div class="kicker">Watch</div>
+  <h1>Video lessons</h1>
+  <p>One narrated, animated video per topic. Every subtopic from the lecture slides is covered, with subtitles on screen. Tap a chapter to jump to it.</p>
+</div>
+<div class="callout tip"><span class="ttl">Tips for watching</span>
+<ul class="small"><li>Subtitles are built into the picture, so they show on every device.</li><li>Pause on the worked examples and try the calculation yourself before the answer appears.</li><li>Use the speed button in your player (1.25× or 1.5×) for revision.</li><li>If a video won't load inside the Claude app, open the study guide at <a href="https://cds6314-study-guide.vercel.app/#videos">cds6314-study-guide.vercel.app</a>.</li></ul></div>
+<div id="videoList"></div>
 </section>
 
 <section class="page topic" id="page-t1">
@@ -1764,8 +1780,9 @@ B, E</textarea>
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<script defer src="js/questions.js?v=1797587438"></script>
-<script defer src="js/mocks.js?v=1797587438"></script>
-<script defer src="js/app.js?v=1797587438"></script>
+<script defer src="js/questions.js?v=1797589861"></script>
+<script defer src="js/mocks.js?v=1797589861"></script>
+<script defer src="js/videos.js?v=1797589861"></script>
+<script defer src="js/app.js?v=1797589861"></script>
 </body>
 </html>

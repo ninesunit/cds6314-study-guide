@@ -1,0 +1,787 @@
+1
+00:00:01,000 --> 00:00:04,564
+Welcome to Topic 4: Association Rule Mining.
+
+2
+00:00:04,613 --> 00:00:10,951
+We'll cover frequent itemsets, support and confidence, the Apriori algorithm with a full worked trace,
+
+3
+00:00:11,001 --> 00:00:13,903
+generating rules, ECLAT, FP-growth,
+
+4
+00:00:13,954 --> 00:00:20,824
+and finally how to judge whether a rule is really interesting using lift, chi-square, null-invariant measures,
+
+5
+00:00:20,874 --> 00:00:23,500
+Kulczynski and the imbalance ratio.
+
+6
+00:00:24,400 --> 00:00:30,630
+Association rule mining is also called affinity analysis or market basket analysis.
+
+7
+00:00:30,680 --> 00:00:33,540
+It finds frequent patterns, associations,
+
+8
+00:00:33,590 --> 00:00:40,909
+correlations or causal structures among sets of items in transaction databases and other repositories.
+
+9
+00:00:40,959 --> 00:00:47,254
+A frequent pattern is a set of items, a sequence or similar that occurs frequently in a database.
+
+10
+00:00:47,554 --> 00:00:48,686
+Why do it?
+
+11
+00:00:48,736 --> 00:00:50,444
+To find regularities.
+
+12
+00:00:50,494 --> 00:00:53,908
+What products are often bought together, like bread and milk?
+
+13
+00:00:53,958 --> 00:00:56,349
+What do people buy after a PC?
+
+14
+00:00:56,399 --> 00:01:05,232
+It's used for basket data analysis, cross-marketing, catalogue design, sale campaigns, and web click-stream and DNA analysis.
+
+15
+00:01:05,532 --> 00:01:08,734
+A rule reads: if antecedent, then consequent.
+
+16
+00:01:08,784 --> 00:01:12,945
+For example, if a person buys bread, then they will buy chocolates.
+
+17
+00:01:12,995 --> 00:01:15,151
+Targeted rules are useful too.
+
+18
+00:01:15,201 --> 00:01:20,194
+Star implies chicken rice asks what the shop should do to boost chicken rice sales.
+
+19
+00:01:20,244 --> 00:01:25,792
+Laptop implies star asks what other products a store should stock alongside laptops.
+
+20
+00:01:26,692 --> 00:01:31,984
+An itemset is a set of one or more items, and a k-itemset has k items.
+
+21
+00:01:32,034 --> 00:01:38,052
+The absolute support, or support count, of X is the number of transactions that contain X.
+
+22
+00:01:38,102 --> 00:01:42,626
+The relative support is the fraction of transactions that contain X.
+
+23
+00:01:42,676 --> 00:01:47,904
+An itemset is frequent if its support is at least the minimum support threshold.
+
+24
+00:01:48,204 --> 00:01:50,210
+For a rule X implies Y,
+
+25
+00:01:50,260 --> 00:01:55,062
+support is the probability that a transaction contains X union Y,
+
+26
+00:01:55,112 --> 00:01:57,758
+which means it contains both X and Y.
+
+27
+00:01:57,808 --> 00:02:04,167
+Confidence is the conditional probability that a transaction containing X also contains Y:
+
+28
+00:02:04,217 --> 00:02:08,101
+support of X union Y divided by support of X.
+
+29
+00:02:08,401 --> 00:02:15,805
+Here's the slide example with five transactions: beer, nuts, diaper; beer, coffee, diaper; beer, diaper, eggs;
+
+30
+00:02:15,855 --> 00:02:19,547
+nuts, eggs, milk; and nuts, coffee, diaper, eggs, milk.
+
+31
+00:02:19,597 --> 00:02:23,886
+With minimum support fifty percent, the frequent single items are beer,
+
+32
+00:02:23,936 --> 00:02:27,010
+nuts and eggs with three each, and diaper with four.
+
+33
+00:02:27,060 --> 00:02:32,181
+The only frequent pair is beer and diaper, with support three, or sixty percent.
+
+34
+00:02:32,481 --> 00:02:38,840
+So beer implies diaper has support sixty percent and confidence three out of three, one hundred percent.
+
+35
+00:02:38,890 --> 00:02:45,142
+Diaper implies beer has the same support, but confidence three out of four, seventy five percent.
+
+36
+00:02:45,192 --> 00:02:47,497
+Same support, different confidence.
+
+37
+00:02:47,797 --> 00:02:52,108
+Another slide example: A, B, C; A, C; A, D; B, E, F.
+
+38
+00:02:52,158 --> 00:02:55,892
+For A implies C, support is two out of four, fifty percent,
+
+39
+00:02:55,942 --> 00:03:00,274
+and confidence is support of A and C divided by support of A,
+
+40
+00:03:00,324 --> 00:03:03,632
+two out of three, sixty six point seven percent.
+
+41
+00:03:03,932 --> 00:03:11,806
+Interestingness measures can be objective, based on thresholds the user controls, like support, confidence and correlation,
+
+42
+00:03:11,856 --> 00:03:19,089
+or subjective, based on the user's experience: relevant to a query, actionable, or unexpected and fresh.
+
+43
+00:03:19,989 --> 00:03:21,313
+There's a challenge.
+
+44
+00:03:21,363 --> 00:03:25,482
+A long pattern contains a combinatorial number of sub-patterns.
+
+45
+00:03:25,532 --> 00:03:31,976
+A frequent itemset of length one hundred contains two to the power one hundred minus one sub-patterns,
+
+46
+00:03:32,026 --> 00:03:35,078
+about one point two seven times ten to the thirty.
+
+47
+00:03:35,128 --> 00:03:39,822
+That's too many for any computer, especially when minimum support is set low.
+
+48
+00:03:39,872 --> 00:03:41,922
+So we need smart algorithms.
+
+49
+00:03:42,822 --> 00:03:47,772
+The key idea is the downward closure property, also called the Apriori property:
+
+50
+00:03:47,822 --> 00:03:51,664
+any subset of a frequent itemset must also be frequent.
+
+51
+00:03:51,714 --> 00:03:56,387
+If beer, diaper and nuts is frequent, then beer and diaper is frequent too,
+
+52
+00:03:56,437 --> 00:04:01,068
+because every transaction containing all three also contains those two.
+
+53
+00:04:01,368 --> 00:04:04,313
+Flip that around and you get the pruning principle.
+
+54
+00:04:04,363 --> 00:04:08,396
+If an itemset is infrequent, none of its supersets can be frequent,
+
+55
+00:04:08,446 --> 00:04:10,688
+so we never generate or test them.
+
+56
+00:04:10,738 --> 00:04:17,224
+Watch the lattice: B is infrequent, so every superset containing B is pruned without being counted.
+
+57
+00:04:17,524 --> 00:04:22,006
+Apriori is a level-wise, candidate generation and test approach.
+
+58
+00:04:22,056 --> 00:04:26,089
+First, scan the database once to get the frequent one-itemsets.
+
+59
+00:04:26,139 --> 00:04:31,644
+Then repeat: generate length k plus one candidates from the frequent k-itemsets,
+
+60
+00:04:31,694 --> 00:04:34,981
+test them against the database, and keep the frequent ones.
+
+61
+00:04:35,031 --> 00:04:38,787
+Stop when no frequent or candidate set can be generated.
+
+62
+00:04:39,087 --> 00:04:41,584
+Candidate generation has two steps.
+
+63
+00:04:41,634 --> 00:04:46,905
+The join step: C k is generated by joining F k minus one with itself.
+
+64
+00:04:46,955 --> 00:04:48,236
+The prune step:
+
+65
+00:04:48,286 --> 00:04:54,773
+any k minus one itemset that is not frequent cannot be a subset of a frequent k-itemset,
+
+66
+00:04:54,823 --> 00:04:57,555
+so candidates containing one are removed.
+
+67
+00:04:57,855 --> 00:05:01,888
+The slide example: F three is a b c, a b d, a c d,
+
+68
+00:05:01,938 --> 00:05:03,796
+a c e, b c d.
+
+69
+00:05:03,846 --> 00:05:07,559
+Self-joining gives a b c d, from a b c and a b d,
+
+70
+00:05:07,609 --> 00:05:10,533
+and a c d e, from a c d and a c e.
+
+71
+00:05:10,583 --> 00:05:14,808
+Pruning removes a c d e, because a d e is not in F three.
+
+72
+00:05:14,858 --> 00:05:17,462
+So C four is just a b c d.
+
+73
+00:05:18,362 --> 00:05:20,966
+Now the full worked example from the slide.
+
+74
+00:05:21,016 --> 00:05:27,332
+The database has four transactions: A, C, D; B, C, E; A, B, C, E; and B, E.
+
+75
+00:05:27,382 --> 00:05:29,133
+Minimum support is two.
+
+76
+00:05:29,433 --> 00:05:35,386
+First scan, candidate one-itemsets C one: A two, B three, C three, D one, E three.
+
+77
+00:05:35,436 --> 00:05:37,933
+D is below two, so it's crossed out.
+
+78
+00:05:37,983 --> 00:05:40,203
+F one is A, B, C and E.
+
+79
+00:05:40,503 --> 00:05:43,449
+To make C two, join F one with F one.
+
+80
+00:05:43,499 --> 00:05:47,148
+Second scan: A B is one, A C is two, A E is one,
+
+81
+00:05:47,198 --> 00:05:50,250
+B C is two, B E is three, C E is two.
+
+82
+00:05:50,300 --> 00:05:52,051
+Cross out A B and A E.
+
+83
+00:05:52,101 --> 00:05:55,025
+F two is A C, B C, B E and C E.
+
+84
+00:05:55,325 --> 00:05:58,249
+To make C three, join F two with F two.
+
+85
+00:05:58,299 --> 00:06:02,567
+Only B C and B E share their first item, giving B C E.
+
+86
+00:06:02,617 --> 00:06:08,442
+Check the subsets: B C, B E and C E are all frequent, so it survives pruning.
+
+87
+00:06:08,492 --> 00:06:12,696
+Third scan: B C E has count two, so F three is B C E.
+
+88
+00:06:12,746 --> 00:06:15,606
+No more candidates can be made, so we stop.
+
+89
+00:06:16,506 --> 00:06:18,470
+From each frequent itemset,
+
+90
+00:06:18,520 --> 00:06:22,959
+we generate rules by splitting it into a left side and a right side,
+
+91
+00:06:23,009 --> 00:06:26,936
+and keep the rules whose confidence meets the minimum confidence.
+
+92
+00:06:26,986 --> 00:06:30,720
+Support is already fine, because the itemset is frequent.
+
+93
+00:06:30,770 --> 00:06:34,462
+From B C E, with minimum confidence seventy percent:
+
+94
+00:06:34,512 --> 00:06:38,140
+B C implies E is two out of two, one hundred percent,
+
+95
+00:06:38,190 --> 00:06:41,648
+and C E implies B is also one hundred percent.
+
+96
+00:06:41,698 --> 00:06:44,323
+The others are only sixty seven percent.
+
+97
+00:06:44,623 --> 00:06:46,246
+Some vocabulary.
+
+98
+00:06:46,296 --> 00:06:50,222
+A rule with one hundred percent confidence is an exact rule.
+
+99
+00:06:50,272 --> 00:06:54,370
+Rules with both high support and high confidence are strong rules.
+
+100
+00:06:54,420 --> 00:06:58,816
+But strong rules are not necessarily interesting, and we'll see why soon.
+
+101
+00:06:59,716 --> 00:07:06,522
+Apriori has three challenges: multiple scans of the transaction database, a huge number of candidates,
+
+102
+00:07:06,572 --> 00:07:08,451
+and tedious support counting.
+
+103
+00:07:08,501 --> 00:07:17,910
+Improvements include hash-based itemset counting, transaction reduction, which drops transactions with no frequent k-itemsets, partitioning,
+
+104
+00:07:17,960 --> 00:07:24,404
+where an itemset must be frequent in at least one partition, sampling, and dynamic itemset counting.
+
+105
+00:07:24,704 --> 00:07:29,399
+ECLAT, Equivalence Class Transformation, uses the vertical data format.
+
+106
+00:07:29,449 --> 00:07:33,546
+For each item, store a list of transaction IDs, a tid-list.
+
+107
+00:07:33,596 --> 00:07:41,555
+ECLAT is a depth-first search that finds the support of a k-itemset by intersecting the tid-lists of two of its subsets.
+
+108
+00:07:41,855 --> 00:07:44,736
+The advantage is very fast support counting.
+
+109
+00:07:44,786 --> 00:07:50,036
+The disadvantage is that intermediate tid-lists may become too large for memory.
+
+110
+00:07:50,936 --> 00:07:55,332
+FP-growth mines frequent patterns without candidate generation.
+
+111
+00:07:55,382 --> 00:08:03,234
+It compresses a large database into a compact FP-tree that is highly condensed but complete for frequent pattern mining,
+
+112
+00:08:03,284 --> 00:08:05,504
+and avoids costly database scans.
+
+113
+00:08:05,554 --> 00:08:07,731
+It's a divide and conquer method.
+
+114
+00:08:08,031 --> 00:08:09,440
+Building the tree.
+
+115
+00:08:09,490 --> 00:08:14,974
+Scan one: count single items and sort them by descending support to get the F-list.
+
+116
+00:08:15,024 --> 00:08:19,228
+With minimum support three, the F-list is f, c, a, b, m, p.
+
+117
+00:08:19,278 --> 00:08:25,189
+Scan two: sort each transaction's frequent items in F-list order and insert it as a branch.
+
+118
+00:08:25,239 --> 00:08:28,227
+When a prefix is shared, just increment the counts.
+
+119
+00:08:28,277 --> 00:08:31,393
+A header table links every item to its nodes.
+
+120
+00:08:31,693 --> 00:08:37,774
+To mine the tree, we work through each item's conditional pattern base, the prefix paths leading to it.
+
+121
+00:08:37,824 --> 00:08:42,348
+For p, the base is f c a m with count two, and c b with count one.
+
+122
+00:08:42,398 --> 00:08:48,522
+Only c reaches three, so p's conditional FP-tree is just c, giving the pattern c p.
+
+123
+00:08:48,822 --> 00:08:52,408
+For m, the base is f c a two and f c a b one,
+
+124
+00:08:52,458 --> 00:08:57,494
+so f, c and a each reach three, and the conditional tree is a single branch.
+
+125
+00:08:57,544 --> 00:09:03,646
+For a single-branch tree, all frequent patterns can be generated in one shot: m, f m,
+
+126
+00:09:03,696 --> 00:09:06,492
+c m, a m, f c m, f a m,
+
+127
+00:09:06,542 --> 00:09:08,421
+c a m and f c a m.
+
+128
+00:09:09,321 --> 00:09:12,565
+Now the big question: are strong rules interesting?
+
+129
+00:09:12,615 --> 00:09:15,859
+The slide's school example has one thousand students.
+
+130
+00:09:15,909 --> 00:09:21,286
+Four hundred play basketball and eat cereal, three fifty don't play but eat cereal,
+
+131
+00:09:21,336 --> 00:09:24,815
+two hundred play but don't eat cereal, and fifty do neither.
+
+132
+00:09:25,115 --> 00:09:32,242
+Play basketball implies eat cereal has support forty percent and confidence sixty six point seven percent,
+
+133
+00:09:32,292 --> 00:09:33,658
+which looks good.
+
+134
+00:09:33,708 --> 00:09:41,752
+But not playing basketball implies eat cereal has support thirty five percent and confidence eighty seven point five percent.
+
+135
+00:09:41,802 --> 00:09:43,830
+These two rules are confusing.
+
+136
+00:09:43,880 --> 00:09:47,487
+Seventy five percent of all students eat cereal anyway,
+
+137
+00:09:47,537 --> 00:09:51,058
+so basketball players are actually less likely to eat it.
+
+138
+00:09:51,358 --> 00:09:52,874
+Lift fixes this.
+
+139
+00:09:52,924 --> 00:09:58,920
+Lift of B and C is the confidence of B implies C divided by the support of C,
+
+140
+00:09:58,970 --> 00:10:04,668
+or equivalently the support of B and C over the support of B times the support of C.
+
+141
+00:10:04,718 --> 00:10:09,882
+A lift of one means independent, greater than one means positively correlated,
+
+142
+00:10:09,932 --> 00:10:12,877
+and less than one means negatively correlated.
+
+143
+00:10:13,177 --> 00:10:14,586
+For our example,
+
+144
+00:10:14,636 --> 00:10:21,763
+lift of basketball and cereal is zero point four over zero point six times zero point seven five,
+
+145
+00:10:21,813 --> 00:10:23,798
+which is zero point eight nine.
+
+146
+00:10:23,848 --> 00:10:26,964
+That's less than one, so they're negatively correlated.
+
+147
+00:10:27,014 --> 00:10:32,392
+Lift of basketball and not cereal is one point three three, positively correlated.
+
+148
+00:10:32,442 --> 00:10:40,102
+The lift ratio is the same idea: confidence divided by the benchmark confidence, the probability of the consequent.
+
+149
+00:10:40,402 --> 00:10:42,920
+Chi-square tests correlated events too.
+
+150
+00:10:42,970 --> 00:10:47,750
+Expected counts are four fifty, three hundred, one fifty and one hundred.
+
+151
+00:10:47,800 --> 00:10:50,980
+Chi-square adds up to fifty five point five six.
+
+152
+00:10:51,030 --> 00:10:56,408
+Chi-square equal to zero means independent, and greater than zero means correlated.
+
+153
+00:10:56,458 --> 00:11:04,096
+To find the direction, compare: we expected four fifty but observed only four hundred, so they're negatively correlated.
+
+154
+00:11:04,996 --> 00:11:10,544
+But lift and chi-square have a weakness: null transactions, which contain neither item.
+
+155
+00:11:10,594 --> 00:11:15,161
+In the slide's example, B and C appear together only one hundred times,
+
+156
+00:11:15,211 --> 00:11:18,583
+but there are one hundred thousand transactions with neither.
+
+157
+00:11:18,633 --> 00:11:22,752
+Lift comes out at eight point four four and chi-square at six seventy,
+
+158
+00:11:22,802 --> 00:11:25,619
+both claiming a strong positive correlation.
+
+159
+00:11:25,669 --> 00:11:28,358
+Too many null transactions spoil the measures.
+
+160
+00:11:28,658 --> 00:11:34,462
+A measure is null-invariant if its value doesn't change with the number of null transactions.
+
+161
+00:11:34,512 --> 00:11:37,180
+Lift and chi-square are not null-invariant.
+
+162
+00:11:37,230 --> 00:11:43,205
+Jaccard, cosine, all confidence, max confidence and Kulczynski are null-invariant.
+
+163
+00:11:43,505 --> 00:11:46,984
+Look at the milk and coffee datasets D one to D six.
+
+164
+00:11:47,034 --> 00:11:50,982
+D one and D two differ only in their null transactions,
+
+165
+00:11:51,032 --> 00:11:53,849
+yet lift jumps from nine point two six to one.
+
+166
+00:11:53,899 --> 00:11:59,468
+D three is negative and D four is neutral, but lift says strongly positive for both.
+
+167
+00:11:59,518 --> 00:12:06,282
+Meanwhile Kulczynski gives point nine one, point zero nine and point five, which are sensible answers.
+
+168
+00:12:07,182 --> 00:12:09,509
+Not all null-invariant measures agree.
+
+169
+00:12:09,559 --> 00:12:13,912
+For D five and D six, all confidence and cosine say negative,
+
+170
+00:12:13,962 --> 00:12:19,809
+max confidence says strongly positive, but Kulczynski says neutral at zero point five.
+
+171
+00:12:19,859 --> 00:12:24,362
+Kulczynski is half of P of A given B plus P of B given A.
+
+172
+00:12:24,662 --> 00:12:30,828
+So we pair Kulczynski with the imbalance ratio, which measures how unbalanced the two itemsets are:
+
+173
+00:12:30,878 --> 00:12:33,248
+the absolute difference of their supports,
+
+174
+00:12:33,298 --> 00:12:37,694
+divided by support of A plus support of B minus support of both.
+
+175
+00:12:37,744 --> 00:12:39,814
+Together they give a clear picture.
+
+176
+00:12:39,864 --> 00:12:44,346
+D four is neutral and balanced, D five is neutral but imbalanced,
+
+177
+00:12:44,396 --> 00:12:47,256
+and D six is neutral but very imbalanced.
+
+178
+00:12:47,556 --> 00:12:49,776
+Here's the rule for choosing measures.
+
+179
+00:12:49,826 --> 00:12:55,416
+Null transactions dominate many large datasets, so null-invariance is important.
+
+180
+00:12:55,466 --> 00:13:01,142
+Lift, chi-square and cosine are good measures if null transactions are not predominant.
+
+181
+00:13:01,192 --> 00:13:07,466
+For large datasets with lots of null transactions, use Kulczynski plus the imbalance ratio.
+
+182
+00:13:07,766 --> 00:13:15,532
+The slide's test-your-understanding: attendance against result, with counts ninety, seventy five, seventy seven and eighty three.
+
+183
+00:13:15,582 --> 00:13:21,322
+There are no predominant null transactions, so lift, Jaccard and cosine can all be used.
+
+184
+00:13:21,372 --> 00:13:23,379
+The answer is all of the above.
+
+185
+00:13:24,279 --> 00:13:26,030
+To recap Topic 4.
+
+186
+00:13:26,080 --> 00:13:29,196
+Support is how often X and Y appear together,
+
+187
+00:13:29,246 --> 00:13:33,300
+and confidence is support of X and Y over support of X.
+
+188
+00:13:33,350 --> 00:13:38,152
+The Apriori property says every subset of a frequent itemset is frequent,
+
+189
+00:13:38,202 --> 00:13:41,190
+so we prune supersets of infrequent itemsets.
+
+190
+00:13:41,240 --> 00:13:46,617
+Practise the Apriori trace: C one, F one, C two, F two, C three, F three,
+
+191
+00:13:46,667 --> 00:13:48,354
+then generate rules.
+
+192
+00:13:48,654 --> 00:13:51,151
+ECLAT uses tid-list intersections.
+
+193
+00:13:51,201 --> 00:13:55,469
+FP-growth builds an FP-tree with no candidate generation.
+
+194
+00:13:55,519 --> 00:14:01,174
+Strong rules are not always interesting: use lift, where less than one means negative.
+
+195
+00:14:01,224 --> 00:14:06,857
+Lift and chi-square are not null-invariant, so for big data with many null transactions,
+
+196
+00:14:06,907 --> 00:14:09,916
+use Kulczynski with the imbalance ratio.
+
+197
+00:14:09,966 --> 00:14:12,592
+Now go and try the Topic 4 questions!
