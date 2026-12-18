@@ -1,0 +1,304 @@
+<section class="page" id="page-t4">
+<div class="hero t4">
+  <div class="kicker">Topic 4 · Lecture 4</div>
+  <h1>Association Rule Mining: Basic Concepts &amp; Methods</h1>
+  <p>Expect at least one full Apriori trace, support/confidence calculations, and a "which measure is better" question on lift, χ² and null-invariance.</p>
+  <div class="toc"><a href="#t4-basic">Basic concepts</a><a href="#t4-sc">Support &amp; confidence</a><a href="#t4-chal">The challenge</a><a href="#t4-apriori">Apriori</a><a href="#t4-trace">Full trace</a><a href="#t4-rules">Generating rules</a><a href="#t4-improve">Improving Apriori</a><a href="#t4-eclat">ECLAT</a><a href="#t4-fp">FP-growth</a><a href="#t4-lift">Lift &amp; χ²</a><a href="#t4-null">Null-invariance</a><a href="#t4-kulc">Kulc &amp; IR</a></div>
+</div>
+
+<h2 id="t4-basic">4.1 What is association mining?</h2>
+<p>Also called <b>affinity analysis</b> or <b>market basket analysis</b>: finding <b>frequent patterns, associations, correlations or causal structures</b> among sets of items in transaction databases, relational databases and other repositories.</p>
+<ul><li><b>Frequent pattern</b>: a pattern (set of items, sequence, etc.) that occurs frequently in a database.</li>
+<li><b>Motivation</b>: finding regularities. Which products are bought together (bread &amp; milk)? What's bought after a PC? Which DNA is sensitive to a new drug? Can web documents be classified automatically?</li>
+<li><b>Applications</b>: basket data analysis, cross-marketing, catalogue design, sale campaign analysis, Web log (click stream) analysis, DNA sequence analysis.</li></ul>
+<div class="formula">\[ buys(x,\text{"Bread"})\Rightarrow buys(x,\text{"Milk"})\ [0.5\%, 50\%] \qquad major(x,\text{"CS"})\wedge takes(x,\text{"DB"})\Rightarrow grade(x,\text{"A"})\ [1\%, 75\%] \]</div>
+<div class="grid two">
+<div class="card"><h4 style="margin-top:0">Rule anatomy</h4><p><b>IF</b> <span class="pill t4">antecedent (LHS)</span> <b>THEN</b> <span class="pill t2">consequent (RHS)</span></p><p class="small">"IF a person buys bread, THEN they will buy chocolates"</p></div>
+<div class="card"><h4 style="margin-top:0">Targeted rules</h4><p class="small"><b>∗ ⇒ Chicken Rice</b>: what should the shop do to boost chicken rice sales? (fixed consequent)<br><b>Laptop ⇒ ∗</b>: what other laptop-related products should the store stock? (fixed antecedent)</p></div>
+</div>
+<p><b>Given</b> (1) a database of transactions, where (2) each transaction is a list of items bought in one visit. <b>Find ALL rules</b> that correlate the presence of one set of items with another, e.g. 98% of people who buy tyres and auto accessories also get automotive services done.</p>
+
+<h2 id="t4-sc">4.2 Itemsets, support and confidence ★</h2>
+<ul><li><b>Itemset</b>: a set of one or more items. A <b>k-itemset</b> has k items, X = {x₁, …, x<sub>k</sub>}.</li>
+<li><b>Absolute support (support count)</b> of X: the <b>number</b> of transactions containing X.</li>
+<li><b>Relative support s</b>: the <b>fraction</b> of transactions containing X, i.e. the probability that a transaction contains X.</li>
+<li>X is <b>frequent</b> if its support is <b>no less than min_sup</b> (≥ σ).</li></ul>
+<div class="formula">\[ support(X\Rightarrow Y)=P(X\cup Y)=\frac{\#\text{trans containing } X \text{ and } Y}{\#\text{all trans}} \qquad confidence(X\Rightarrow Y)=P(Y|X)=\frac{sup(X\cup Y)}{sup(X)} \]</div>
+<div class="callout warn"><span class="ttl">X ∪ Y means "contains both"</span>In support notation, sup(X ∪ Y) is the support of the <b>itemset</b> X ∪ Y, i.e. transactions that contain <b>every item of X and every item of Y</b>. It does <i>not</i> mean "X or Y".</div>
+<div class="grid two">
+<div class="card">
+<div class="tablewrap" style="margin:0"><table><tr><th>TID</th><th>Items bought</th></tr>
+<tr><td>10</td><td>Beer, Nuts, Diaper</td></tr><tr><td>20</td><td>Beer, Coffee, Diaper</td></tr><tr><td>30</td><td>Beer, Diaper, Eggs</td></tr><tr><td>40</td><td>Nuts, Eggs, Milk</td></tr><tr><td>50</td><td>Nuts, Coffee, Diaper, Eggs, Milk</td></tr></table></div>
+<p class="small">min_sup = 50% (count ≥ 2.5, i.e. ≥ 3), min_conf = 50%</p>
+<ul class="small"><li>Frequent 1-itemsets: Beer 3 (60%), Nuts 3 (60%), Diaper 4 (80%), Eggs 3 (60%)</li><li>Frequent 2-itemsets: {Beer, Diaper} 3 (60%). Every other pair has count ≤ 2.</li><li><b>Beer ⇒ Diaper</b> (60%, 3/3 = <b>100%</b>)</li><li><b>Diaper ⇒ Beer</b> (60%, 3/4 = <b>75%</b>)</li><li>"Are these all the rules?" Yes. {Beer, Diaper} is the only frequent itemset with 2+ items.</li></ul></div>
+<div class="figure" style="margin:0">
+<svg viewBox="0 0 300 200" role="img" aria-label="Venn diagram of beer and diaper">
+  <circle cx="115" cy="100" r="70" style="fill:var(--t1);fill-opacity:.18;stroke:var(--t1)" stroke-width="2"/>
+  <circle cx="190" cy="100" r="80" style="fill:var(--t3);fill-opacity:.18;stroke:var(--t3)" stroke-width="2"/>
+  <g font-size="12.5" text-anchor="middle"><text x="80" y="30" font-weight="700" style="fill:var(--t1)">Beer (3)</text><text x="235" y="18" font-weight="700" style="fill:var(--t3)">Diaper (4)</text>
+  <text x="148" y="96" font-weight="700">Both</text><text x="148" y="114" font-weight="700">3</text>
+  <text x="225" y="104">TID 50</text>
+  <text x="150" y="192" class="mut" font-size="11">Support = 3/5 · conf(B⇒D) = 3/3 · conf(D⇒B) = 3/4</text></g>
+</svg></div>
+</div>
+<div class="card"><b>Slide example</b>: TID 2000 {A, B, C}, 1000 {A, C}, 4000 {A, D}, 5000 {B, E, F}. min_sup = min_conf = 50%. Frequent: {A} 75%, {B} 50%, {C} 50%, {A, C} 50%.
+<ul class="small"><li><b>A ⇒ C</b>: support = sup({A, C}) = 2/4 = <b>50%</b>; confidence = sup({A, C})/sup({A}) = 2/3 = <b>66.7%</b></li><li><b>C ⇒ A</b>: support 50%; confidence = 2/2 = <b>100%</b></li></ul>
+<p class="small">The two directions have the <b>same support</b> but usually <b>different confidence</b>.</p></div>
+
+<h3>Interestingness: objective vs subjective</h3>
+<p>Pattern mining generates huge numbers of rules, and not all are interesting. <b>Objective</b> measures use thresholds set by the user: support, confidence, correlation. <b>Subjective</b> measures are based on the user's experience and beliefs: <b>query-based</b> (relevant to the user's request), <b>actionable</b> (the user can do something with it), and against the user's knowledge base (<b>unexpected</b>, fresh, timely).</p>
+
+<h2 id="t4-chal">4.3 The challenge: too many patterns</h2>
+<p>A long pattern contains a combinatorial number of sub-patterns. A frequent itemset of length 100 contains:</p>
+<div class="formula">\[ \binom{100}{1}+\binom{100}{2}+\cdots+\binom{100}{100}=2^{100}-1\approx1.27\times10^{30} \text{ frequent sub-patterns} \]</div>
+<p>That's too many to compute or store, especially when min_sup is low. In general, d items give <b>2<sup>d</sup> − 1</b> possible non-empty itemsets.</p>
+
+<h2 id="t4-apriori">4.4 The Apriori algorithm</h2>
+<div class="callout"><span class="ttl">Downward closure (Apriori) property</span><b>Any subset of a frequent itemset must also be frequent.</b> If {beer, diaper, nuts} is frequent, so is {beer, diaper}, because every transaction containing {beer, diaper, nuts} also contains {beer, diaper}.<br><b>Apriori pruning principle</b> (the contrapositive): if an itemset is <b>infrequent</b>, none of its <b>supersets</b> can be frequent, so don't generate or test them.</div>
+<div class="figure">
+<svg viewBox="0 0 640 270" role="img" aria-label="Itemset lattice with pruning">
+  <g font-size="13" text-anchor="middle" font-family="monospace">
+  <rect x="290" y="6" width="60" height="26" rx="6" class="boxf"/><text x="320" y="24">{ }</text>
+  <g><rect x="80" y="70" width="60" height="26" rx="6" class="boxf"/><text x="110" y="88">A</text>
+  <rect x="200" y="70" width="60" height="26" rx="6" style="fill:var(--bad);fill-opacity:.2;stroke:var(--bad)" stroke-width="2"/><text x="230" y="88">B ✘</text>
+  <rect x="380" y="70" width="60" height="26" rx="6" class="boxf"/><text x="410" y="88">C</text>
+  <rect x="500" y="70" width="60" height="26" rx="6" class="boxf"/><text x="530" y="88">D</text></g>
+  <g><rect x="10" y="140" width="60" height="26" rx="6" style="fill:var(--bad);fill-opacity:.08;stroke:var(--bad)" stroke-dasharray="4 3"/><text x="40" y="158" style="fill:var(--bad)">AB</text>
+  <rect x="115" y="140" width="60" height="26" rx="6" class="boxf"/><text x="145" y="158">AC</text>
+  <rect x="220" y="140" width="60" height="26" rx="6" class="boxf"/><text x="250" y="158">AD</text>
+  <rect x="325" y="140" width="60" height="26" rx="6" style="fill:var(--bad);fill-opacity:.08;stroke:var(--bad)" stroke-dasharray="4 3"/><text x="355" y="158" style="fill:var(--bad)">BC</text>
+  <rect x="430" y="140" width="60" height="26" rx="6" style="fill:var(--bad);fill-opacity:.08;stroke:var(--bad)" stroke-dasharray="4 3"/><text x="460" y="158" style="fill:var(--bad)">BD</text>
+  <rect x="535" y="140" width="60" height="26" rx="6" class="boxf"/><text x="565" y="158">CD</text></g>
+  <g><rect x="40" y="208" width="70" height="26" rx="6" style="fill:var(--bad);fill-opacity:.08;stroke:var(--bad)" stroke-dasharray="4 3"/><text x="75" y="226" style="fill:var(--bad)">ABC</text>
+  <rect x="190" y="208" width="70" height="26" rx="6" style="fill:var(--bad);fill-opacity:.08;stroke:var(--bad)" stroke-dasharray="4 3"/><text x="225" y="226" style="fill:var(--bad)">ABD</text>
+  <rect x="380" y="208" width="70" height="26" rx="6" class="boxf"/><text x="415" y="226">ACD</text>
+  <rect x="530" y="208" width="70" height="26" rx="6" style="fill:var(--bad);fill-opacity:.08;stroke:var(--bad)" stroke-dasharray="4 3"/><text x="565" y="226" style="fill:var(--bad)">BCD</text></g>
+  </g>
+  <g style="stroke:var(--line)"><path d="M320 32L110 70M320 32L230 70M320 32L410 70M320 32L530 70"/><path d="M110 96L40 140M110 96L145 140M110 96L250 140M230 96L40 140M230 96L355 140M230 96L460 140M410 96L145 140M410 96L355 140M410 96L565 140M530 96L250 140M530 96L460 140M530 96L565 140"/></g>
+  <text x="320" y="262" text-anchor="middle" font-size="12" class="mut">If B is infrequent, every superset containing B (dashed red) is pruned without counting it.</text>
+</svg></div>
+<h3>Method: level-wise candidate generation and test</h3>
+<ol class="steps"><li>Scan the DB once to get the frequent 1-itemsets F₁.</li><li><b>Repeat</b>: generate length-(k+1) <b>candidates</b> C<sub>k+1</sub> from the frequent k-itemsets F<sub>k</sub>; <b>test</b> the candidates against the DB to find F<sub>k+1</sub>; set k := k + 1.</li><li><b>Until</b> no frequent or candidate set can be generated.</li><li>Return all the frequent itemsets (∪<sub>k</sub> F<sub>k</sub>).</li></ol>
+<pre><code>k = 1
+F1 = {frequent items}
+while Fk is not empty:
+    C(k+1) = candidates generated from Fk     # join + prune
+    F(k+1) = candidates in C(k+1) with support >= min_sup
+    k = k + 1
+return union of all Fk</code></pre>
+<h3>Candidate generation: join step and prune step</h3>
+<ul><li><b>Join step</b>: C<sub>k</sub> is generated by joining F<sub>k−1</sub> with itself. Two (k−1)-itemsets join only if their <b>first k−2 items are identical</b> (items kept in sorted order).</li><li><b>Prune step</b>: any (k−1)-itemset that is not frequent cannot be a subset of a frequent k-itemset, so remove any candidate with an <b>infrequent (k−1)-subset</b>. This happens <i>before</i> the DB scan.</li></ul>
+<div class="card"><b>Slide example</b>: F₃ = {abc, abd, acd, ace, bcd}
+<ul class="small"><li>Self-join F₃ * F₃: <b>abcd</b> from abc + abd (both share "ab"); <b>acde</b> from acd + ace (share "ac")</li><li>Pruning: the 3-subsets of acde are acd ✔, ace ✔, <b>ade ✘</b> (not in F₃), cde ✘ → <b>acde removed</b></li><li>The 3-subsets of abcd are abc ✔, abd ✔, acd ✔, bcd ✔ → kept. <b>C₄ = {abcd}</b></li></ul></div>
+
+<h2 id="t4-trace">4.5 Full Apriori trace (the classic exam question) ★</h2>
+<div class="grid two">
+<div class="card"><b>Database TDB</b>, min_sup = 2 (count)
+<div class="tablewrap" style="margin:6px 0 0"><table><tr><th>TID</th><th>Items</th></tr><tr><td>10</td><td>A, C, D</td></tr><tr><td>20</td><td>B, C, E</td></tr><tr><td>30</td><td>A, B, C, E</td></tr><tr><td>40</td><td>B, E</td></tr></table></div></div>
+<div class="card"><b>How to lay out your answer</b><ol class="small"><li>Write C₁ with counts, cross out the infrequent ones → F₁</li><li>Join F₁ × F₁ → C₂, count → F₂</li><li>Join F₂ → C₃, <b>prune</b> using F₂, count → F₃</li><li>Stop when C<sub>k</sub> is empty</li><li>Generate rules and check confidence</li></ol></div>
+</div>
+<div class="figure">
+<svg viewBox="0 0 680 300" role="img" aria-label="Apriori trace">
+  <defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--t4)"/></marker></defs>
+  <g font-size="12.5" font-family="monospace">
+  <text x="10" y="18" font-family="sans-serif" font-weight="700">C₁ (1st scan)</text>
+  <rect x="10" y="26" width="110" height="120" rx="6" class="boxf"/>
+  <text x="22" y="46">{A}  2</text><text x="22" y="66">{B}  3</text><text x="22" y="86">{C}  3</text><text x="22" y="106" style="fill:var(--bad)" text-decoration="line-through">{D}  1</text><text x="22" y="126">{E}  3</text>
+  <path d="M122 86H150" style="stroke:var(--t4)" stroke-width="2" marker-end="url(#ar6)"/>
+  <text x="155" y="18" font-family="sans-serif" font-weight="700">F₁</text>
+  <rect x="155" y="26" width="90" height="100" rx="6" style="fill:var(--good-soft);stroke:var(--good)"/>
+  <text x="167" y="46">{A} 2</text><text x="167" y="66">{B} 3</text><text x="167" y="86">{C} 3</text><text x="167" y="106">{E} 3</text>
+  <path d="M247 76H275" style="stroke:var(--t4)" stroke-width="2" marker-end="url(#ar6)"/>
+  <text x="280" y="18" font-family="sans-serif" font-weight="700">C₂ (2nd scan)</text>
+  <rect x="280" y="26" width="120" height="140" rx="6" class="boxf"/>
+  <text x="292" y="46" style="fill:var(--bad)" text-decoration="line-through">{A,B} 1</text><text x="292" y="66">{A,C} 2</text><text x="292" y="86" style="fill:var(--bad)" text-decoration="line-through">{A,E} 1</text><text x="292" y="106">{B,C} 2</text><text x="292" y="126">{B,E} 3</text><text x="292" y="146">{C,E} 2</text>
+  <path d="M402 96H430" style="stroke:var(--t4)" stroke-width="2" marker-end="url(#ar6)"/>
+  <text x="435" y="18" font-family="sans-serif" font-weight="700">F₂</text>
+  <rect x="435" y="26" width="100" height="100" rx="6" style="fill:var(--good-soft);stroke:var(--good)"/>
+  <text x="447" y="46">{A,C} 2</text><text x="447" y="66">{B,C} 2</text><text x="447" y="86">{B,E} 3</text><text x="447" y="106">{C,E} 2</text>
+  <path d="M485 128V200" style="stroke:var(--t4)" stroke-width="2" marker-end="url(#ar6)"/>
+  <text x="495" y="165" font-family="sans-serif" font-size="11" class="mut">join F₂ with F₂:</text><text x="495" y="180" font-family="sans-serif" font-size="11" class="mut">{B,C}+{B,E} → {B,C,E}</text>
+  <text x="400" y="218" font-family="sans-serif" font-weight="700">C₃ (3rd scan)</text>
+  <rect x="400" y="226" width="130" height="34" rx="6" class="boxf"/><text x="412" y="248">{B,C,E}  2</text>
+  <path d="M532 243H570" style="stroke:var(--t4)" stroke-width="2" marker-end="url(#ar6)"/>
+  <text x="575" y="218" font-family="sans-serif" font-weight="700">F₃</text>
+  <rect x="575" y="226" width="100" height="34" rx="6" style="fill:var(--good-soft);stroke:var(--good)"/><text x="585" y="248">{B,C,E} 2</text>
+  <text x="10" y="200" font-family="sans-serif" font-size="12" font-weight="700">Why no {A,B,C} or {A,C,E}?</text>
+  <text x="10" y="220" font-family="sans-serif" font-size="11.5">{A,C} can only join with another {A,_}</text>
+  <text x="10" y="237" font-family="sans-serif" font-size="11.5">pair in F₂, and there isn't one.</text>
+  <text x="10" y="254" font-family="sans-serif" font-size="11.5">Prune check for {B,C,E}: {B,C} ✔ {B,E} ✔ {C,E} ✔</text>
+  <text x="10" y="284" font-family="sans-serif" font-size="11.5" class="mut">C₄ = ∅ → stop. All frequent itemsets = F₁ ∪ F₂ ∪ F₃ (9 itemsets).</text>
+  </g>
+</svg></div>
+
+<h2 id="t4-rules">4.6 Generating association rules from frequent itemsets</h2>
+<p>For each frequent itemset ℓ, generate every non-empty proper subset s. Output <b>s ⇒ (ℓ − s)</b> if <b>sup(ℓ)/sup(s) ≥ min_conf</b>. Support is automatically satisfied because ℓ is frequent. An itemset of size k gives 2<sup>k</sup> − 2 candidate rules.</p>
+<div class="tablewrap"><table>
+<tr><th>Rule from ℓ = {B, C, E} (sup 2)</th><th class="num">Confidence</th><th>min_conf = 70%?</th></tr>
+<tr><td>B ⇒ C, E</td><td class="num">2/3 = 66.7%</td><td>✘</td></tr>
+<tr><td>C ⇒ B, E</td><td class="num">2/3 = 66.7%</td><td>✘</td></tr>
+<tr><td>E ⇒ B, C</td><td class="num">2/3 = 66.7%</td><td>✘</td></tr>
+<tr><td>B, C ⇒ E</td><td class="num">2/2 = 100%</td><td>✔</td></tr>
+<tr><td>B, E ⇒ C</td><td class="num">2/3 = 66.7%</td><td>✘</td></tr>
+<tr><td>C, E ⇒ B</td><td class="num">2/2 = 100%</td><td>✔</td></tr>
+</table></div>
+<p class="small">All six rules have support 2/4 = 50%. From the 2-itemsets: B ⇒ E (3/3 = 100%), E ⇒ B (100%), A ⇒ C (2/2 = 100%), C ⇒ A (2/3), B ⇒ C (2/3), C ⇒ B (2/3), C ⇒ E (2/3), E ⇒ C (2/3).</p>
+<div class="callout"><span class="ttl">Support and confidence vocabulary</span>
+<ul class="small"><li><b>Confidence = 100%</b> → an <b>exact rule</b>.</li><li>Even high confidence isn't useful unless support is also high.</li><li>Rules with both high support and high confidence are <b>strong rules</b>, but <b>strong rules are not necessarily interesting</b> (see lift below).</li></ul></div>
+
+<h2 id="t4-improve">4.7 Challenges and ways to improve Apriori</h2>
+<div class="grid two">
+<div class="card"><h4 style="margin-top:0">Challenges</h4><ul class="small"><li><b>Multiple scans</b> of the transaction DB (one per level k)</li><li><b>Huge number of candidates</b></li><li><b>Tedious support counting</b> for candidates</li></ul></div>
+<div class="card"><h4 style="margin-top:0">General ideas</h4><ul class="small"><li>Reduce the number of DB scans</li><li>Shrink the number of candidates</li><li>Make support counting easier</li></ul></div>
+</div>
+<div class="tablewrap"><table>
+<tr><th>Technique</th><th>Idea</th></tr>
+<tr><td><b>Hash-based itemset counting</b></td><td>A k-itemset whose hash bucket count is below the threshold cannot be frequent</td></tr>
+<tr><td><b>Transaction reduction</b></td><td>A transaction with no frequent k-itemset is useless in later scans, so remove it</td></tr>
+<tr><td><b>Partitioning</b></td><td>Any itemset that is potentially frequent in the DB must be frequent in <b>at least one partition</b> (needs only 2 scans)</td></tr>
+<tr><td><b>Sampling</b></td><td>Mine a subset with a lower support threshold, plus a method to check completeness</td></tr>
+<tr><td><b>Dynamic itemset counting</b></td><td>Add new candidates only when all their subsets are estimated to be frequent</td></tr>
+</table></div>
+
+<h2 id="t4-eclat">4.8 ECLAT: vertical data format</h2>
+<p><b>ECLAT</b> (Equivalence Class Transformation) stores, for each item, the list of <b>transaction IDs (tid-list)</b> that contain it. It's a <b>depth-first search</b> using <b>set intersection</b>.</p>
+<div class="grid two">
+<div class="card"><b>Horizontal</b> (TID → items)<div class="tablewrap" style="margin:6px 0 0"><table><tr><td>10</td><td>A, C, D</td></tr><tr><td>20</td><td>B, C, E</td></tr><tr><td>30</td><td>A, B, C, E</td></tr><tr><td>40</td><td>B, E</td></tr></table></div></div>
+<div class="card"><b>Vertical</b> (item → tid-list)<div class="tablewrap" style="margin:6px 0 0"><table><tr><td>A</td><td>{10, 30}</td></tr><tr><td>B</td><td>{20, 30, 40}</td></tr><tr><td>C</td><td>{10, 20, 30}</td></tr><tr><td>D</td><td>{10}</td></tr><tr><td>E</td><td>{20, 30, 40}</td></tr></table></div></div>
+</div>
+<ul><li>The support of a k-itemset comes from <b>intersecting the tid-lists of two of its (k−1)-subsets</b>: tid(BC) = {20, 30, 40} ∩ {10, 20, 30} = {20, 30} → support 2. tid(BCE) = tid(BC) ∩ tid(BE) = {20, 30} ∩ {20, 30, 40} = {20, 30} → 2.</li>
+<li>✔ <b>Advantage</b>: very fast support counting, with no need to rescan the DB.</li><li>✘ <b>Disadvantage</b>: intermediate tid-lists can get <b>too large for memory</b>.</li></ul>
+
+<h2 id="t4-fp">4.9 FP-Growth: mining without candidate generation ★</h2>
+<p>FP-growth <b>compresses</b> the database into a compact <b>FP-tree</b> (highly condensed, but complete for frequent pattern mining), so it <b>avoids costly DB scans</b> (only 2 are needed). It then mines with <b>divide and conquer</b>, decomposing the task into smaller ones and testing only sub-databases. There is <b>no candidate generation</b>.</p>
+<h3>Building the FP-tree</h3>
+<ol class="steps"><li>Create the root, labelled <b>null { }</b>.</li><li><b>Scan 1</b>: count 1-itemsets and sort them in <b>descending support order</b> (the F-list / L order).</li><li>Remove items below min_sup.</li><li><b>Scan 2</b>: sort the items in each transaction in F-list order.</li><li>Insert each transaction as a branch, writing <b>item:count</b> on each node.</li><li>When a prefix already exists, just <b>increment the counts</b> along the shared path.</li><li>Build a <b>header table</b>: each item points to its occurrences in the tree through a chain of <b>node-links</b>.</li><li>Mining the database becomes mining the FP-tree.</li></ol>
+<div class="tablewrap"><table>
+<tr><th>TID</th><th>Items</th><th>Ordered frequent items</th></tr>
+<tr><td>100</td><td>f, a, c, d, g, i, m, p</td><td><b>f, c, a, m, p</b></td></tr>
+<tr><td>200</td><td>a, b, c, f, l, m, o</td><td><b>f, c, a, b, m</b></td></tr>
+<tr><td>300</td><td>b, f, h, j, o, w</td><td><b>f, b</b></td></tr>
+<tr><td>400</td><td>b, c, k, s, p</td><td><b>c, b, p</b></td></tr>
+<tr><td>500</td><td>a, f, c, e, l, p, m, n</td><td><b>f, c, a, m, p</b></td></tr>
+</table></div>
+<p class="small">min_sup = 3. Counts: f:4, c:4, a:3, b:3, m:3, p:3 (the rest are infrequent). <b>F-list = f-c-a-b-m-p</b> (f and c tie at 4; the slide puts f first).</p>
+<div class="figure">
+<svg viewBox="0 0 640 330" role="img" aria-label="FP-tree for the example">
+  <g style="stroke:var(--muted)" stroke-width="1.8"><path d="M330 30L250 75M330 30L470 75M250 95L200 140M250 95L330 140M200 160L200 200M200 220L150 260M200 220L260 260M150 280L150 312M260 280L260 312M470 95L470 140M470 160L470 200"/></g>
+  
+  <g font-size="13" text-anchor="middle" font-weight="700">
+  <circle cx="330" cy="20" r="16" class="boxf"/><text x="330" y="25" font-weight="400">{ }</text>
+  <rect x="222" y="75" width="56" height="22" rx="11" style="fill:var(--t4);fill-opacity:.2;stroke:var(--t4)"/><text x="250" y="91">f:4</text>
+  <rect x="442" y="75" width="56" height="22" rx="11" style="fill:var(--t4);fill-opacity:.2;stroke:var(--t4)"/><text x="470" y="91">c:1</text>
+  <rect x="172" y="140" width="56" height="22" rx="11" style="fill:var(--t4);fill-opacity:.2;stroke:var(--t4)"/><text x="200" y="156">c:3</text>
+  <rect x="302" y="140" width="56" height="22" rx="11" style="fill:var(--t4);fill-opacity:.2;stroke:var(--t4)"/><text x="330" y="156">b:1</text>
+  <rect x="442" y="140" width="56" height="22" rx="11" style="fill:var(--t4);fill-opacity:.2;stroke:var(--t4)"/><text x="470" y="156">b:1</text>
+  <rect x="172" y="200" width="56" height="22" rx="11" style="fill:var(--t4);fill-opacity:.2;stroke:var(--t4)"/><text x="200" y="216">a:3</text>
+  <rect x="442" y="200" width="56" height="22" rx="11" style="fill:var(--t4);fill-opacity:.2;stroke:var(--t4)"/><text x="470" y="216">p:1</text>
+  <rect x="122" y="260" width="56" height="22" rx="11" style="fill:var(--t4);fill-opacity:.2;stroke:var(--t4)"/><text x="150" y="276">m:2</text>
+  <rect x="232" y="260" width="56" height="22" rx="11" style="fill:var(--t4);fill-opacity:.2;stroke:var(--t4)"/><text x="260" y="276">b:1</text>
+  <rect x="122" y="312" width="56" height="22" rx="11" style="fill:var(--t4);fill-opacity:.2;stroke:var(--t4)"/><text x="150" y="328">p:2</text>
+  <rect x="232" y="312" width="56" height="22" rx="11" style="fill:var(--t4);fill-opacity:.2;stroke:var(--t4)"/><text x="260" y="328">m:1</text>
+  </g>
+  <g font-size="12"><rect x="530" y="200" width="104" height="126" rx="8" class="boxf"/><text x="582" y="218" text-anchor="middle" font-weight="700">Header table</text>
+  <text x="545" y="238">f  4</text><text x="545" y="253">c  4</text><text x="545" y="268">a  3</text><text x="545" y="283">b  3</text><text x="545" y="298">m  3</text><text x="545" y="313">p  3</text></g>
+  <text x="10" y="20" font-size="11.5" class="mut">header table → node-links to every node of that item</text>
+</svg>
+<div class="cap">Shared prefixes are merged. f, c, a, m, p (TIDs 100 and 500) and f, c, a, b, m (TID 200) share f-c-a, so the counts there become f:4 (with TID 300), c:3, a:3.</div></div>
+<h3>Mining the FP-tree: conditional pattern bases</h3>
+<p>Work <b>bottom-up</b> through the header table (start from the least frequent item, p). The <b>conditional pattern base</b> of an item is the set of <b>prefix paths</b> leading to it, each with the item's count on that path.</p>
+<div class="tablewrap"><table>
+<tr><th>Item</th><th>Conditional pattern base</th><th>Conditional FP-tree (min_sup 3)</th><th>Frequent patterns</th></tr>
+<tr><td>p</td><td>fcam:2, cb:1</td><td>{c:3}</td><td>p, cp</td></tr>
+<tr><td>m</td><td>fca:2, fcab:1</td><td>{f:3, c:3, a:3}</td><td>m, fm, cm, am, fcm, fam, cam, fcam</td></tr>
+<tr><td>b</td><td>fca:1, f:1, c:1</td><td>∅ (no item reaches 3)</td><td>b</td></tr>
+<tr><td>a</td><td>fc:3</td><td>{f:3, c:3}</td><td>a, fa, ca, fca</td></tr>
+<tr><td>c</td><td>f:3</td><td>{f:3}</td><td>c, fc</td></tr>
+<tr><td>f</td><td>∅</td><td>∅</td><td>f</td></tr>
+</table></div>
+<p class="small">For p's base, count each item: f = 2, c = 2 + 1 = 3, a = 2, m = 2, b = 1. Only c reaches 3, so the conditional FP-tree is {c:3} → pattern cp:3. For m, f, c and a each total 3 and b only 1, giving a <b>single-branch</b> tree f:3–c:3–a:3. <b>For a single-branch FP-tree, all frequent patterns can be generated in one shot</b>: every combination of f, c, a with m.</p>
+<div class="callout exam"><span class="ttl">Apriori vs ECLAT vs FP-growth (a likely discussion question)</span>
+<div class="tablewrap" style="margin:6px 0 0"><table>
+<tr><th></th><th>Apriori</th><th>ECLAT</th><th>FP-growth</th></tr>
+<tr><td>Data format</td><td>Horizontal</td><td><b>Vertical</b> (tid-lists)</td><td>Compressed <b>FP-tree</b></td></tr>
+<tr><td>Search</td><td>Breadth-first, level-wise</td><td>Depth-first</td><td>Divide and conquer</td></tr>
+<tr><td>Candidates?</td><td><b>Yes</b>: generate and test</td><td>Yes (via intersections)</td><td><b>No candidate generation</b></td></tr>
+<tr><td>DB scans</td><td>Many (one per level)</td><td>One (to build tid-lists)</td><td><b>Two</b></td></tr>
+<tr><td>Weakness</td><td>Many scans and candidates</td><td>Tid-lists may not fit in memory</td><td>The tree can be large/complex to build</td></tr>
+</table></div></div>
+
+<h2 id="t4-lift">4.10 Beyond support and confidence: lift and χ² ★</h2>
+<h3>Why support and confidence can mislead</h3>
+<div class="tablewrap"><table>
+<tr><th></th><th class="num">Basketball</th><th class="num">Not basketball</th><th class="num">Sum (row)</th></tr>
+<tr><th>Cereal</th><td class="num">400</td><td class="num">350</td><td class="num">750</td></tr>
+<tr><th>Not cereal</th><td class="num">200</td><td class="num">50</td><td class="num">250</td></tr>
+<tr><th>Sum (col)</th><td class="num">600</td><td class="num">400</td><td class="num">1000</td></tr>
+</table></div>
+<ul><li><b>play-basketball ⇒ eat-cereal [40%, 66.7%]</b> looks good (high s and c).</li><li>But <b>¬play-basketball ⇒ eat-cereal [35%, 87.5%]</b> has even <i>higher</i> confidence.</li><li>75% of all students eat cereal anyway, so playing basketball actually <b>lowers</b> the chance (66.7% &lt; 75%). The first rule is <b>misleading</b>.</li></ul>
+<h3>Lift</h3>
+<div class="formula">\[ lift(B,C)=\frac{c(B\Rightarrow C)}{s(C)}=\frac{s(B\cup C)}{s(B)\times s(C)} \]</div>
+<div class="grid three">
+<div class="card" style="text-align:center"><b>lift = 1</b><br><span class="small">independent</span></div>
+<div class="card" style="text-align:center"><b>lift &gt; 1</b><br><span class="small">positively correlated</span></div>
+<div class="card" style="text-align:center"><b>lift &lt; 1</b><br><span class="small">negatively correlated</span></div>
+</div>
+<ul><li>lift(B, C) = (400/1000)/((600/1000)(750/1000)) = 0.4/0.45 = <b>0.89 &lt; 1</b> → basketball and cereal are <b>negatively correlated</b></li>
+<li>lift(B, ¬C) = (200/1000)/((600/1000)(250/1000)) = 0.2/0.15 = <b>1.33 &gt; 1</b> → basketball and <i>not</i> eating cereal are positively correlated</li></ul>
+<div class="callout"><span class="ttl">Lift ratio (same thing, written differently)</span>
+\[ \text{Benchmark confidence}=P(\text{consequent})=\frac{\#\text{trans with consequent}}{\#\text{trans}},\qquad \text{Lift ratio}=\frac{\text{Confidence}}{\text{Benchmark confidence}} \]
+A lift ratio &gt; 1 suggests the rule is useful: the antecedent and consequent are associated more than expected if they were independent. The larger the lift, the stronger the association.</div>
+<h3>χ² for rules</h3>
+<div class="tablewrap"><table>
+<tr><th></th><th class="num">B</th><th class="num">¬B</th><th class="num">Σrow</th></tr>
+<tr><th>C</th><td class="num">400 <span class="muted">(450)</span></td><td class="num">350 <span class="muted">(300)</span></td><td class="num">750</td></tr>
+<tr><th>¬C</th><td class="num">200 <span class="muted">(150)</span></td><td class="num">50 <span class="muted">(100)</span></td><td class="num">250</td></tr>
+<tr><th>Σcol</th><td class="num">600</td><td class="num">400</td><td class="num">1000</td></tr>
+</table></div>
+<p>χ² = (400−450)²/450 + (350−300)²/300 + (200−150)²/150 + (50−100)²/100 = 5.56 + 8.33 + 16.67 + 25 = <b>55.56</b>. χ² = 0 means independent; χ² &gt; 0 means correlated, but <b>χ² alone doesn't give the direction</b>, so compare observed with expected: observed B∧C = 400 &lt; expected 450 → <b>negatively correlated</b>.</p>
+
+<h2 id="t4-null">4.11 Null transactions and null-invariance</h2>
+<p>A <b>null transaction</b> contains <b>neither</b> of the items being examined. Big transaction DBs are full of them: most baskets contain neither milk nor coffee.</p>
+<div class="card"><b>Example</b>: BC = 100, ¬BC = 1000, B¬C = 1000, ¬B¬C = 100,000 (total 102,100). B and C rarely occur together, yet lift(B, C) = <b>8.44 ≫ 1</b> and χ² = <b>670</b> (observed 100 ≫ expected 11.85) both claim a <b>strong positive</b> correlation. The 100,000 null transactions <b>spoil</b> the measures.</div>
+<p>A measure is <b>null-invariant</b> if its value <b>doesn't change with the number of null transactions</b>. <b>Lift and χ² are NOT null-invariant.</b> These five are:</p>
+<div class="tablewrap"><table>
+<tr><th>Measure</th><th>Formula</th><th>Range</th></tr>
+<tr><td><b>all_confidence</b></td><td>\( \frac{sup(A\cup B)}{\max\{sup(A),sup(B)\}}=\min\{P(A|B),P(B|A)\} \)</td><td>[0, 1]</td></tr>
+<tr><td><b>max_confidence</b></td><td>\( \max\{P(A|B),P(B|A)\} \)</td><td>[0, 1]</td></tr>
+<tr><td><b>Kulczynski</b> (Kulc)</td><td>\( \frac{1}{2}\big(P(A|B)+P(B|A)\big) \)</td><td>[0, 1]</td></tr>
+<tr><td><b>Cosine</b></td><td>\( \frac{sup(A\cup B)}{\sqrt{sup(A)\times sup(B)}}=\sqrt{P(A|B)\times P(B|A)} \)</td><td>[0, 1]</td></tr>
+<tr><td><b>Jaccard</b> (coherence)</td><td>\( \frac{sup(A\cup B)}{sup(A)+sup(B)-sup(A\cup B)} \)</td><td>[0, 1]</td></tr>
+</table></div>
+<p class="small">Interpretation for Kulc (and the others): ≈ 0 → negatively correlated, ≈ 0.5 → neutral, ≈ 1 → positively correlated. All of them use only mc, m¬c and ¬mc. None of them uses ¬m¬c, which is exactly why they're null-invariant.</p>
+<h3>Milk vs coffee: six datasets</h3>
+<div class="tablewrap"><table>
+<tr><th>Data</th><th class="num">mc</th><th class="num">¬mc</th><th class="num">m¬c</th><th class="num">¬m¬c</th><th class="num">χ²</th><th class="num">Lift</th><th class="num">AllConf</th><th class="num">Jaccard</th><th class="num">Cosine</th><th class="num">Kulc</th><th class="num">MaxConf</th></tr>
+<tr><td>D1</td><td class="num">10,000</td><td class="num">1,000</td><td class="num">1,000</td><td class="num">100,000</td><td class="num">90557</td><td class="num">9.26</td><td class="num">0.91</td><td class="num">0.83</td><td class="num">0.91</td><td class="num">0.91</td><td class="num">0.91</td></tr>
+<tr><td>D2</td><td class="num">10,000</td><td class="num">1,000</td><td class="num">1,000</td><td class="num">100</td><td class="num">0</td><td class="num">1</td><td class="num">0.91</td><td class="num">0.83</td><td class="num">0.91</td><td class="num">0.91</td><td class="num">0.91</td></tr>
+<tr><td>D3</td><td class="num">100</td><td class="num">1,000</td><td class="num">1,000</td><td class="num">100,000</td><td class="num">670</td><td class="num">8.44</td><td class="num">0.09</td><td class="num">0.05</td><td class="num">0.09</td><td class="num">0.09</td><td class="num">0.09</td></tr>
+<tr><td>D4</td><td class="num">1,000</td><td class="num">1,000</td><td class="num">1,000</td><td class="num">100,000</td><td class="num">24740</td><td class="num">25.75</td><td class="num">0.5</td><td class="num">0.33</td><td class="num">0.5</td><td class="num">0.5</td><td class="num">0.5</td></tr>
+<tr><td>D5</td><td class="num">1,000</td><td class="num">100</td><td class="num">10,000</td><td class="num">100,000</td><td class="num">8173</td><td class="num">9.18</td><td class="num">0.09</td><td class="num">0.09</td><td class="num">0.29</td><td class="num">0.5</td><td class="num">0.91</td></tr>
+<tr><td>D6</td><td class="num">1,000</td><td class="num">10</td><td class="num">100,000</td><td class="num">100,000</td><td class="num">965</td><td class="num">1.97</td><td class="num">0.01</td><td class="num">0.01</td><td class="num">0.10</td><td class="num">0.5</td><td class="num">0.99</td></tr>
+</table></div>
+<ul class="small"><li><b>D1 and D2</b>: m and c are clearly <b>positively</b> associated (mc ≫ ¬mc and m¬c). D1 and D2 differ <i>only</i> in null transactions. The null-invariant measures agree (0.91 for both), but <b>lift</b> swings from 9.26 to 1 and <b>χ²</b> from 90557 to 0. They fail on both too many (D1) and too few (D2) null transactions.</li>
+<li><b>D3</b>: <b>negatively</b> associated (mc ≪ ¬mc, m¬c). The null-invariant measures say 0.09, but lift (8.44) and χ² wrongly say positive.</li>
+<li><b>D4</b>: <b>neutral</b> (mc = ¬mc = m¬c). The null-invariant measures say 0.5 (Jaccard 0.33), but lift says 25.75.</li>
+<li><b>D5 and D6</b>: the null-invariant measures <b>disagree</b>. That's where Kulc + IR are needed.</li></ul>
+
+<h2 id="t4-kulc">4.12 Kulczynski + Imbalance Ratio</h2>
+<div class="formula">\[ IR(A,B)=\frac{|sup(A)-sup(B)|}{sup(A)+sup(B)-sup(A\cup B)} \]</div>
+<p>IR = 0 means perfectly balanced; IR close to 1 means very imbalanced.</p>
+<ul><li>In <b>D5</b>: mc/c = 1000/1100 = 0.91 (when c occurs, m very likely occurs), but mc/m = 1000/11000 = 0.09 (when m occurs, c is unlikely). This is "balanced skewness": the two conditional probabilities point opposite ways.</li>
+<li><b>AllConf and cosine</b> call D5/D6 <i>negative</i>. <b>MaxConf</b> calls them <i>strongly positive</i>. <b>Kulc</b> calls both <b>neutral (0.5)</b>.</li>
+<li><b>Kulc + IR together</b>: D4 = neutral and balanced (IR 0); D5 = neutral but <b>imbalanced</b> (IR 0.89); D6 = neutral but <b>very imbalanced</b> (IR 0.99).</li></ul>
+<div class="card"><b>IR for D5</b>: sup(m) = mc + m¬c = 11,000; sup(c) = mc + ¬mc = 1,100; IR = |11,000 − 1,100|/(11,000 + 1,100 − 1,000) = 9,900/11,100 = <b>0.89</b>. Kulc = ½(1000/11000 + 1000/1100) = ½(0.09 + 0.91) = <b>0.5</b>.</div>
+<div class="callout exam"><span class="ttl">Measure selection: the summary answer</span>
+<ul class="small"><li>In many large datasets <b>null transactions dominate</b> (most baskets contain neither milk nor coffee; most papers have neither Mike nor Jim as author), so <b>null-invariance is an important property</b>.</li><li><b>Lift, χ² and cosine are fine if null transactions are not predominant.</b></li><li>With many null transactions, use <b>Kulczynski + Imbalance Ratio</b> to judge interestingness.</li><li>Slide question: Attendance vs Result (Pass/Fail) has 90/75/77/83, so there are <b>no predominant null transactions</b> → answer <b>D. all of the above</b> (lift, Jaccard, cosine are all fine).</li></ul></div>
+
+<div class="callout tip"><span class="ttl">Check yourself: Topic 4</span>
+<ol class="small"><li>State the Apriori property and the pruning principle.</li><li>T1 {a, b, c}, T2 {a, c}, T3 {a, d}, T4 {b, c}, T5 {a, b, c, d}, min_sup = 3: find all frequent itemsets.</li><li>From Q2, compute the confidence of a ⇒ c and c ⇒ a.</li><li>Compute the lift of a ⇒ c and interpret it.</li><li>Why can't you trust lift when there are many null transactions?</li><li>Give two differences between Apriori and FP-growth.</li></ol>
+<details class="reveal"><summary>Answers</summary><div class="body small">2) Counts: a 4, b 3, c 4, d 2 ✘ → F₁ = {a, b, c}. C₂: ab 2 ✘, ac 3 ✔, bc 3 ✔ → F₂ = {ac, bc}. C₃: no join (ac and bc don't share a first item) → stop. Frequent itemsets: a, b, c, ac, bc. 3) a ⇒ c = 3/4 = 75%; c ⇒ a = 3/4 = 75%. 4) lift = (3/5)/((4/5)(4/5)) = 0.6/0.64 = 0.94 &lt; 1 → slightly negatively correlated. 5) Lift depends on the total number of transactions, so adding null transactions inflates it even when the items rarely co-occur. 6) FP-growth needs no candidate generation and only 2 scans, using a compressed tree. Apriori generates candidates level-wise and scans the DB many times.</div></details>
+<p class="small">Then do the <a href="#practice" data-topic="4">Topic 4 questions</a>.</p></div>
+<label class="donebox"><input type="checkbox" data-done="t4"> Mark Topic 4 as done</label>
+<div class="pager"><a class="btn" href="#t3">← Topic 3</a><a class="btn primary next" href="#formulas">Formula sheet →</a></div>
+</section>

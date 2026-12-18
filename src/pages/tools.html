@@ -1,0 +1,49 @@
+<section class="page" id="page-tools">
+<div class="hero">
+  <div class="kicker">Revise</div>
+  <h1>Check-your-answer calculators</h1>
+  <p>Do the calculation by hand first, then check it here. You won't have these in the test.</p>
+  <div class="toc"><a href="#tool-stats">Statistics &amp; boxplot</a><a href="#tool-dist">Distances</a><a href="#tool-bin">Binary / Jaccard</a><a href="#tool-norm">Normalisation &amp; binning</a><a href="#tool-chi">χ² &amp; correlation</a><a href="#tool-apr">Apriori</a><a href="#tool-meas">Rule measures</a></div>
+</div>
+
+<div class="card tool" id="tool-stats"><h3 style="margin-top:0">Descriptive statistics + boxplot</h3>
+<label for="stIn">Numbers (comma or space separated)</label><input type="text" id="stIn" value="30, 36, 47, 50, 52, 52, 56, 60, 63, 70, 70, 110" inputmode="decimal">
+<label for="stTrim">Trim k values from each end (trimmed mean)</label><input type="number" id="stTrim" value="1" min="0">
+<div class="out" id="stOut"></div></div>
+
+<div class="card tool" id="tool-dist"><h3 style="margin-top:0">Minkowski distances and cosine similarity</h3>
+<div class="grid two"><div><label for="dA">Vector A</label><input type="text" id="dA" value="1, 2"></div><div><label for="dB">Vector B</label><input type="text" id="dB" value="3, 5"></div></div>
+<label for="dP">Custom p (Minkowski)</label><input type="number" id="dP" value="3" min="1">
+<div class="out" id="dOut"></div></div>
+
+<div class="card tool" id="tool-bin"><h3 style="margin-top:0">Binary dissimilarity / Jaccard</h3>
+<div class="grid two"><div><label for="bA">Object i (0/1)</label><input type="text" id="bA" value="1 0 1 0 0 0"></div><div><label for="bB">Object j (0/1)</label><input type="text" id="bB" value="1 0 1 0 1 0"></div></div>
+<div class="out" id="bOut"></div></div>
+
+<div class="card tool" id="tool-norm"><h3 style="margin-top:0">Normalisation and binning</h3>
+<label for="nIn">Values</label><input type="text" id="nIn" value="4, 8, 15, 21, 21, 24, 25, 28, 34">
+<div class="grid three"><div><label for="nMin">new_min</label><input type="number" id="nMin" value="0"></div><div><label for="nMax">new_max</label><input type="number" id="nMax" value="1"></div><div><label for="nBins">Number of bins</label><input type="number" id="nBins" value="3" min="1"></div></div>
+<label for="nSd">Standard deviation for z-score</label><select id="nSd"><option value="pop">Population (÷N)</option><option value="samp">Sample (÷n−1)</option></select>
+<div class="out" id="nOut"></div></div>
+
+<div class="card tool" id="tool-chi"><h3 style="margin-top:0">χ² test (any r × c table) and Pearson correlation</h3>
+<label for="cIn">Contingency table: one row per line, values separated by spaces</label><textarea id="cIn">250 200
+50 1000</textarea>
+<div class="out" id="cOut"></div>
+<div class="grid two"><div><label for="rX">X values</label><input type="text" id="rX" value="2, 3, 5, 4, 6"></div><div><label for="rY">Y values</label><input type="text" id="rY" value="5, 8, 10, 11, 14"></div></div>
+<div class="out" id="rOut"></div></div>
+
+<div class="card tool" id="tool-apr"><h3 style="margin-top:0">Apriori step-by-step</h3>
+<label for="aIn">Transactions: one per line, items separated by commas</label><textarea id="aIn">A, C, D
+B, C, E
+A, B, C, E
+B, E</textarea>
+<div class="grid two"><div><label for="aSup">min_sup (count, or % if you add %)</label><input type="text" id="aSup" value="2"></div><div><label for="aConf">min_conf (%)</label><input type="number" id="aConf" value="70"></div></div>
+<div class="btnrow"><button class="btn primary" id="aRun">Run Apriori</button></div>
+<div class="out" id="aOut"></div></div>
+
+<div class="card tool" id="tool-meas"><h3 style="margin-top:0">Interestingness measures from a 2×2 table</h3>
+<div class="grid two"><div><label for="mAB">A and B (both)</label><input type="number" id="mAB" value="400"></div><div><label for="mnAB">B only (¬A, B)</label><input type="number" id="mnAB" value="350"></div><div><label for="mAnB">A only (A, ¬B)</label><input type="number" id="mAnB" value="200"></div><div><label for="mnn">neither (null)</label><input type="number" id="mnn" value="50"></div></div>
+<p class="small muted">Example: A = basketball, B = cereal.</p>
+<div class="out" id="mOut"></div></div>
+</section>

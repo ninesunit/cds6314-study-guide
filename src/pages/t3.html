@@ -1,0 +1,344 @@
+<section class="page" id="page-t3">
+<div class="hero t3">
+  <div class="kicker">Topic 3 · Lecture 3 · Tutorials 3 &amp; 4</div>
+  <h1>Data Preprocessing</h1>
+  <p>Covers cleaning, integration, reduction and transformation. It's the biggest topic, has the most calculations (binning, χ², covariance, correlation, normalisation), and Tutorials 3–4 code maps straight onto it.</p>
+  <div class="toc"><a href="#t3-why">Why &amp; quality</a><a href="#t3-clean">Cleaning</a><a href="#t3-binning">Binning</a><a href="#t3-integ">Integration</a><a href="#t3-chi">χ² test</a><a href="#t3-cov">Covariance</a><a href="#t3-corr">Correlation</a><a href="#t3-red">Reduction</a><a href="#t3-dim">PCA &amp; selection</a><a href="#t3-trans">Normalisation</a><a href="#t3-disc">Discretisation</a><a href="#t3-imb">Imbalanced data</a></div>
+</div>
+
+<h2 id="t3-why">3.1 Why preprocess? Major tasks and data quality</h2>
+<p>Real-world data is <b>dirty</b>: incomplete, noisy and inconsistent. <b>No quality data means no quality mining results.</b> Preprocessing can take around 60% of the KDD effort.</p>
+<div class="figure">
+<svg viewBox="0 0 660 200" role="img" aria-label="Four major preprocessing tasks">
+  <g font-size="12.5">
+  <rect x="8" y="10" width="155" height="180" rx="12" style="fill:var(--t3);fill-opacity:.12;stroke:var(--t3)"/>
+  <text x="85" y="34" text-anchor="middle" font-weight="700">Data cleaning</text>
+  <text x="85" y="62" text-anchor="middle">missing values</text><text x="85" y="82" text-anchor="middle">smooth noise</text><text x="85" y="102" text-anchor="middle">remove outliers</text><text x="85" y="122" text-anchor="middle">fix inconsistencies</text>
+  <text x="85" y="160" text-anchor="middle" font-size="24">🧹</text>
+  <rect x="172" y="10" width="155" height="180" rx="12" style="fill:var(--t2);fill-opacity:.12;stroke:var(--t2)"/>
+  <text x="250" y="34" text-anchor="middle" font-weight="700">Data integration</text>
+  <text x="250" y="62" text-anchor="middle">multiple DBs,</text><text x="250" y="82" text-anchor="middle">cubes, files</text><text x="250" y="102" text-anchor="middle">→ one coherent store</text><text x="250" y="122" text-anchor="middle">handle redundancy</text>
+  <text x="250" y="160" text-anchor="middle" font-size="24">🔗</text>
+  <rect x="336" y="10" width="155" height="180" rx="12" style="fill:var(--t1);fill-opacity:.12;stroke:var(--t1)"/>
+  <text x="414" y="34" text-anchor="middle" font-weight="700">Data reduction</text>
+  <text x="414" y="62" text-anchor="middle">dimensionality</text><text x="414" y="82" text-anchor="middle">numerosity</text><text x="414" y="102" text-anchor="middle">compression</text>
+  <text x="414" y="160" text-anchor="middle" font-size="24">📉</text>
+  <rect x="500" y="10" width="155" height="180" rx="12" style="fill:var(--t4);fill-opacity:.12;stroke:var(--t4)"/>
+  <text x="578" y="34" text-anchor="middle" font-weight="700">Transformation</text>
+  <text x="578" y="52" text-anchor="middle" font-weight="700">&amp; discretisation</text>
+  <text x="578" y="80" text-anchor="middle">normalisation</text><text x="578" y="100" text-anchor="middle">discretisation</text><text x="578" y="120" text-anchor="middle">concept hierarchy</text>
+  <text x="578" y="160" text-anchor="middle" font-size="24">🔄</text>
+  </g>
+</svg></div>
+<h3>Measures of data quality (a multidimensional view)</h3>
+<div class="tablewrap"><table>
+<tr><th>Dimension</th><th>Question it asks</th><th>Example problem</th></tr>
+<tr><td><b>Accuracy</b></td><td>Is it correct?</td><td>Salary = −10</td></tr>
+<tr><td><b>Completeness</b></td><td>Is anything not recorded or unavailable?</td><td>Occupation = " "</td></tr>
+<tr><td><b>Consistency</b></td><td>Was some of it modified but not the rest? Are there dangling references?</td><td>Age 42 but birthday 03/07/2010</td></tr>
+<tr><td><b>Timeliness</b></td><td>Is it updated in time?</td><td>Month-end sales not yet entered</td></tr>
+<tr><td><b>Believability</b></td><td>How much do users trust that it's correct?</td><td>Data that had many errors in the past</td></tr>
+<tr><td><b>Interpretability</b></td><td>How easily can it be understood?</td><td>Cryptic codes like A1–A16 (the Credit Approval dataset!)</td></tr>
+</table></div>
+<div class="tip callout"><span class="ttl">Memory aid: "ACC-TBI"</span>Accuracy, Completeness, Consistency · Timeliness, Believability, Interpretability</div>
+
+<h2 id="t3-clean">3.2 Data cleaning</h2>
+<h3>Data quality issues: the four kinds of dirty data</h3>
+<div class="grid two">
+<div class="card"><b>Incomplete</b><p class="small">Lacking attribute values, lacking attributes of interest, or containing only aggregate data. E.g. <code>Occupation = " "</code>.</p></div>
+<div class="card"><b>Noisy</b><p class="small">Contains noise, errors or outliers. E.g. <code>Salary = "−10"</code>.</p></div>
+<div class="card"><b>Inconsistent</b><p class="small">Discrepancies in codes or names. E.g. Age = 42 but Birthday = 03/07/2010; ratings were "1, 2, 3" and are now "A, B, C"; duplicate records that disagree.</p></div>
+<div class="card"><b>Intentional</b> (disguised missing data)<p class="small">E.g. <b>Jan 1 as everyone's birthday</b>, or a default value entered just to get past a form.</p></div>
+</div>
+<h3>Missing data</h3>
+<p><b>Causes</b>: equipment malfunction; deleted because inconsistent with other data; not entered due to misunderstanding; not considered important at entry time; history or changes not registered.</p>
+<div class="tablewrap"><table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><b>Ignore the tuple</b> (drop the row)</td><td>Usually done when the <b>class label is missing</b>. Not effective when the % of missing values per attribute varies a lot. → <code>df.dropna()</code></td></tr>
+<tr><td><b>Fill in manually</b></td><td>Tedious, and often infeasible for big data</td></tr>
+<tr><td><b>Global constant</b></td><td>e.g. "unknown". Risk: the algorithm may treat "unknown" as a meaningful new class.</td></tr>
+<tr><td><b>Attribute mean</b> (or median)</td><td>Simple. Use the median for skewed data. → <code>SimpleImputer(strategy="mean")</code>, <code>df.fillna(df.median())</code></td></tr>
+<tr><td><b>Attribute mean of the same class</b></td><td>Smarter: e.g. fill a missing income with the mean income of customers in the <i>same credit-risk class</i></td></tr>
+<tr><td><b>Most probable value</b></td><td>Inference-based: Bayesian formula, decision tree, regression. → <code>IterativeImputer</code> (multivariate)</td></tr>
+</table></div>
+<div class="callout"><span class="ttl">From Tutorial 3: univariate vs multivariate imputation</span><b>Univariate</b> (<code>SimpleImputer</code>) fills attribute i using only the non-missing values of attribute i (mean, median, most_frequent, constant). <b>Multivariate</b> (<code>IterativeImputer</code>) estimates missing values from <b>all the other attributes</b>, which gives more realistic values. In the Credit Approval data, missing values were stored as <code>"?"</code> and first had to be replaced with <code>np.nan</code>.</div>
+
+<h3>Noisy data</h3>
+<p><b>Noise</b> is random error or variance in a measured variable. Causes: faulty collection instruments, data entry problems, transmission problems, technology limitations, inconsistent naming conventions. Other data problems include duplicate records, incomplete data and inconsistent data.</p>
+<p><b>How to handle noise:</b> <b>binning</b>, <b>regression</b> (fit the data to a function), <b>clustering</b> (detect and remove outliers), and <b>semi-supervised</b> combined computer + human inspection (the computer flags suspicious values and a human checks them).</p>
+
+<h2 id="t3-binning">3.3 Binning (smoothing noisy data) ★ calculation</h2>
+<div class="grid two">
+<div class="card"><h4 style="margin-top:0">Equal-width (distance)</h4><p class="small">Divide the range into N intervals of equal size: <b>W = (B − A)/N</b>. Most straightforward, but <b>outliers may dominate</b> and skewed data isn't handled well.</p></div>
+<div class="card"><h4 style="margin-top:0">Equal-depth (frequency)</h4><p class="small">N intervals, each with roughly the <b>same number of samples</b>. Good data scaling. Categorical attributes can be tricky.</p></div>
+</div>
+<div class="card"><b>Worked example</b> (slide data, sorted): <b>4, 8, 15, 21, 21, 24, 25, 28, 34</b>. Equal-frequency, 3 bins of 3.
+<div class="figure" style="border:none;padding:0">
+<svg viewBox="0 0 640 230" role="img" aria-label="Binning example">
+  <g font-size="13" text-anchor="middle">
+  <text x="10" y="24" text-anchor="start" font-weight="700">Partition</text>
+  <rect x="130" y="8" width="150" height="26" rx="6" style="fill:var(--t1);fill-opacity:.15;stroke:var(--t1)"/><text x="205" y="26">4, 8, 15</text>
+  <rect x="300" y="8" width="150" height="26" rx="6" style="fill:var(--t2);fill-opacity:.15;stroke:var(--t2)"/><text x="375" y="26">21, 21, 24</text>
+  <rect x="470" y="8" width="150" height="26" rx="6" style="fill:var(--t4);fill-opacity:.15;stroke:var(--t4)"/><text x="545" y="26">25, 28, 34</text>
+  <text x="10" y="74" text-anchor="start" font-weight="700">By means</text>
+  <text x="205" y="74">9, 9, 9</text><text x="375" y="74">22, 22, 22</text><text x="545" y="74">29, 29, 29</text>
+  <text x="205" y="94" font-size="11" class="mut">27/3 = 9</text><text x="375" y="94" font-size="11" class="mut">66/3 = 22</text><text x="545" y="94" font-size="11" class="mut">87/3 = 29</text>
+  <text x="10" y="134" text-anchor="start" font-weight="700">By medians</text>
+  <text x="205" y="134">8, 8, 8</text><text x="375" y="134">21, 21, 21</text><text x="545" y="134">28, 28, 28</text>
+  <text x="10" y="184" text-anchor="start" font-weight="700">By boundaries</text>
+  <text x="205" y="184">4, 4, 15</text><text x="375" y="184">21, 21, 24</text><text x="545" y="184">25, 25, 34</text>
+  <text x="205" y="204" font-size="11" class="mut">8 is closer to 4 (4) than 15 (7)</text><text x="375" y="204" font-size="11" class="mut">21 is already a boundary</text><text x="545" y="204" font-size="11" class="mut">28: 25 is 3 away, 34 is 6</text>
+  </g>
+</svg></div>
+<p class="small"><b>Smoothing by bin boundaries</b>: the min and max of each bin are its boundaries. Replace every other value by the <b>closest</b> boundary. If a value is exactly in the middle, state your tie rule.</p>
+<p class="small"><b>Equal-width version</b>: range 4–34, N = 3 → W = 30/3 = 10 → bins [4, 14), [14, 24), [24, 34] → {4, 8}, {15, 21, 21}, {24, 25, 28, 34}. The bins hold unequal counts.</p>
+<p class="small">Slide MCQs: smoothing by <b>bin means</b> → answer <b>C</b> (9 / 22 / 29). Smoothing by <b>bin boundary</b> → answer <b>A</b> (4,4,15 / 21,21,24 / 25,25,34).</p></div>
+
+<h3>Data cleaning as a process</h3>
+<ul>
+<li><b>Discrepancy detection</b>: a lack of compatibility between facts that should be similar (often caused by a poorly designed form). Use <b>metadata</b> (domain, range, dependency, distribution) and ask: are all values in the expected range? Are there known dependencies between attributes? Values more than <b>2 standard deviations</b> from the mean may be flagged as potential outliers.</li>
+<li>Check <b>inconsistent representation</b> (e.g. "2010/12/25" vs "25/12/2010") and <b>field overloading</b> (developers squeeze new attribute definitions into unused bits of existing attributes).</li>
+<li><b>Uniqueness rule</b>: each value of the attribute must be unique. <b>Consecutive rule</b>: no missing values between the lowest and highest, and all unique (e.g. cheque numbers). <b>Null rule</b>: how blanks, "?", special characters etc. are used to mean "not available".</li>
+<li><b>Data migration tools</b> (e.g. replace "gender" with "sex") and <b>ETL tools</b> (Extraction/Transformation/Loading through a GUI).</li>
+<li>Discrepancy detection and transformation are <b>iterated</b>. The process is error-prone and time-consuming, and can introduce more discrepancies.</li>
+</ul>
+
+<h2 id="t3-integ">3.4 Data integration</h2>
+<p>Combining data from multiple sources into a <b>coherent store</b>.</p>
+<div class="figure">
+<svg viewBox="0 0 640 170" role="img" aria-label="Data integration problems">
+  <defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--muted)"/></marker></defs>
+  <g font-size="12">
+  <rect x="10" y="10" width="170" height="68" rx="8" class="boxf"/><text x="20" y="30" font-weight="700">Source A</text><text x="20" y="50">cust_id · height_cm</text><text x="20" y="68">"Bill Clinton"</text>
+  <rect x="10" y="92" width="170" height="68" rx="8" class="boxf"/><text x="20" y="112" font-weight="700">Source B</text><text x="20" y="132">cust_# · height_in</text><text x="20" y="150">"William Clinton"</text>
+  <path d="M182 44L268 78M182 126L268 92" style="stroke:var(--muted)" stroke-width="2" marker-end="url(#ar5)"/>
+  <rect x="272" y="55" width="120" height="60" rx="10" style="fill:var(--t2);fill-opacity:.2;stroke:var(--t2)"/><text x="332" y="82" text-anchor="middle" font-weight="700">Integrated</text><text x="332" y="100" text-anchor="middle" font-weight="700">store</text>
+  <text x="410" y="30" font-weight="700">Problems to solve</text>
+  <text x="410" y="56">① Schema integration: cust_id ≡ cust_#</text>
+  <text x="410" y="82">② Entity identification: Bill = William</text>
+  <text x="410" y="108">③ Value conflicts: cm vs inches</text>
+  <text x="410" y="134">④ Redundancy: derivable attributes</text>
+  </g>
+</svg></div>
+<ul>
+<li><b>Schema integration</b>: integrate metadata from different sources, e.g. A.cust-id ≡ B.cust-#.</li>
+<li><b>Entity identification</b>: identify the same real-world entity across sources, e.g. Bill Clinton = William Clinton.</li>
+<li><b>Detecting and resolving data value conflicts</b>: the same entity has different values in different sources because of different representations or scales (metric vs British units).</li>
+<li><b>Redundancy</b>: <i>object identification</i> (same attribute, different names) and <i>derivable data</i> (e.g. annual revenue derived from monthly revenue). Redundant attributes can be detected with <b>correlation analysis</b> (χ² for nominal, correlation coefficient for numeric) and <b>covariance analysis</b>.</li>
+</ul>
+<div class="callout"><span class="ttl">From Tutorial 3: merging in pandas</span><code>pd.merge(df1, df2, on="key", how=...)</code> works like SQL joins. <b>inner</b> keeps only matching keys; <b>outer</b> keeps all keys from both (NaN where there's no match); <b>left</b> keeps all left rows; <b>right</b> keeps all right rows. <code>pd.concat([df1, df2], axis=0)</code> stacks rows; <code>axis=1</code> stacks columns. BigMart: <code>test.csv</code> lacks the <code>Item_Outlet_Sales</code> column, so concatenating train and test by rows gives NaN for test sales.</div>
+
+<h2 id="t3-chi">3.5 Correlation analysis for nominal data: χ² (chi-square) test ★</h2>
+<div class="formula">\[ \chi^2=\sum\frac{(O_i-E_i)^2}{E_i},\qquad E_{ij}=\frac{\text{row}_i\ \text{total}\times\text{col}_j\ \text{total}}{n},\qquad df=(r-1)(c-1) \]</div>
+<ul><li><b>Null hypothesis H₀</b>: the two attributes are <b>independent</b> (not correlated).</li><li>The cells that contribute most to χ² are those where the <b>observed count is very different from the expected count</b>.</li><li>A <b>larger χ²</b> means the variables are more likely to be related. If χ² &gt; the critical value, <b>reject H₀</b> → they're correlated.</li><li><b>Correlation does not imply causality.</b> The number of hospitals and the number of car thefts in a city are correlated, but both are caused by a third variable: <b>population</b>.</li></ul>
+<h3>Worked example: gender vs preferred reading (1500 people)</h3>
+<div class="tablewrap"><table>
+<tr><th></th><th class="num">Male</th><th class="num">Female</th><th class="num">Sum (row)</th></tr>
+<tr><th>Fiction</th><td class="num">250 <span class="muted">(90)</span></td><td class="num">200 <span class="muted">(360)</span></td><td class="num">450</td></tr>
+<tr><th>Non-fiction</th><td class="num">50 <span class="muted">(210)</span></td><td class="num">1000 <span class="muted">(840)</span></td><td class="num">1050</td></tr>
+<tr><th>Sum (col)</th><td class="num">300</td><td class="num">1200</td><td class="num">1500</td></tr>
+</table></div>
+<ol class="steps">
+<li>Expected values: E(male, fiction) = 300 × 450/1500 = <b>90</b>; E(female, fiction) = 1200 × 450/1500 = 360; E(male, non-fiction) = 300 × 1050/1500 = 210; E(female, non-fiction) = 840.</li>
+<li>\[ \chi^2=\frac{(250-90)^2}{90}+\frac{(50-210)^2}{210} \] \[ +\frac{(200-360)^2}{360}+\frac{(1000-840)^2}{840} \]</li>
+<li>= 284.44 + 121.90 + 71.11 + 30.48 = <b>507.93</b></li>
+<li>df = (2 − 1)(2 − 1) = <b>1</b>. The critical value at significance 0.001 is <b>10.828</b>.</li>
+<li>507.93 &gt; 10.828 → <b>reject H₀</b> → gender and preferred_reading are <b>strongly correlated</b> in this group.</li>
+</ol>
+<div class="callout"><span class="ttl">Tutorial 3 / scipy version</span><code>chi2_contingency(pd.crosstab(a, b))</code> returns <code>(chi2, p, dof, expected)</code>. Interpret it with the <b>p-value</b>: if <b>p ≤ α (0.05)</b>, the attributes are <b>dependent</b> (reject H₀); otherwise they're independent. That's equivalent to comparing χ² with the critical value. (Common critical values: df = 1 → 3.841 at 0.05, 10.828 at 0.001.)</div>
+
+<h2 id="t3-cov">3.6 Covariance for numeric data ★</h2>
+<div class="formula">\[ E(A)=\bar A=\frac{\sum a_i}{n},\qquad Cov(A,B)=E(A\cdot B)-\bar A\,\bar B=\frac{\sum a_ib_i}{n}-\bar A\bar B \]</div>
+<ul><li><b>Cov &gt; 0</b>: positive, they tend to rise together. <b>Cov &lt; 0</b>: negative, one rises while the other falls.</li><li>If A and B are <b>independent → Cov = 0</b>. The <b>reverse is NOT true</b>: Cov = 0 doesn't imply independence (unless extra assumptions hold, e.g. a multivariate normal distribution).</li><li>Covariance depends on the <b>units/scale</b>, so its magnitude is hard to compare across attributes. Tutorial 3 noted the covariance heatmap was misleading for this reason.</li></ul>
+<div class="card"><b>Worked example</b>: stocks (A, B) over one week = (2, 5), (3, 8), (5, 10), (4, 11), (6, 14)
+<ol class="small"><li>E(A) = 20/5 = <b>4</b>; E(B) = 48/5 = <b>9.6</b></li><li>Σab/n = (10 + 24 + 50 + 44 + 84)/5 = 212/5 = 42.4</li><li>Cov = 42.4 − 4 × 9.6 = 42.4 − 38.4 = <b>4</b></li><li>Cov &gt; 0 → <b>both stocks rise together</b> (the slide MCQ's answer is D).</li></ol></div>
+<h3>Covariance matrix</h3>
+<div class="formula">\[ \Sigma=\begin{bmatrix}Var(X)&Cov(X,Y)&Cov(X,Z)\\Cov(X,Y)&Var(Y)&Cov(Y,Z)\\Cov(X,Z)&Cov(Y,Z)&Var(Z)\end{bmatrix} \]</div>
+<p class="small">Variances are on the diagonal, and the matrix is symmetric. PCA uses the eigenvectors of this matrix.</p>
+
+<h2 id="t3-corr">3.7 Correlation coefficient (Pearson's r) ★</h2>
+<div class="formula">\[ r_{A,B}=\frac{Cov(A,B)}{\sigma_A\sigma_B}\qquad\text{or}\qquad r=\frac{n\sum xy-(\sum x)(\sum y)}{\sqrt{[n\sum x^2-(\sum x)^2][n\sum y^2-(\sum y)^2]}} \]</div>
+<ul><li>This is <b>normalised covariance</b>: it's <b>unit-less</b> and always lies in <b>[−1, 1]</b>.</li><li>r &gt; 0 means positively correlated (the higher, the stronger); r = 0 means uncorrelated; r &lt; 0 means negatively correlated.</li><li>Also called <b>Pearson's product moment coefficient</b>, written ρ (rho).</li><li>If |r| is very high (e.g. &gt; 0.95), one of the two attributes may be <b>redundant</b> and can be dropped (Tutorial 4 does this with the upper triangle of the correlation matrix).</li></ul>
+<div class="figure">
+<svg viewBox="0 0 660 120" role="img" aria-label="Scatter plots for r from -1 to 1">{{CORR_STRIP}}</svg>
+<div class="cap">As r goes from −1 to +1, the points move from a perfect downward line, through a shapeless cloud (r = 0), to a perfect upward line.</div></div>
+<div class="card"><b>Stock example continued</b>: σ<sub>A</sub> = √2 = 1.414 and σ<sub>B</sub> = √9.04 = 3.007 (population). r = 4/(1.414 × 3.007) = <b>0.94</b>, a strong positive correlation.</div>
+
+<h2 id="t3-red">3.8 Data reduction</h2>
+<p>Obtain a <b>reduced representation</b> that is much smaller in volume but produces <b>(almost) the same analytical results</b>. Why: a warehouse may hold terabytes, and complex analysis would take too long on the full data.</p>
+<div class="figure">
+<svg viewBox="0 0 660 190" role="img" aria-label="Data reduction strategies">
+  <g font-size="12.5" text-anchor="middle">
+  <rect x="245" y="6" width="170" height="34" rx="17" style="fill:var(--t1);fill-opacity:.2;stroke:var(--t1)"/><text x="330" y="28" font-weight="700">Data reduction</text>
+  <rect x="10" y="70" width="200" height="34" rx="10" class="boxf"/><text x="110" y="92" font-weight="700">Dimensionality reduction</text>
+  <rect x="230" y="70" width="200" height="34" rx="10" class="boxf"/><text x="330" y="92" font-weight="700">Numerosity reduction</text>
+  <rect x="450" y="70" width="200" height="34" rx="10" class="boxf"/><text x="550" y="92" font-weight="700">Data compression</text>
+  <g font-size="11.5"><text x="110" y="126">fewer attributes (columns)</text><text x="110" y="146">PCA · feature selection</text><text x="110" y="166">feature creation</text>
+  <text x="330" y="126">fewer / smaller rows</text><text x="330" y="146">parametric: regression</text><text x="330" y="166">non-param.: histogram, clustering,</text><text x="330" y="182">sampling, data cube aggregation</text>
+  <text x="550" y="126">encode the data</text><text x="550" y="146">lossless (string)</text><text x="550" y="166">lossy (audio / video)</text></g>
+  </g>
+  <g style="stroke:var(--muted)"><path d="M300 40L120 70M330 40V70M360 40L540 70"/></g>
+</svg></div>
+<h3>Parametric vs non-parametric (numerosity reduction)</h3>
+<div class="grid two">
+<div class="card"><h4 style="margin-top:0">Parametric, e.g. regression</h4><p class="small"><b>Assume the data fits a model</b>, estimate the parameters, <b>store only the parameters</b> and discard the data (except possibly outliers).</p>
+<ul class="small"><li><b>Linear regression</b>: Y = wX + b. Two coefficients, fitted with <b>least squares</b> (minimise the sum of squared errors).</li><li><b>Multiple regression</b>: Y = b₀ + b₁X₁ + b₂X₂ (a multidimensional feature vector)</li><li><b>Nonlinear regression</b>: fitted by successive approximations</li><li>Uses: prediction, forecasting time series, inference, hypothesis testing, modelling causal relationships</li></ul></div>
+<div class="card"><h4 style="margin-top:0">Non-parametric</h4><p class="small"><b>No model assumed.</b></p>
+<ul class="small"><li><b>Histograms</b>: divide data into buckets and store the average (sum) per bucket. Equal-width or equal-frequency partitioning.</li><li><b>Clustering</b>: store only the cluster representation (centroid and diameter). Very effective if the data is clustered, but not if it's "smeared".</li><li><b>Sampling</b>: see below</li><li><b>Data cube aggregation</b>: e.g. quarterly sales → annual sales. Use the smallest representation that's enough for the task.</li></ul></div>
+</div>
+<h3>Sampling</h3>
+<p>Use a small sample to represent the whole data set N, so the algorithm can run in time potentially <b>sub-linear</b> in the data size. <b>Key principle: choose a representative subset.</b> Simple random sampling can perform very poorly when the data is <b>skewed</b>, which is why adaptive methods like <b>stratified sampling</b> exist.</p>
+<div class="figure">
+<svg viewBox="0 0 660 180" role="img" aria-label="Simple random vs stratified sampling">
+  <g font-size="12.5" text-anchor="middle" font-weight="700"><text x="110" y="18">Raw data (skewed)</text><text x="330" y="18">Simple random sample</text><text x="550" y="18">Stratified sample</text></g>
+  <rect x="10" y="28" width="200" height="130" rx="8" class="boxf"/><rect x="230" y="28" width="200" height="130" rx="8" class="boxf"/><rect x="450" y="28" width="200" height="130" rx="8" class="boxf"/>
+  {{SAMPLING}}
+  <g font-size="11" text-anchor="middle" class="mut"><text x="110" y="174">80% ● majority · 20% ▲ minority</text><text x="330" y="174">may miss the minority entirely</text><text x="550" y="174">same % from each stratum</text></g>
+</svg></div>
+<div class="tablewrap"><table>
+<tr><th>Type</th><th>How it works</th></tr>
+<tr><td>Simple random sampling</td><td>Every item has an equal probability of selection</td></tr>
+<tr><td>Without replacement (SRSWOR)</td><td>Once selected, the object is removed from the population, so it can't be picked twice</td></tr>
+<tr><td>With replacement (SRSWR)</td><td>The selected object stays in the population and can be picked again</td></tr>
+<tr><td><b>Stratified sampling</b></td><td>Partition (or cluster) the data, then draw samples from <b>each partition proportionally</b>. Good for skewed data.</td></tr>
+</table></div>
+<h3>Data compression</h3>
+<ul class="small"><li><b>String compression</b>: well-studied algorithms, typically <b>lossless</b>, but only limited manipulation is possible without expanding the data.</li><li><b>Audio/video compression</b>: typically <b>lossy</b> with progressive refinement. Small fragments can sometimes be reconstructed without reconstructing the whole.</li><li>Time sequences are not audio: they're typically short and vary slowly with time.</li><li>Dimensionality and numerosity reduction can also be seen as forms of compression.</li></ul>
+
+<h2 id="t3-dim">3.9 Dimensionality reduction: PCA and attribute subset selection</h2>
+<h3>Curse of dimensionality</h3>
+<ul><li>As dimensionality increases, data becomes increasingly <b>sparse</b>.</li><li><b>Density and distance between points</b>, which are critical for clustering and outlier analysis, become <b>less meaningful</b>.</li><li>The number of possible subspace combinations grows <b>exponentially</b>.</li></ul>
+<p><b>Advantages of dimensionality reduction:</b> it avoids the curse of dimensionality, helps eliminate irrelevant features and reduce noise, reduces the time and space needed for mining, and makes visualisation easier.</p>
+<div class="grid two">
+<div class="card"><h4 style="margin-top:0">Feature selection</h4><p class="small">Find a <b>subset of the original</b> attributes. The attributes keep their meaning (e.g. keep <i>age</i>, drop <i>student_ID</i>).</p></div>
+<div class="card"><h4 style="margin-top:0">Feature extraction</h4><p class="small"><b>Transform</b> the data into a new, lower-dimensional space. The new features are combinations of the old ones (e.g. PCA's PC1, PC2), so they're harder to interpret.</p></div>
+</div>
+<h3>Principal Component Analysis (PCA)</h3>
+<div class="figure">
+<svg viewBox="0 0 640 230" role="img" aria-label="PCA principal components">
+  <rect x="10" y="10" width="300" height="210" rx="8" class="boxf"/>
+  {{PCA_PTS}}
+  <path d="M40 190L290 40" style="stroke:var(--t3)" stroke-width="3"/><text x="270" y="36" font-size="12" font-weight="700" style="fill:var(--t3)">PC1</text>
+  <path d="M135 70L195 170" style="stroke:var(--t1)" stroke-width="3"/><text x="200" y="182" font-size="12" font-weight="700" style="fill:var(--t1)">PC2</text>
+  <g font-size="13"><text x="330" y="40" font-weight="700">What PCA does</text>
+  <text x="330" y="68">• finds <tspan font-weight="700">orthogonal</tspan> directions (PCs)</text>
+  <text x="330" y="92">• PC1 = direction of <tspan font-weight="700">most variance</tspan></text>
+  <text x="330" y="116">• PCs are <tspan font-weight="700">uncorrelated</tspan>, sorted by strength</text>
+  <text x="330" y="140">• drop weak PCs (low variance)</text>
+  <text x="330" y="164">• = eigenvectors of the covariance matrix</text>
+  <text x="330" y="188">• numeric data only; normalise first</text></g>
+</svg>
+<div class="cap">The slide's analogy: a ball moving in a straight line, filmed by 3 cameras. That's 3 × 2D data with lots of redundancy, but one principal component captures almost all of the motion.</div></div>
+<p><b>Definition:</b> a statistical procedure that uses an <b>orthogonal transformation</b> to convert observations of possibly <b>correlated</b> variables into values of <b>linearly uncorrelated</b> variables called <b>principal components</b>. The data is projected onto a much smaller space.</p>
+<ol class="steps"><li><b>Normalise</b> the input data so each attribute falls in the same range.</li><li>Compute k <b>orthonormal</b> (unit) vectors, the principal components (eigenvectors of the covariance matrix).</li><li>Each input vector is a <b>linear combination</b> of the k PC vectors.</li><li>The PCs are <b>sorted by decreasing significance</b> (variance).</li><li>Reduce the size by <b>eliminating the weak components</b> (low variance). The strongest PCs still reconstruct a good approximation.</li></ol>
+<div class="callout"><span class="ttl">Tutorial 4: reading PCA output</span><code>pca.explained_variance_ratio_</code> gives the fraction of total variance captured by each PC, e.g. <code>[0.99, 0.01]</code> means PC1 alone keeps 99% of the information. Keep enough PCs to reach a target cumulative variance (e.g. 95%). In the tutorial, a linear regression trained on only the first 5 PCs was compared with one trained on all normalised attributes (R², MSE, MAE).</div>
+<h3>Attribute subset selection</h3>
+<ul><li><b>Redundant attributes</b> duplicate information in other attributes, e.g. the <i>purchase price</i> of a product and the <i>sales tax paid</i>.</li><li><b>Irrelevant attributes</b> contain no useful information for the task, e.g. a <i>student ID</i> for predicting GPA.</li><li>With d attributes there are <b>2<sup>d</sup></b> possible subsets, too many to test, so <b>heuristic search</b> is used. The "best" and "worst" attributes are typically found with <b>tests of statistical significance</b> (assuming the attributes are independent).</li></ul>
+<div class="figure">
+<svg viewBox="0 0 640 150" role="img" aria-label="Forward selection and backward elimination">
+  <g font-size="12.5">
+  <text x="10" y="20" font-weight="700">Step-wise forward selection</text>
+  <text x="10" y="44" font-family="monospace">{ } → {A4} → {A4, A1} → {A4, A1, A6}</text>
+  <text x="10" y="64" class="mut" font-size="11.5">start empty; add the best remaining attribute each step</text>
+  <text x="10" y="98" font-weight="700">Step-wise backward elimination</text>
+  <text x="10" y="122" font-family="monospace">{A1..A6} → {A1,A3,A4,A5,A6} → {A1,A4,A5,A6} → {A1,A4,A6}</text>
+  <text x="10" y="142" class="mut" font-size="11.5">start with all; remove the worst attribute each step. A combination of both is also used.</text>
+  </g>
+</svg></div>
+<h3>Attribute creation (feature generation)</h3>
+<p>Create new attributes that capture important information more effectively: <b>attribute extraction</b> (domain-specific), <b>mapping to a new space</b> (Fourier/wavelet, not covered), and <b>attribute construction</b> (combining features, e.g. <i>area = height × width</i>; data discretisation).</p>
+
+<h2 id="t3-trans">3.10 Data transformation and normalisation ★</h2>
+<p>A function that maps the entire set of values of an attribute to a new set of replacement values, such that <b>each old value can be identified with one of the new values</b>. Methods: <b>smoothing</b> (remove noise), <b>attribute construction</b>, <b>aggregation</b> (summarisation, data cubes), <b>normalisation</b> (scale to a smaller range), and <b>discretisation</b> (concept hierarchy climbing).</p>
+<div class="grid three">
+<div class="card"><h4 style="margin-top:0">Min-max</h4>
+\[ v'=\frac{v-min_A}{max_A-min_A}(new\_max_A-new\_min_A)+new\_min_A \]
+<p class="small">Income $12,000–$98,000 → [0, 1]: $73,600 → (73,600 − 12,000)/(86,000) = <b>0.716</b></p>
+<p class="small">✔ preserves relationships. ✘ sensitive to outliers; new data outside [min, max] falls "out of bounds".</p></div>
+<div class="card"><h4 style="margin-top:0">Z-score</h4>
+\[ v'=\frac{v-\mu_A}{\sigma_A} \]
+<p class="small">μ = 54,000, σ = 16,000: $73,600 → 19,600/16,000 = <b>1.225</b></p>
+<p class="small">✔ useful when the actual min/max are <b>unknown</b>, or when <b>outliers</b> would dominate min-max. Result: mean 0, SD 1.</p></div>
+<div class="card"><h4 style="margin-top:0">Decimal scaling</h4>
+\[ v'=\frac{v}{10^j} \]
+<p class="small">j = the smallest integer such that max(|v'|) &lt; 1. Values −986 to 917 → j = 3 → −0.986 and 0.917.</p></div>
+</div>
+<div class="figure">
+<svg viewBox="0 0 640 150" role="img" aria-label="Normalisation number lines">
+  <g font-size="12">
+  <text x="10" y="22" font-weight="700">Raw income ($)</text><path d="M150 18H620" style="stroke:var(--muted)"/>
+  <circle cx="150" cy="18" r="5" style="fill:var(--t2)"/><circle cx="486.5" cy="18" r="6" style="fill:var(--bad)"/><circle cx="620" cy="18" r="5" style="fill:var(--t2)"/>
+  <text x="150" y="38" text-anchor="middle">12,000</text><text x="486.5" y="38" text-anchor="middle" style="fill:var(--bad)">73,600</text><text x="620" y="38" text-anchor="end">98,000</text>
+  <text x="10" y="72" font-weight="700">Min-max [0, 1]</text><path d="M150 68H620" style="stroke:var(--muted)"/>
+  <circle cx="150" cy="68" r="5" style="fill:var(--t2)"/><circle cx="486.5" cy="68" r="6" style="fill:var(--bad)"/><circle cx="620" cy="68" r="5" style="fill:var(--t2)"/>
+  <text x="150" y="88" text-anchor="middle">0.0</text><text x="486" y="88" text-anchor="middle" style="fill:var(--bad)">0.716</text><text x="620" y="88" text-anchor="end">1.0</text>
+  <text x="10" y="122" font-weight="700">Z-score</text><path d="M150 118H620" style="stroke:var(--muted)"/>
+  <circle cx="385" cy="118" r="4" style="fill:var(--muted)"/><text x="385" y="138" text-anchor="middle">0 (μ = 54k)</text>
+  <circle cx="493" cy="118" r="6" style="fill:var(--bad)"/><text x="493" y="108" text-anchor="middle" style="fill:var(--bad)">+1.225</text>
+  <text x="540" y="138" text-anchor="middle" class="mut">each tick = 1σ (16k)</text>
+  <path d="M297 113v10M473 113v10M561 113v10M209 113v10" style="stroke:var(--muted)"/>
+  </g>
+</svg></div>
+<div class="callout exam"><span class="ttl">Why normalise? (a very common question)</span>
+<ul class="small"><li>It gives all attributes an <b>equal weight</b>. Otherwise attributes with large ranges (income in RM) <b>outweigh</b> attributes with small ranges (age, or binary attributes) in distance calculations.</li><li>It's essential for <b>distance-based methods</b> (k-NN, clustering) and helps <b>neural networks</b> learn faster.</li><li><b>Save the normalisation parameters</b> (min/max, or μ/σ) so future data can be normalised the same way. In sklearn this is <code>scaler.fit()</code> on the training data, then <code>transform()</code> on new data; <code>inverse_transform()</code> recovers the originals.</li><li>Slide scenario: clustering customers on age, income, purchases and location with Euclidean distance → the crucial step is <b>C. data normalisation</b>.</li></ul></div>
+
+<h2 id="t3-disc">3.11 Discretisation and concept hierarchies</h2>
+<p><b>Discretisation</b>: divide the range of a continuous attribute into <b>intervals</b>, then replace the actual values with interval labels. This <b>reduces data size</b> and prepares data for further analysis (e.g. classification). It can be <b>supervised or unsupervised</b>, <b>split (top-down) or merge (bottom-up)</b>, and applied <b>recursively</b>.</p>
+<div class="tablewrap"><table>
+<tr><th>Method</th><th>Supervised?</th><th>Direction</th></tr>
+<tr><td>Binning</td><td>Unsupervised</td><td>Top-down split</td></tr>
+<tr><td>Histogram analysis</td><td>Unsupervised</td><td>Top-down split</td></tr>
+<tr><td>Clustering analysis</td><td>Unsupervised</td><td>Top-down split <i>or</i> bottom-up merge</td></tr>
+<tr><td>Decision-tree analysis (uses <b>entropy</b> to pick split points)</td><td><b>Supervised</b> (uses class labels)</td><td>Top-down split</td></tr>
+<tr><td>Correlation (χ²) analysis, <b>ChiMerge</b></td><td>Slide table says unsupervised; slide 60 says it uses class information</td><td>Bottom-up merge</td></tr>
+</table></div>
+<p class="small"><b>ChiMerge</b>: find the best <b>neighbouring</b> intervals, the ones with <b>similar class distributions (low χ²)</b>, merge them, and repeat recursively until a stopping condition. <span class="muted">Note: the lecture lists χ² analysis as "unsupervised" in one slide and "supervised: use class information" in another. ChiMerge does use class labels, so "supervised" is the standard answer.</span></p>
+<p class="small"><b>Binning vs clustering for discretisation</b>: equal-width and equal-depth binning can cut through natural groups. <b>K-means clustering leads to better results</b> because the intervals follow the data's natural clusters.</p>
+<div class="callout"><span class="ttl">Tutorial 4: discretisation in pandas</span><code>pd.cut(df["hour_of_day"], bins=[-1, 11, 17, 23], labels=["Morning", "Afternoon", "Evening"])</code>. Note that 4 bin edges give 3 bins, and intervals are right-inclusive: (−1, 11], (11, 17], (17, 23]. Hour 11 → Morning, 12 → Afternoon. Or use a mapping: <code>income.map(lambda x: "high" if x &gt; 5000 else "low")</code>.</div>
+<h3>Concept hierarchy generation</h3>
+<p>A <b>concept hierarchy</b> organises concepts (attribute values) hierarchically, usually per dimension in a data warehouse. It enables <b>drilling down and rolling up</b> to view data at multiple granularities. <b>Formation</b>: recursively replace low-level concepts (numeric ages) with higher-level ones (youth, adult, senior). Hierarchies can be specified by domain experts or warehouse designers, or generated automatically.</p>
+<div class="grid two">
+<div class="figure" style="margin:0">
+<svg viewBox="0 0 300 220" role="img" aria-label="Automatic concept hierarchy by distinct values">
+  <g font-size="12" text-anchor="middle">
+  <polygon points="150,8 190,52 110,52" style="fill:var(--t3);fill-opacity:.3;stroke:var(--t3)"/><text x="150" y="44" font-weight="700">country</text>
+  <polygon points="110,56 190,56 222,100 78,100" style="fill:var(--t3);fill-opacity:.22;stroke:var(--t3)"/><text x="150" y="84" font-weight="700">province_or_state</text>
+  <polygon points="78,104 222,104 254,148 46,148" style="fill:var(--t3);fill-opacity:.15;stroke:var(--t3)"/><text x="150" y="132" font-weight="700">city</text>
+  <polygon points="46,152 254,152 286,196 14,196" style="fill:var(--t3);fill-opacity:.08;stroke:var(--t3)"/><text x="150" y="180" font-weight="700">street</text>
+  <g class="mut" font-size="10.5"><text x="248" y="40">15</text><text x="262" y="84">365</text><text x="272" y="132">3,567</text><text x="150" y="214">674,339 distinct values</text></g>
+  </g>
+</svg>
+<div class="cap">Most distinct values → <b>lowest level</b>. Exceptions: weekday (7) &lt; month (12) &lt; quarter &lt; year doesn't follow the counts.</div></div>
+<div class="card" style="margin:0"><h4 style="margin-top:0">Four ways to specify hierarchies for nominal data</h4>
+<ol class="small"><li><b>Partial/total ordering at schema level</b> by users or experts: street &lt; city &lt; state &lt; country</li><li><b>Explicit data grouping</b>: {Urbana, Champaign, Chicago} &lt; Illinois</li><li><b>Only a partial set of attributes</b>: e.g. only street &lt; city</li><li><b>Automatic generation</b> by the number of distinct values per attribute</li></ol></div>
+</div>
+
+<h2 id="t3-imb">3.12 Imbalanced data and sampling (Tutorial 4)</h2>
+<p>When one class dominates (e.g. 95% "not fraud"), models are biased toward the majority class.</p>
+<div class="tablewrap"><table>
+<tr><th>Approach</th><th>Method</th><th>Drawback</th></tr>
+<tr><td rowspan="2"><b>Oversample the minority</b></td><td>Random oversampling (duplicate minority samples)</td><td>Can cause <b>overfitting</b></td></tr>
+<tr><td><b>SMOTE</b> (Synthetic Minority Oversampling Technique): creates <b>synthetic</b> samples between a minority point and its <b>k nearest minority neighbours</b></td><td>Uses k-NN, so <b>normalise first</b>. Numeric only (SMOTENC handles categorical).</td></tr>
+<tr><td rowspan="2"><b>Undersample the majority</b></td><td>Random undersampling (remove majority samples)</td><td><b>Loss of information</b></td></tr>
+<tr><td>Edited Nearest Neighbour (ENN)</td><td>More complex</td></tr>
+</table></div>
+<div class="figure">
+<svg viewBox="0 0 640 150" role="img" aria-label="SMOTE creates synthetic points between minority neighbours">
+  <rect x="10" y="10" width="300" height="130" rx="8" class="boxf"/><rect x="330" y="10" width="300" height="130" rx="8" class="boxf"/>
+  <g style="fill:var(--muted);fill-opacity:.5">{{SMOTE_MAJ}}</g>
+  <g style="fill:var(--t3)"><path d="M90 50l7 12h-14z M130 80l7 12h-14z M80 100l7 12h-14z"/></g>
+  <g transform="translate(320 0)"><g style="fill:var(--muted);fill-opacity:.5">{{SMOTE_MAJ}}</g>
+  <g style="fill:var(--t3)"><path d="M90 50l7 12h-14z M130 80l7 12h-14z M80 100l7 12h-14z"/></g>
+  <path d="M90 56L130 86M130 86L80 106M90 56L80 106" style="stroke:var(--t3)" stroke-dasharray="3 3"/>
+  <g style="fill:none;stroke:var(--t3)" stroke-width="2"><path d="M110 64l6 10h-12z M105 89l6 10h-12z M86 74l6 10h-12z M120 78l6 10h-12z"/></g></g>
+  <g font-size="12" text-anchor="middle" font-weight="700"><text x="160" y="28">Before: 3 minority ▲</text><text x="480" y="28">After SMOTE: synthetic △ on the lines</text></g>
+</svg></div>
+<p class="small">Tutorial 4 also used <b><code>SelectKBest(chi2, k=5)</code></b> to keep the 5 attributes with the highest χ² score against the target (feature selection), and dropped attributes with <b>correlation &gt; 0.95</b> (redundancy).</p>
+
+<div class="callout tip"><span class="ttl">Check yourself: Topic 3</span>
+<ol class="small"><li>Name the 6 data quality dimensions.</li><li>Data 5, 10, 11, 13, 15, 35, 50, 55, 72 in 3 equal-frequency bins: smooth by means and by boundaries.</li><li>When would you use z-score instead of min-max?</li><li>Normalise 600 to [0, 1] when min = 200 and max = 1000.</li><li>Feature selection vs feature extraction?</li><li>Why can simple random sampling fail on skewed data?</li><li>Does Cov = 0 mean independent?</li></ol>
+<details class="reveal"><summary>Answers</summary><div class="body small">1) Accuracy, completeness, consistency, timeliness, believability, interpretability. 2) Bins {5, 10, 11}, {13, 15, 35}, {50, 55, 72}. Means: 8.67 ×3, 21 ×3, 59 ×3. Boundaries: 5, 11, 11 · 13, 13, 35 · 50, 50, 72. 3) When min/max are unknown or outliers exist. 4) (600 − 200)/800 = 0.5. 5) Selection keeps a subset of the original attributes; extraction builds new combined attributes (e.g. PCA). 6) A minority group may be missed or under-represented; stratified sampling fixes this. 7) No. Independent ⇒ Cov = 0, but not the reverse.</div></details>
+<p class="small">Then do the <a href="#practice" data-topic="3">Topic 3 questions</a>.</p></div>
+<label class="donebox"><input type="checkbox" data-done="t3"> Mark Topic 3 as done</label>
+<div class="pager"><a class="btn" href="#t2">← Topic 2</a><a class="btn primary next" href="#t4">Topic 4 →</a></div>
+</section>

@@ -1,0 +1,79 @@
+<section class="page" id="page-formulas">
+<div class="hero">
+  <div class="kicker">Revise</div>
+  <h1>Formula sheet</h1>
+  <p>Every formula in Lectures 1–4, with when to use it. Screenshot this page for last-minute revision.</p>
+</div>
+
+<h2 style="border:none"><span class="pill t2">Topic 2</span> Statistics</h2>
+<div class="tablewrap"><table>
+<tr><th>Measure</th><th>Formula</th><th>Use / note</th></tr>
+<tr><td>Mean</td><td>\( \bar x=\frac{1}{n}\sum x_i \)</td><td>Sensitive to outliers</td></tr>
+<tr><td>Weighted mean</td><td>\( \frac{\sum w_ix_i}{\sum w_i} \)</td><td>Weights = importance (e.g. coursework %)</td></tr>
+<tr><td>Trimmed mean</td><td>Sort, drop k values from <b>each</b> end, then take the mean</td><td>Reduces outlier bias</td></tr>
+<tr><td>Median</td><td>Middle value (or the average of the two middle values)</td><td>Skewed data</td></tr>
+<tr><td>Grouped median</td><td>\( L_1+\frac{n/2-(\sum f)_l}{f_{med}}\times width \)</td><td>Frequency tables</td></tr>
+<tr><td>Empirical mode</td><td>\( mean-mode\approx3(mean-median) \)</td><td>Moderately skewed, unimodal</td></tr>
+<tr><td>Population variance</td><td>\( \sigma^2=\frac1N\sum(x_i-\mu)^2=\frac1N\sum x_i^2-\mu^2 \)</td><td><code>np.std()</code> default</td></tr>
+<tr><td>Sample variance</td><td>\( s^2=\frac{1}{n-1}\sum(x_i-\bar x)^2 \)</td><td><code>pandas .std()/.var()</code> default</td></tr>
+<tr><td>z-score</td><td>\( z=\frac{x-\mu}{\sigma} \)</td><td>Number of SDs from the mean</td></tr>
+<tr><td>IQR, outliers</td><td>\( IQR=Q_3-Q_1;\ \text{outlier if}\ x\lt Q_1-1.5IQR\ \text{or}\ x\gt Q_3+1.5IQR \)</td><td>Boxplot</td></tr>
+<tr><td>Quantile plot</td><td>\( f_i=\frac{i-0.5}{N} \)</td><td>~100fᵢ% of the data ≤ xᵢ</td></tr>
+</table></div>
+
+<h2 style="border:none"><span class="pill t2">Topic 2</span> Proximity</h2>
+<div class="tablewrap"><table>
+<tr><th>Measure</th><th>Formula</th><th>Data type</th></tr>
+<tr><td>Minkowski (L<sub>p</sub>)</td><td>\( \left(\sum|x_{if}-x_{jf}|^p\right)^{1/p} \)</td><td>Numeric</td></tr>
+<tr><td>Manhattan (p = 1)</td><td>\( \sum|x_{if}-x_{jf}| \)</td><td>Numeric</td></tr>
+<tr><td>Euclidean (p = 2)</td><td>\( \sqrt{\sum(x_{if}-x_{jf})^2} \)</td><td>Numeric</td></tr>
+<tr><td>Supremum (p → ∞)</td><td>\( \max_f|x_{if}-x_{jf}| \)</td><td>Numeric</td></tr>
+<tr><td>Symmetric binary d</td><td>\( \frac{r+s}{q+r+s+t} \)</td><td>Binary, equal importance</td></tr>
+<tr><td>Asymmetric binary d</td><td>\( \frac{r+s}{q+r+s} \)</td><td>Binary, 1 = important</td></tr>
+<tr><td>Jaccard similarity</td><td>\( \frac{q}{q+r+s} \)</td><td>Asymmetric binary</td></tr>
+<tr><td>Nominal (simple matching)</td><td>\( d=\frac{p-m}{p} \)</td><td>Categorical</td></tr>
+<tr><td>Ordinal</td><td>\( z=\frac{r-1}{M-1} \) then Euclidean</td><td>Ranked</td></tr>
+<tr><td>Ratio-scaled</td><td>\( y=\log x \) then Euclidean</td><td>Ratio</td></tr>
+<tr><td>Cosine similarity</td><td>\( \frac{d_1\cdot d_2}{\lVert d_1\rVert\lVert d_2\rVert} \)</td><td>Term-frequency / count vectors</td></tr>
+<tr><td>Hamming</td><td># positions that differ</td><td>Bit strings, categorical vectors</td></tr>
+<tr><td>Edit distance</td><td>Min # inserts and deletes (± mutates)</td><td>Strings, DNA</td></tr>
+</table></div>
+<p class="small">Binary contingency: <b>q</b> = 1/1, <b>r</b> = i 1 / j 0, <b>s</b> = i 0 / j 1, <b>t</b> = 0/0. Metric properties: positivity, symmetry, triangle inequality.</p>
+
+<h2 style="border:none"><span class="pill t3">Topic 3</span> Preprocessing</h2>
+<div class="tablewrap"><table>
+<tr><th>Measure</th><th>Formula</th><th>Note</th></tr>
+<tr><td>Equal-width bin size</td><td>\( W=\frac{B-A}{N} \)</td><td>A = min, B = max, N = # bins</td></tr>
+<tr><td>χ² statistic</td><td>\( \sum\frac{(O-E)^2}{E} \)</td><td>Nominal correlation; reject H₀ (independence) if χ² &gt; critical value or p ≤ α</td></tr>
+<tr><td>Expected count</td><td>\( E=\frac{\text{row total}\times\text{col total}}{n} \)</td><td></td></tr>
+<tr><td>Degrees of freedom</td><td>\( (r-1)(c-1) \)</td><td>2×2 → 1 (critical 3.841 @0.05, 10.828 @0.001)</td></tr>
+<tr><td>Covariance</td><td>\( Cov(A,B)=\frac{\sum a_ib_i}{n}-\bar A\bar B \)</td><td>Sign = direction; scale-dependent</td></tr>
+<tr><td>Correlation (Pearson)</td><td>\( r=\frac{Cov(A,B)}{\sigma_A\sigma_B} \)</td><td>[−1, 1], unit-less</td></tr>
+<tr><td>Pearson (computational)</td><td>\( \frac{n\sum xy-\sum x\sum y}{\sqrt{[n\sum x^2-(\sum x)^2][n\sum y^2-(\sum y)^2]}} \)</td><td></td></tr>
+<tr><td>Linear regression</td><td>\( Y=wX+b \) (least squares)</td><td>Parametric reduction</td></tr>
+<tr><td>Multiple regression</td><td>\( Y=b_0+b_1X_1+b_2X_2 \)</td><td></td></tr>
+<tr><td>Min-max</td><td>\( v'=\frac{v-min}{max-min}(new_{max}-new_{min})+new_{min} \)</td><td>Bounded range</td></tr>
+<tr><td>Z-score</td><td>\( v'=\frac{v-\mu}{\sigma} \)</td><td>Unknown min/max, outliers</td></tr>
+<tr><td>Decimal scaling</td><td>\( v'=\frac{v}{10^j} \), smallest j with max|v'| &lt; 1</td><td></td></tr>
+<tr><td># attribute subsets</td><td>\( 2^d \)</td><td>Hence heuristic search</td></tr>
+</table></div>
+
+<h2 style="border:none"><span class="pill t4">Topic 4</span> Association rules</h2>
+<div class="tablewrap"><table>
+<tr><th>Measure</th><th>Formula</th><th>Interpretation</th></tr>
+<tr><td>Support</td><td>\( s(X\Rightarrow Y)=P(X\cup Y)=\frac{count(X\cup Y)}{N} \)</td><td>How often X and Y appear together</td></tr>
+<tr><td>Confidence</td><td>\( c(X\Rightarrow Y)=\frac{sup(X\cup Y)}{sup(X)} \)</td><td>P(Y | X)</td></tr>
+<tr><td>Lift</td><td>\( \frac{c(X\Rightarrow Y)}{s(Y)}=\frac{s(X\cup Y)}{s(X)s(Y)} \)</td><td>=1 indep., &gt;1 positive, &lt;1 negative</td></tr>
+<tr><td>Lift ratio</td><td>Confidence ÷ benchmark confidence P(consequent)</td><td>Same as lift</td></tr>
+<tr><td>χ²</td><td>\( \sum\frac{(O-E)^2}{E} \)</td><td>0 = independent; compare O with E for direction</td></tr>
+<tr><td>all_conf</td><td>\( \frac{s(A\cup B)}{\max(s(A),s(B))} \)</td><td rowspan="5">Null-invariant, range [0, 1], ~0.5 neutral</td></tr>
+<tr><td>max_conf</td><td>\( \max(P(A|B),P(B|A)) \)</td></tr>
+<tr><td>Kulczynski</td><td>\( \frac12(P(A|B)+P(B|A)) \)</td></tr>
+<tr><td>Cosine</td><td>\( \frac{s(A\cup B)}{\sqrt{s(A)s(B)}} \)</td></tr>
+<tr><td>Jaccard</td><td>\( \frac{s(A\cup B)}{s(A)+s(B)-s(A\cup B)} \)</td></tr>
+<tr><td>Imbalance ratio</td><td>\( IR=\frac{|s(A)-s(B)|}{s(A)+s(B)-s(A\cup B)} \)</td><td>0 balanced → 1 very imbalanced</td></tr>
+<tr><td># itemsets</td><td>\( 2^d-1 \) (d items)</td><td># rules from a k-itemset: 2<sup>k</sup> − 2</td></tr>
+</table></div>
+<div class="callout exam"><span class="ttl">Five things to write down as soon as the test starts</span>
+<ol class="small"><li>Asymmetric binary: <b>drop t</b>.</li><li>Population vs sample variance: <b>N vs n − 1</b>.</li><li>Expected count = row × col / n.</li><li>Confidence denominator = support of the <b>antecedent (LHS)</b>.</li><li>Lift &lt; 1 = negative correlation, even if confidence looks high.</li></ol></div>
+</section>

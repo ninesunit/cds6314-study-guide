@@ -1,0 +1,56 @@
+<section class="page" id="page-home">
+<div class="hero">
+  <div class="kicker">CDS6314 Data Mining · Trimester 2630</div>
+  <h1>Midterm Test Study Guide</h1>
+  <p>Covers Lectures 1–4: Data Mining Concepts, Getting to Know Your Data, Data Preprocessing, and Association Rule Mining. The content comes from the lecture slides and Tutorials 2–4.</p>
+</div>
+
+<div class="callout exam"><span class="ttl">What the test looks like (from the Week 1 slides)</span>
+<ul>
+<li><b>Test, 30%</b>: physical and individual. The teaching plan puts it in <b>Week 7</b>.</li>
+<li>Question types: <b>MCQ, short-answer questions and discussion-based questions</b>. Expect a mix of all three, so this guide has practice for each.</li>
+<li>Your lecturer said there's <b>no coding, but it's coding-related</b>. You might be shown a pandas or scikit-learn snippet (or its output) and asked what it does, which preprocessing step it is, or how to read the result. See <a href="#code">Code → concept</a>.</li>
+<li>Bring a <b>calculator</b>. The slides have plenty of hand calculations: mean, median, variance, distances, cosine, χ², covariance, normalisation, support, confidence and lift.</li>
+</ul></div>
+
+<h2 style="border:none">Your progress</h2>
+<div class="card">
+  <div class="small muted" id="progText">0 of 4 topics marked done</div>
+  <div class="progressbar"><span id="progBar"></span></div>
+  <div class="small muted" id="quizText">No questions answered yet.</div>
+</div>
+
+<h2 style="border:none">Study notes</h2>
+<div class="tiles">
+  <a class="tile t1" href="#t1"><span class="pill t1">Lecture 1</span><h3>Data Mining Concepts</h3><p>What DM is, KDD steps, CRISP-DM and SEMMA, kinds of data, functionalities, interestingness, major issues.</p></a>
+  <a class="tile t2" href="#t2"><span class="pill t2">Lecture 2</span><h3>Getting to Know Your Data</h3><p>Attribute types, mean/median/mode, variance, boxplots, plots, distance and similarity measures.</p></a>
+  <a class="tile t3" href="#t3"><span class="pill t3">Lecture 3</span><h3>Data Preprocessing</h3><p>Cleaning, binning, integration, χ², covariance, correlation, reduction, PCA, normalisation, discretisation.</p></a>
+  <a class="tile t4" href="#t4"><span class="pill t4">Lecture 4</span><h3>Association Rule Mining</h3><p>Support, confidence, Apriori, ECLAT, FP-growth, lift, χ², null-invariant measures, Kulczynski and IR.</p></a>
+</div>
+
+<h2 style="border:none">Practise</h2>
+<div class="tiles">
+  <a class="tile" href="#practice"><h3>Question bank</h3><p>MCQs with explanations, short-answer and calculation questions with worked answers, and discussion questions with model answers. Filter by topic.</p></a>
+  <a class="tile" href="#mock"><h3>Sample tests</h3><p>Three full timed mock tests in the expected format (MCQ, short answer, discussion), plus a random test generator.</p></a>
+  <a class="tile" href="#formulas"><h3>Formula sheet</h3><p>Every formula from Lectures 1–4 on one page, with when to use each.</p></a>
+  <a class="tile" href="#tools"><h3>Calculators</h3><p>Check your hand calculations: statistics and boxplot, distances, normalisation, χ², Apriori step-by-step.</p></a>
+</div>
+
+<h2>Suggested study plan</h2>
+<ol class="steps">
+<li><b>Read each topic page</b> in order. Do the <i>Check yourself</i> box at the end of each section before moving on, then tick <i>Mark topic as done</i>.</li>
+<li><b>Learn the formula sheet.</b> Most of the marks in short-answer questions come from calculations. Know <i>when</i> to use each measure, not just how.</li>
+<li><b>Do the question bank</b> one topic at a time. Re-do the ones you got wrong (use the "Wrong only" filter).</li>
+<li><b>Read Code → concept.</b> That page covers the "coding-related" part: reading pandas and scikit-learn snippets from Tutorials 2–4.</li>
+<li><b>Sit a sample test under time.</b> Mark yourself honestly against the model answers, then review the weak topic.</li>
+<li><b>The night before:</b> flashcards plus the formula sheet.</li>
+</ol>
+
+<div class="callout warn"><span class="ttl">Typos in the slides to watch for</span>
+<ul class="small">
+<li>Lecture 2 writes <i>IQR = Q1 − Q3</i>. The correct formula is <b>IQR = Q3 − Q1</b>.</li>
+<li>Lecture 2 says the person earning 110 has a z-score of 3. Worked out exactly, it's (110 − 58)/19.47 ≈ <b>2.67</b>, so "about 3 SD". The idea is the same.</li>
+<li>Lecture 2's grouped-median example uses an interval width of 99. Many textbooks use 100 (the class width), which gives 243.75 instead of 243.31. Use whichever method your lecturer uses, and show your working.</li>
+</ul></div>
+<p class="small muted">Lectures 5 (Advanced Frequent Pattern Mining) and 6 (Classification) are not in this guide because you said the test covers topics 1–4.</p>
+</section>

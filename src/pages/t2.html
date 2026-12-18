@@ -1,0 +1,358 @@
+<section class="page" id="page-t2">
+<div class="hero t2">
+  <div class="kicker">Topic 2 · Lecture 2 · Tutorial 2</div>
+  <h1>Getting to Know Your Data</h1>
+  <p>The most calculation-heavy topic. Practise every worked example with a calculator until you can do it without looking.</p>
+  <div class="toc"><a href="#t2-sets">Data set types</a><a href="#t2-attr">Attribute types</a><a href="#t2-central">Mean / median / mode</a><a href="#t2-spread">Variance &amp; SD</a><a href="#t2-box">Quartiles &amp; boxplot</a><a href="#t2-plots">Graphs</a><a href="#t2-prox">Similarity &amp; distance</a><a href="#t2-num">Minkowski</a><a href="#t2-bin">Binary &amp; Jaccard</a><a href="#t2-cat">Nominal / ordinal / ratio</a><a href="#t2-cos">Cosine, Hamming, edit</a></div>
+</div>
+
+<h2 id="t2-sets">2.1 Types of data sets</h2>
+<div class="grid two">
+<div class="card"><h4 style="margin-top:0">(1) Record data</h4><ul class="small"><li><b>Relational records</b>: a highly structured table</li><li><b>Data matrix</b>: numerical matrix, cross-tabs</li><li><b>Transaction data</b>: TID plus a list of items</li><li><b>Document data</b>: a term-frequency vector per document</li></ul></div>
+<div class="card"><h4 style="margin-top:0">(2) Graphs &amp; networks</h4><ul class="small"><li>Transportation networks</li><li>World Wide Web</li><li>Molecular structures</li><li>Social or information networks</li></ul></div>
+<div class="card"><h4 style="margin-top:0">(3) Ordered data</h4><ul class="small"><li>Video data (a sequence of images)</li><li>Temporal data (time-series)</li><li>Sequential data (transaction sequences)</li><li>Genetic sequence data</li></ul></div>
+<div class="card"><h4 style="margin-top:0">(4) Spatial, image &amp; multimedia</h4><ul class="small"><li>Spatial data (maps)</li><li>Image data</li><li>Video data</li></ul></div>
+</div>
+<h3>Important characteristics of structured data</h3>
+<div class="tablewrap"><table>
+<tr><th>Characteristic</th><th>Meaning</th></tr>
+<tr><td><b>Dimensionality</b></td><td>Number of attributes. More dimensions lead to the <b>curse of dimensionality</b>: the number of possible combinations grows exponentially (2<sup>N</sup>, 2<sup>2N</sup>).</td></tr>
+<tr><td><b>Sparsity</b></td><td>Values are present in small amounts, spread over a large space, and <b>only presence counts</b> (e.g. most items are not in a given basket).</td></tr>
+<tr><td><b>Resolution</b></td><td>Patterns <b>depend on the scale</b> (e.g. daily vs yearly data can show different patterns).</td></tr>
+<tr><td><b>Distribution</b></td><td><b>Centrality and dispersion</b> of the values.</td></tr>
+</table></div>
+<h3>Data objects and attributes</h3>
+<ul><li>A <b>data object</b> represents an entity. Other names: sample, example, instance, data point, <b>tuple</b>. In a database, <b>rows</b> are data objects.</li>
+<li>An <b>attribute</b> is a data field representing a characteristic of a data object. Other names: dimension, <b>feature</b>, variable. In a database, <b>columns</b> are attributes.</li></ul>
+
+<h2 id="t2-attr">2.2 Attribute types (very commonly tested)</h2>
+<div class="figure">
+<svg viewBox="0 0 680 250" role="img" aria-label="Attribute type tree">
+  <g font-size="13" text-anchor="middle">
+  <rect x="270" y="8" width="140" height="34" rx="17" style="fill:var(--t2);fill-opacity:.2;stroke:var(--t2)"/><text x="340" y="30" font-weight="700">Attribute</text>
+  <rect x="80" y="74" width="200" height="34" rx="10" class="boxf"/><text x="180" y="96" font-weight="700">Qualitative (categorical)</text>
+  <rect x="420" y="74" width="200" height="34" rx="10" class="boxf"/><text x="520" y="96" font-weight="700">Quantitative (numeric)</text>
+  <rect x="8" y="148" width="104" height="34" rx="10" style="fill:var(--t1);fill-opacity:.14;stroke:var(--t1)"/><text x="60" y="170">Nominal</text>
+  <rect x="128" y="148" width="104" height="34" rx="10" style="fill:var(--t1);fill-opacity:.14;stroke:var(--t1)"/><text x="180" y="170">Binary</text>
+  <rect x="248" y="148" width="104" height="34" rx="10" style="fill:var(--t1);fill-opacity:.14;stroke:var(--t1)"/><text x="300" y="170">Ordinal</text>
+  <rect x="410" y="148" width="104" height="34" rx="10" style="fill:var(--t3);fill-opacity:.14;stroke:var(--t3)"/><text x="462" y="170">Interval</text>
+  <rect x="530" y="148" width="104" height="34" rx="10" style="fill:var(--t3);fill-opacity:.14;stroke:var(--t3)"/><text x="582" y="170">Ratio</text>
+  <g font-size="11" class="mut">
+  <text x="60" y="200">names, no order</text><text x="60" y="215">hair colour, ID, zip</text>
+  <text x="180" y="200">2 states (0/1)</text><text x="180" y="215">sym. / asym.</text>
+  <text x="300" y="200">order, unknown gaps</text><text x="300" y="215">small &lt; med &lt; large</text>
+  <text x="462" y="200">no true zero</text><text x="462" y="215">°C, °F, calendar year</text>
+  <text x="582" y="200">true zero</text><text x="582" y="215">Kelvin, length, RM, count</text>
+  </g>
+  </g>
+  <g style="stroke:var(--muted)"><path d="M310 42L200 74"/><path d="M370 42L500 74"/><path d="M180 108L60 148"/><path d="M180 108V148"/><path d="M180 108L300 148"/><path d="M520 108L462 148"/><path d="M520 108L582 148"/></g>
+  <text x="340" y="242" text-anchor="middle" font-size="12" class="mut">Allowed operations grow left → right:  =, ≠  ·  &lt;, &gt;  ·  +, −  ·  ×, ÷ (ratios)</text>
+</svg></div>
+<div class="tablewrap"><table>
+<tr><th>Type</th><th>Key idea</th><th>Examples</th><th>Central tendency</th></tr>
+<tr><td><b>Nominal</b></td><td>Categories or "names of things". No meaningful order. Numbers here are just codes.</td><td>hair_color, marital status, occupation, <b>ID numbers, zip codes</b></td><td>mode</td></tr>
+<tr><td><b>Binary</b></td><td>Nominal with only 2 states (0/1). <b>Symmetric</b>: both outcomes equally important (gender). <b>Asymmetric</b>: not equally important (medical test). By convention, <b>1 = the important/rare outcome</b> (e.g. HIV positive).</td><td>smoker? pass/fail, test +/−</td><td>mode</td></tr>
+<tr><td><b>Ordinal</b></td><td>Values have a <b>meaningful order (ranking)</b>, but the <b>magnitude between successive values is unknown</b>.</td><td>size {S, M, L}, grades A/B/C, army ranks, satisfaction 1–5</td><td>median, mode</td></tr>
+<tr><td><b>Interval</b></td><td>Numeric, ordered, and <b>differences are meaningful</b>, but there is <b>no true zero</b>. You can't say "twice as much".</td><td>°C, °F (0 °C ≠ "no temperature"), calendar dates (2002 and 2010 are 8 years apart)</td><td>mean, median, mode</td></tr>
+<tr><td><b>Ratio</b></td><td>Numeric with an <b>inherent zero-point</b>. Ratios make sense (10 K is twice as hot as 5 K).</td><td>Kelvin, length, weight, counts, monetary amounts, age</td><td>mean, median, mode</td></tr>
+</table></div>
+<div class="grid two">
+<div class="card"><h4 style="margin-top:0">Discrete</h4><p class="small">A finite or <i>countably infinite</i> set of values, sometimes stored as integers. E.g. zip codes, profession, the set of words in a document collection. <b>Binary is a special case of discrete.</b></p></div>
+<div class="card"><h4 style="margin-top:0">Continuous</h4><p class="small">Real-number values, e.g. temperature, height, weight. In practice they're measured with a finite number of digits and usually stored as <b>floating-point</b>.</p></div>
+</div>
+<div class="callout exam"><span class="ttl">Tricky ones examiners like</span>
+<ul class="small">
+<li><b>Student ID / phone number / zip code</b> → <b>nominal</b>. They're numbers, but adding or averaging them means nothing.</li>
+<li><b>Temperature in °C</b> → <b>interval</b>. <b>Temperature in Kelvin</b> → <b>ratio</b>.</li>
+<li><b>Year / MMU trimester code (2520, 2530)</b> → <b>interval</b>. Differences are meaningful, but year 0 isn't "no time".</li>
+<li><b>Pass/Fail</b> → <b>binary</b>. <b>Grade A/B/C/D</b> → <b>ordinal</b>.</li>
+<li><b>Attendance %, income, number of children, age</b> → <b>ratio</b> (true zero).</li>
+<li><b>Positive/negative test result</b> → <b>asymmetric binary</b>. <b>Gender</b> → <b>symmetric binary</b>.</li>
+</ul></div>
+
+<h2 id="t2-central">2.3 Measuring central tendency</h2>
+<h3>Mean</h3>
+<div class="formula">\[ \bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i \ \ (\text{sample}) \qquad \mu=\frac{\sum x}{N}\ \ (\text{population}) \]</div>
+<div class="card"><b>Worked example</b>: salaries (in $1000s): 30, 36, 47, 50, 52, 52, 56, 60, 63, 70, 70, 110
+\[ \bar{x}=\frac{696}{12}=58 \Rightarrow \$58{,}000 \]</div>
+<h3>Weighted arithmetic mean</h3>
+<div class="formula">\[ \bar{x}=\frac{\sum_{i=1}^{n} w_i x_i}{\sum_{i=1}^{n} w_i} \]</div>
+<div class="card"><b>Worked example</b>: Project 88 (weight 30), Test 71 (20), Lab test 97 (10), Final 90 (40)
+\[ \bar{x}=\frac{88(30)+71(20)+97(10)+90(40)}{100}=\frac{8630}{100}=86.3 \]</div>
+<h3>Trimmed mean</h3>
+<p>Chop off extreme values at <b>both</b> ends before averaging, which <b>reduces outlier bias</b>. The data <b>must be sorted first</b>. Avoid trimming too much (e.g. 20% at both ends) or you lose information.</p>
+<div class="card"><b>Worked example</b>: 12, 14, 19, 20, 22, 24, 25, 26, 26, 50. Mean = 238/10 = <b>23.8</b>. Remove one value from each end (12 and 50): 196/8 = <b>22</b>.</div>
+<h3>Median</h3>
+<p>The middle value if n is odd, or the average of the two middle values if n is even. Data must be sorted. It is <b>better for skewed data</b> because it isn't pulled by outliers. Exact computation is expensive for very large n, so it's often approximated.</p>
+<ul><li>8 9 9 9 9 10 11 11 11 13 13 (n = 11) → median = 6th value = <b>10</b></li>
+<li>4 5 8 11 12 21 (n = 6) → (8 + 11)/2 = <b>9.5</b> <span class="small muted">(the slide shows "8+10"; the correct pair is 8 and 11)</span></li></ul>
+<h3>Approximate median for grouped data (interpolation)</h3>
+<div class="formula">\[ median \approx L_1 + \left(\frac{\frac{n}{2}-(\sum freq)_l}{freq_{median}}\right)\times width \]</div>
+<p class="small">L₁ = lower limit of the median interval · (Σfreq)ₗ = sum of frequencies <i>before</i> the median interval · freq<sub>median</sub> = frequency of the median interval · width = interval width</p>
+<div class="tablewrap"><table>
+<tr><th>Monthly expenses</th><th class="num">No. of families</th><th class="num">Cumulative freq.</th></tr>
+<tr><td>0–99</td><td class="num">38</td><td class="num">38</td></tr>
+<tr><td>100–199</td><td class="num">37</td><td class="num">75</td></tr>
+<tr class="hl"><td><b>200–299 ← median class</b></td><td class="num">32</td><td class="num">107</td></tr>
+<tr><td>300–399</td><td class="num">28</td><td class="num">135</td></tr>
+<tr><td>400–499</td><td class="num">43</td><td class="num">178</td></tr>
+</table></div>
+<ol class="steps"><li>n = 178, so n/2 = <b>89</b>.</li><li>The first cumulative frequency ≥ 89 is 107, so the median class is <b>200–299</b>.</li><li>L₁ = 200, sum before = 75, freq<sub>median</sub> = 32, width = 99 (as in the slide).</li><li>\[ median = 200 + \frac{89-75}{32}\times 99 \] \[ = 200 + 43.31 = \mathbf{243.31} \]</li></ol>
+<h3>Mode</h3>
+<p>The most frequent value. E.g. 8 9 9 9 9 10 11 11 11 13 → mode = <b>9</b>. Data can be <b>unimodal</b>, <b>bimodal</b> (two peaks, often from combining 2 processes, e.g. male and female body mass) or <b>trimodal</b>/multimodal.</p>
+<div class="formula">Empirical formula (unimodal, moderately skewed): \[ mean - mode \approx 3\times(mean - median) \]</div>
+
+<h3>Symmetric vs skewed data</h3>
+<div class="figure">
+<svg viewBox="0 0 620 150" role="img" aria-label="Positively skewed, symmetric and negatively skewed distributions">
+  <path d="{{P_RIGHT}}" fill="none" style="stroke:var(--t2)" stroke-width="2.5"/>
+  <path d="{{P_SYM}}" fill="none" style="stroke:var(--t1)" stroke-width="2.5"/>
+  <path d="{{P_LEFT}}" fill="none" style="stroke:var(--t3)" stroke-width="2.5"/>
+  <g style="stroke:var(--line)"><path d="M10 110H190"/><path d="M220 110H400"/><path d="M430 110H610"/></g>
+  <g stroke-width="1.5" font-size="10" text-anchor="middle">
+  <path d="M40 20V110" style="stroke:var(--ink)"/><path d="M53.5 28V110" style="stroke:var(--ink)" stroke-dasharray="3 2"/><path d="M60 40V110" style="stroke:var(--bad)"/>
+  <text x="34" y="124">mode</text><text x="54" y="136">median</text><text x="72" y="124" style="fill:var(--bad)">mean</text>
+  <path d="M310 20V110" style="stroke:var(--ink)"/><text x="310" y="124">mean = median = mode</text>
+  <path d="M580 20V110" style="stroke:var(--ink)"/><path d="M566.5 28V110" style="stroke:var(--ink)" stroke-dasharray="3 2"/><path d="M560 40V110" style="stroke:var(--bad)"/>
+  <text x="588" y="124">mode</text><text x="566" y="136">median</text><text x="546" y="124" style="fill:var(--bad)">mean</text>
+  </g>
+  <g font-size="12.5" font-weight="700" text-anchor="middle"><text x="100" y="148">Positively (right) skewed</text><text x="310" y="148">Symmetric</text><text x="520" y="148">Negatively (left) skewed</text></g>
+</svg>
+<div class="cap">The <b>mean is pulled toward the long tail</b>. Right skew: mode &lt; median &lt; mean. Left skew: mean &lt; median &lt; mode.</div></div>
+
+<h2 id="t2-spread">2.4 Dispersion: variance and standard deviation</h2>
+<div class="formula">Population: \[ \sigma^2=\frac{1}{N}\sum_{i=1}^{N}(x_i-\mu)^2=\frac{1}{N}\sum x_i^2-\mu^2 \]
+Sample: \[ s^2=\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2=\frac{1}{n-1}\left[\sum x_i^2-\frac{1}{n}\Big(\sum x_i\Big)^2\right] \]
+Standard deviation = √variance.</div>
+<div class="callout"><span class="ttl">Why n − 1 for a sample? (a possible short-answer question)</span>A sample's values sit closer to the <i>sample</i> mean x̄ than to the true population mean μ, so dividing by n would <b>underestimate</b> the true variance. Dividing by <b>n − 1</b> (Bessel's correction) makes the estimate <b>unbiased</b>. We use x̄ because μ is usually unknown, and since x̄ was computed from the same data we lose one degree of freedom.</div>
+<div class="card"><b>Worked example (salary data, slide uses population formula)</b>
+<ol class="small"><li>μ = 58</li><li>Σx² = 30² + 36² + … + 110² = 44 920 → 44 920/12 = 3743.33</li><li>σ² = 3743.33 − 58² = 3743.33 − 3364 = <b>379.17</b></li><li>σ = √379.17 ≈ <b>19.47</b></li></ol>
+<p class="small">(For comparison: the sample variance s² = 413.64, s = 20.34. Read the question carefully to see which one it wants.)</p></div>
+<h3>Normal distribution and the z-score</h3>
+<div class="figure">
+<svg viewBox="0 0 400 200" role="img" aria-label="Normal distribution with standard deviation bands">
+  <rect x="150" y="20" width="100" height="140" style="fill:var(--t2);fill-opacity:.22"/>
+  <rect x="100" y="20" width="50" height="140" style="fill:var(--t2);fill-opacity:.12"/><rect x="250" y="20" width="50" height="140" style="fill:var(--t2);fill-opacity:.12"/>
+  <rect x="50" y="20" width="50" height="140" style="fill:var(--t2);fill-opacity:.05"/><rect x="300" y="20" width="50" height="140" style="fill:var(--t2);fill-opacity:.05"/>
+  <path d="{{P_NORMAL}}" fill="none" style="stroke:var(--ink)" stroke-width="2.5"/>
+  <path d="M20 160H380" style="stroke:var(--ink)"/>
+  <g font-size="11" text-anchor="middle"><text x="50" y="175">−3σ</text><text x="100" y="175">−2σ</text><text x="150" y="175">−1σ</text><text x="200" y="175">μ</text><text x="250" y="175">+1σ</text><text x="300" y="175">+2σ</text><text x="350" y="175">+3σ</text>
+  <text x="200" y="110" font-weight="700">68%</text><text x="200" y="192" class="mut">μ±1σ ≈ 68% · μ±2σ ≈ 95% · μ±3σ ≈ 99.7%</text></g>
+</svg>
+<div class="cap">A normal distribution needs only <b>two parameters, μ and σ²</b>. Mean = median = mode.</div></div>
+<div class="formula">\[ z=\frac{x-\mu}{\sigma} \quad\text{(number of SDs from the mean; also called the "standard score")} \]</div>
+<p>For the salary data: 95% of salaries lie within μ ± 2σ = 58 ± 38.9, i.e. <b>19.1 to 96.9</b>. The person earning 110 has z = (110 − 58)/19.47 ≈ <b>2.67</b>, so they're far out in the tail.</p>
+
+<h2 id="t2-box">2.5 Quartiles, IQR, five-number summary and boxplots</h2>
+<ul><li><b>Q1</b> = 25th percentile, <b>Q2</b> = median, <b>Q3</b> = 75th percentile</li>
+<li><b>IQR = Q3 − Q1</b>: the spread of the middle 50% of the data</li>
+<li><b>Five-number summary</b>: min, Q1, median, Q3, max</li>
+<li><b>Outlier rule</b>: a value below <b>Q1 − 1.5×IQR</b> or above <b>Q3 + 1.5×IQR</b></li></ul>
+<div class="card"><b>Worked example (salary data, n = 12)</b>
+<p class="small">Sorted: 30, 36, 47, 50, 52, 52 | 56, 60, 63, 70, 70, 110</p>
+<ul class="small"><li>Median = (52 + 56)/2 = <b>54</b></li><li>Q1 = median of the lower half = (47 + 50)/2 = <b>48.5</b>; Q3 = median of the upper half = (63 + 70)/2 = <b>66.5</b></li>
+<li>IQR = 66.5 − 48.5 = <b>18</b></li><li>Fences: 48.5 − 27 = <b>21.5</b> and 66.5 + 27 = <b>93.5</b> → <b>110 is an outlier</b></li></ul></div>
+<div class="figure">
+<svg viewBox="0 0 640 150" role="img" aria-label="Boxplot of salary data">
+  <path d="M40 110H620" style="stroke:var(--muted)"/>
+  <g font-size="11" text-anchor="middle" class="mut">
+  <path d="M40 106v8M98 106v8M156 106v8M214 106v8M272 106v8M330 106v8M388 106v8M446 106v8M504 106v8M562 106v8M620 106v8" style="stroke:var(--muted)"/>
+  <text x="40" y="128">20</text><text x="98" y="128">30</text><text x="156" y="128">40</text><text x="214" y="128">50</text><text x="272" y="128">60</text><text x="330" y="128">70</text><text x="388" y="128">80</text><text x="446" y="128">90</text><text x="504" y="128">100</text><text x="562" y="128">110</text><text x="620" y="128">120</text></g>
+  <rect x="205.3" y="40" width="104.4" height="44" style="fill:var(--t2);fill-opacity:.2;stroke:var(--t2)" stroke-width="2"/>
+  <path d="M237.2 40V84" style="stroke:var(--ink)" stroke-width="3"/>
+  <path d="M98 62H205.3M309.7 62H330M98 50V74M330 50V74" style="stroke:var(--ink)" stroke-width="2"/>
+  <circle cx="562" cy="62" r="6" style="fill:var(--bad)"/>
+  <path d="M466.3 30V96" style="stroke:var(--bad)" stroke-dasharray="4 4"/>
+  <g font-size="11.5" text-anchor="middle"><text x="98" y="32">min 30</text><text x="205" y="32">Q1 48.5</text><text x="250" y="24">median 54</text><text x="310" y="32">Q3 66.5</text><text x="350" y="96">whisker 70</text><text x="466" y="22" style="fill:var(--bad)">Q3+1.5·IQR = 93.5</text><text x="562" y="44" style="fill:var(--bad)">outlier 110</text></g>
+  <text x="257" y="146" text-anchor="middle" font-size="11.5" class="mut">box height (width here) = IQR = 18</text>
+</svg>
+<div class="cap">Box from Q1 to Q3, a line at the median, whiskers to the most extreme <i>non-outlier</i> values, and outliers plotted individually.</div></div>
+<div class="callout warn"><span class="ttl">Quartile methods differ</span>Hand-calculation methods (median of each half) and pandas' <code>df.quantile()</code> / <code>describe()</code> (linear interpolation) can give slightly different Q1/Q3. For this data pandas gives Q1 = 49.25 and Q3 = 64.75. In the test, state your method and be consistent.</div>
+
+<h2 id="t2-plots">2.6 Graphic displays</h2>
+<div class="tablewrap"><table>
+<tr><th>Plot</th><th>What it shows</th><th>Use it to…</th></tr>
+<tr><td><b>Boxplot</b></td><td>Five-number summary + outliers</td><td>compare spread, spot outliers</td></tr>
+<tr><td><b>Histogram</b></td><td>x = value bins, y = frequency</td><td>see the shape (skew, modes) of <b>one numeric</b> variable</td></tr>
+<tr><td><b>Quantile plot</b></td><td>each sorted xᵢ paired with fᵢ = (i − 0.5)/N</td><td>see the overall distribution and percentiles</td></tr>
+<tr><td><b>Q-Q plot</b></td><td>quantiles of one distribution vs another</td><td>check for a <b>shift</b> between distributions, or normality</td></tr>
+<tr><td><b>Scatter plot</b></td><td>each pair (x, y) as a point</td><td>see correlation, clusters and outliers between <b>two numeric</b> variables</td></tr>
+<tr><td><b>Scatterplot matrix</b></td><td>scatter plots of all pairs of k dimensions</td><td>explore multi-dimensional data, k(k − 1)/2 unique plots (<code>sns.pairplot</code>)</td></tr>
+</table></div>
+<h3>Histogram vs bar chart</h3>
+<div class="figure">
+<svg viewBox="0 0 640 170" role="img" aria-label="Histogram versus bar chart">
+  <text x="160" y="16" text-anchor="middle" font-weight="700">Histogram</text>
+  <path d="M30 140H300" style="stroke:var(--ink)"/>
+  <g style="fill:var(--t2);fill-opacity:.55;stroke:var(--t2)"><rect x="40" y="110" width="40" height="30"/><rect x="80" y="70" width="40" height="70"/><rect x="120" y="40" width="40" height="100"/><rect x="160" y="60" width="40" height="80"/><rect x="200" y="95" width="40" height="45"/><rect x="240" y="122" width="40" height="18"/></g>
+  <g font-size="10" text-anchor="middle" class="mut"><text x="40" y="154">0</text><text x="80" y="154">10</text><text x="120" y="154">20</text><text x="160" y="154">30</text><text x="200" y="154">40</text><text x="240" y="154">50</text><text x="280" y="154">60</text></g>
+  <text x="160" y="168" text-anchor="middle" font-size="11">bins of a numeric variable · bars touch · fixed order</text>
+  <text x="480" y="16" text-anchor="middle" font-weight="700">Bar chart</text>
+  <path d="M350 140H620" style="stroke:var(--ink)"/>
+  <g style="fill:var(--t1);fill-opacity:.55;stroke:var(--t1)"><rect x="365" y="60" width="40" height="80"/><rect x="430" y="90" width="40" height="50"/><rect x="495" y="40" width="40" height="100"/><rect x="560" y="105" width="40" height="35"/></g>
+  <g font-size="10" text-anchor="middle" class="mut"><text x="385" y="154">Johor</text><text x="450" y="154">Sabah</text><text x="515" y="154">Selangor</text><text x="580" y="154">Perak</text></g>
+  <text x="480" y="168" text-anchor="middle" font-size="11">categories · gaps · can be reordered</text>
+</svg></div>
+<ul class="small"><li>Histograms show the <b>distribution</b> of a variable. Bar charts <b>compare</b> categories.</li><li>Histograms plot <b>binned quantitative</b> data. Bar charts plot <b>categorical</b> data.</li><li>Bars <b>can be reordered</b> in a bar chart but <b>not</b> in a histogram.</li><li>In a histogram it's the <b>area</b> of the bar that represents the value. That matters when bins have unequal widths.</li><li><b>Histograms often tell more than boxplots</b>: two very different distributions can have the same five-number summary.</li></ul>
+<h3>Scatter plots and correlation</h3>
+<div class="figure">
+<svg viewBox="0 0 630 170" role="img" aria-label="Positive, negative and no correlation">
+  <g><rect x="10" y="10" width="190" height="130" rx="8" class="boxf"/>{{SCAT_POS}}<text x="105" y="160" text-anchor="middle" font-size="12.5" font-weight="700">Positive correlation</text></g>
+  <g><rect x="220" y="10" width="190" height="130" rx="8" class="boxf"/>{{SCAT_NEG}}<text x="315" y="160" text-anchor="middle" font-size="12.5" font-weight="700">Negative correlation</text></g>
+  <g><rect x="430" y="10" width="190" height="130" rx="8" class="boxf"/>{{SCAT_NONE}}<text x="525" y="160" text-anchor="middle" font-size="12.5" font-weight="700">Uncorrelated</text></g>
+</svg></div>
+<h3>Q-Q plots</h3>
+<div class="figure">
+<svg viewBox="0 0 630 175" role="img" aria-label="Q-Q plot shapes">
+  <g><rect x="10" y="10" width="190" height="130" rx="8" class="boxf"/><path d="M25 128L185 22" style="stroke:var(--muted)" stroke-dasharray="4 3"/>{{QQ_NORM}}<text x="105" y="160" text-anchor="middle" font-size="12.5" font-weight="700">Normal: points on the line</text></g>
+  <g><rect x="220" y="10" width="190" height="130" rx="8" class="boxf"/><path d="M235 128L395 22" style="stroke:var(--muted)" stroke-dasharray="4 3"/>{{QQ_RIGHT}}<text x="315" y="160" text-anchor="middle" font-size="12.5" font-weight="700">Right-skewed: curves up</text></g>
+  <g><rect x="430" y="10" width="190" height="130" rx="8" class="boxf"/><path d="M445 128L605 22" style="stroke:var(--muted)" stroke-dasharray="4 3"/>{{QQ_SHIFT}}<text x="525" y="160" text-anchor="middle" font-size="12.5" font-weight="700">Shift: Branch 1 &lt; Branch 2</text></g>
+</svg>
+<div class="cap">If the distribution is close to normal, the points lie near a straight sloped line. The slide example plots Branch 1 vs Branch 2 unit prices: the points fall below the line, so Branch 1 prices tend to be <b>lower</b>.</div></div>
+
+<h2 id="t2-prox">2.7 Similarity, dissimilarity and proximity</h2>
+<div class="grid two">
+<div class="card"><h4 style="margin-top:0">Similarity</h4><p class="small">How <b>alike</b> two objects are. <b>Higher means more alike.</b> Often in [0, 1], where 0 = no similarity and 1 = completely similar.</p></div>
+<div class="card"><h4 style="margin-top:0">Dissimilarity (distance)</h4><p class="small">How <b>different</b> two objects are. <b>Lower means more alike.</b> The minimum is usually 0. The range is [0, 1] or [0, ∞).</p></div>
+</div>
+<p><b>Proximity</b> refers to either one.</p>
+<div class="grid two">
+<div class="card"><h4 style="margin-top:0">Data matrix (object × attribute)</h4><p class="small">n objects × l attributes. "Two-mode": rows and columns are different things.</p>
+<div class="tablewrap"><table><tr><th>point</th><th>attr1</th><th>attr2</th></tr><tr><td>x1</td><td>1</td><td>2</td></tr><tr><td>x2</td><td>3</td><td>5</td></tr><tr><td>x3</td><td>2</td><td>0</td></tr><tr><td>x4</td><td>4</td><td>5</td></tr></table></div></div>
+<div class="card"><h4 style="margin-top:0">Dissimilarity matrix (object × object)</h4><p class="small">n × n, stores d(i, j). <b>Symmetric</b>, so only the <b>lower triangle</b> is stored. The <b>diagonal is 0</b> (an object compared with itself). "One-mode".</p>
+<div class="tablewrap"><table><tr><th></th><th>x1</th><th>x2</th><th>x3</th><th>x4</th></tr><tr><th>x1</th><td>0</td><td></td><td></td><td></td></tr><tr><th>x2</th><td>3.61</td><td>0</td><td></td><td></td></tr><tr><th>x3</th><td>2.24</td><td>5.10</td><td>0</td><td></td></tr><tr><th>x4</th><td>4.24</td><td>1.00</td><td>5.39</td><td>0</td></tr></table></div><p class="small muted">(Euclidean)</p></div>
+</div>
+
+<h2 id="t2-num">2.8 Numeric data: Minkowski distance</h2>
+<div class="formula">\[ d(i,j)=\sqrt[p]{|x_{i1}-x_{j1}|^p+|x_{i2}-x_{j2}|^p+\cdots+|x_{il}-x_{jl}|^p} \quad (L_p \text{ norm}) \]</div>
+<div class="grid three">
+<div class="card"><h4 style="margin-top:0">p = 1: Manhattan (L₁)</h4><p class="small">"City block": the sum of absolute differences. \(\sum|x_{if}-x_{jf}|\). Hamming distance is L₁ on bit vectors.</p></div>
+<div class="card"><h4 style="margin-top:0">p = 2: Euclidean (L₂)</h4><p class="small">Straight-line distance. \(\sqrt{\sum (x_{if}-x_{jf})^2}\)</p></div>
+<div class="card"><h4 style="margin-top:0">p → ∞: Supremum (L<sub>max</sub>)</h4><p class="small">The <b>largest</b> difference over any single attribute. \(\max_f |x_{if}-x_{jf}|\)</p></div>
+</div>
+<div class="figure">
+<svg viewBox="0 0 640 220" role="img" aria-label="Manhattan, Euclidean and supremum between x1 and x2">
+  <g transform="translate(20,10)">
+  <rect x="0" y="0" width="250" height="200" rx="8" class="boxf"/>
+  <g style="stroke:var(--line)"><path d="M40 20V180M80 20V180M120 20V180M160 20V180M200 20V180M20 40H230M20 80H230M20 120H230M20 160H230"/></g>
+  <circle cx="80" cy="140" r="7" style="fill:var(--t1)"/><text x="66" y="160" font-size="12">x1 (1,2)</text>
+  <circle cx="160" cy="40" r="7" style="fill:var(--t3)"/><text x="168" y="36" font-size="12">x2 (3,5)</text>
+  <path d="M80 140H160V40" fill="none" style="stroke:var(--t2)" stroke-width="3"/>
+  <path d="M80 140L160 40" style="stroke:var(--t4)" stroke-width="3" stroke-dasharray="6 4"/>
+  <text x="120" y="156" font-size="11" text-anchor="middle" style="fill:var(--t2)">Δ=2</text><text x="176" y="95" font-size="11" style="fill:var(--t2)">Δ=3</text>
+  </g>
+  <g transform="translate(300,20)" font-size="14">
+  <text x="0" y="20" style="fill:var(--t2)" font-weight="700">Manhattan = 2 + 3 = 5</text>
+  <text x="0" y="55" style="fill:var(--t4)" font-weight="700">Euclidean = √(2² + 3²) = √13 = 3.61</text>
+  <text x="0" y="90" font-weight="700">Supremum = max(2, 3) = 3</text>
+  <text x="0" y="130" font-size="12.5" class="mut">Always: Supremum ≤ Euclidean ≤ Manhattan</text>
+  <text x="0" y="155" font-size="12.5" class="mut">(3 ≤ 3.61 ≤ 5)</text>
+  </g>
+</svg></div>
+<div class="tablewrap"><table>
+<tr><th>L₁</th><th>x1</th><th>x2</th><th>x3</th><th>x4</th><th style="border-left:2px solid var(--line)">L₂</th><th>x1</th><th>x2</th><th>x3</th><th>x4</th><th style="border-left:2px solid var(--line)">L∞</th><th>x1</th><th>x2</th><th>x3</th><th>x4</th></tr>
+<tr><th>x1</th><td>0</td><td></td><td></td><td></td><th style="border-left:2px solid var(--line)">x1</th><td>0</td><td></td><td></td><td></td><th style="border-left:2px solid var(--line)">x1</th><td>0</td><td></td><td></td><td></td></tr>
+<tr><th>x2</th><td>5</td><td>0</td><td></td><td></td><th style="border-left:2px solid var(--line)">x2</th><td>3.61</td><td>0</td><td></td><td></td><th style="border-left:2px solid var(--line)">x2</th><td>3</td><td>0</td><td></td><td></td></tr>
+<tr><th>x3</th><td>3</td><td>6</td><td>0</td><td></td><th style="border-left:2px solid var(--line)">x3</th><td>2.24</td><td>5.10</td><td>0</td><td></td><th style="border-left:2px solid var(--line)">x3</th><td>2</td><td>5</td><td>0</td><td></td></tr>
+<tr><th>x4</th><td>6</td><td>1</td><td>7</td><td>0</td><th style="border-left:2px solid var(--line)">x4</th><td>4.24</td><td>1</td><td>5.39</td><td>0</td><th style="border-left:2px solid var(--line)">x4</th><td>3</td><td>1</td><td>5</td><td>0</td></tr>
+</table></div>
+<h3>Properties of a metric</h3>
+<ol><li><b>Positivity</b>: d(i, j) &gt; 0 if i ≠ j, and d(i, i) = 0</li><li><b>Symmetry</b>: d(i, j) = d(j, i)</li><li><b>Triangle inequality</b>: d(i, j) ≤ d(i, k) + d(k, j). Going directly is never longer than taking a detour through k.</li></ol>
+<p>A distance that satisfies all three is a <b>metric</b>. Minkowski distances are metrics. <b>Cosine similarity is non-metric.</b></p>
+
+<h2 id="t2-bin">2.9 Binary attributes: contingency table and Jaccard</h2>
+<div class="grid two">
+<div class="card"><div class="tablewrap" style="margin:0"><table>
+<tr><th></th><th colspan="2" style="text-align:center">Object j</th><th></th></tr>
+<tr><th>Object i</th><th>1</th><th>0</th><th>sum</th></tr>
+<tr><th>1</th><td><b>q</b> (both 1)</td><td><b>r</b> (i=1, j=0)</td><td>q+r</td></tr>
+<tr><th>0</th><td><b>s</b> (i=0, j=1)</td><td><b>t</b> (both 0)</td><td>s+t</td></tr>
+<tr><th>sum</th><td>q+s</td><td>r+t</td><td>p</td></tr></table></div></div>
+<div class="card">
+<p class="small"><b>Symmetric binary</b> (both states equally important):</p>
+\[ d(i,j)=\frac{r+s}{q+r+s+t} \]
+<p class="small"><b>Asymmetric binary</b> (<b>ignore t</b>, negative matches are unimportant):</p>
+\[ d(i,j)=\frac{r+s}{q+r+s} \]
+<p class="small"><b>Jaccard coefficient</b> (similarity, asymmetric; also called "coherence"):</p>
+\[ sim_{Jaccard}(i,j)=\frac{q}{q+r+s}=1-d(i,j) \]
+</div></div>
+<div class="callout"><span class="ttl">Why ignore t?</span>For a disease test, two patients who both test <i>negative</i> for a rare disease aren't really "similar" because of that. Almost everyone is negative. Only shared <b>positives</b> (q) tell you something.</div>
+<h3>Worked example: which patients have a similar disease?</h3>
+<div class="tablewrap"><table>
+<tr><th>Name</th><th>Gender</th><th>Fever</th><th>Cough</th><th>Test-1</th><th>Test-2</th><th>Test-3</th><th>Test-4</th></tr>
+<tr><td>Jack</td><td>M</td><td>Y</td><td>N</td><td>P</td><td>N</td><td>N</td><td>N</td></tr>
+<tr><td>Mary</td><td>F</td><td>Y</td><td>N</td><td>P</td><td>N</td><td>P</td><td>N</td></tr>
+<tr><td>Jim</td><td>M</td><td>Y</td><td>P</td><td>N</td><td>N</td><td>N</td><td>N</td></tr>
+</table></div>
+<ol class="steps"><li><b>Drop gender</b>: it's symmetric. Keep the 6 asymmetric attributes.</li><li>Code <b>Y/P = 1, N = 0</b>. Jack = 1 0 1 0 0 0 · Mary = 1 0 1 0 1 0 · Jim = 1 1 0 0 0 0</li>
+<li><b>Jack vs Mary</b>: q = 2 (fever, T1), r = 0, s = 1 (T3) → d = (0 + 1)/(2 + 0 + 1) = <b>0.33</b></li>
+<li><b>Jack vs Jim</b>: q = 1 (fever), r = 1 (T1), s = 1 (cough) → d = 2/3 = <b>0.67</b></li>
+<li><b>Jim vs Mary</b>: q = 1, r = 1 (cough), s = 2 (T1, T3) → d = 3/4 = <b>0.75</b></li>
+<li><b>Conclusion</b>: Jack and Mary are the most likely to have a similar disease (lowest d). Jim and Mary are the least likely (highest d).</li></ol>
+
+<h2 id="t2-cat">2.10 Nominal, ordinal, ratio-scaled and mixed types</h2>
+<p>All three use the same mixed-type table:</p>
+<div class="tablewrap"><table>
+<tr><th>Object</th><th>Test-1 (nominal)</th><th>Test-2 (ordinal)</th><th>Test-3 (ratio)</th></tr>
+<tr><td>1</td><td>Code-A</td><td>Excellent</td><td>445</td></tr><tr><td>2</td><td>Code-B</td><td>Fair</td><td>22</td></tr><tr><td>3</td><td>Code-C</td><td>Good</td><td>164</td></tr><tr><td>4</td><td>Code-A</td><td>Excellent</td><td>1,210</td></tr>
+</table></div>
+<div class="grid three">
+<div class="card"><h4 style="margin-top:0">Nominal: simple matching</h4>
+\[ d(i,j)=\frac{p-m}{p},\quad sim=\frac{m}{p} \]
+<p class="small">m = # matches, p = # nominal attributes. Test-1 has p = 1, so d = 0 if the values match and 1 otherwise. Only <b>d(4,1) = 0</b>.</p>
+<p class="small">Method 2: create one <b>binary attribute per nominal state</b> (one-hot encoding).</p>
+<div class="tablewrap"><table><tr><td>0</td><td></td><td></td><td></td></tr><tr><td>1</td><td>0</td><td></td><td></td></tr><tr><td>1</td><td>1</td><td>0</td><td></td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td></tr></table></div></div>
+<div class="card"><h4 style="margin-top:0">Ordinal: rank → [0, 1]</h4>
+\[ z_{if}=\frac{r_{if}-1}{M_f-1} \]
+<p class="small">fair = 1, good = 2, excellent = 3 (M<sub>f</sub> = 3) → fair = 0, good = 0.5, excellent = 1.0. Then use Euclidean distance: d(2,1) = |0 − 1| = 1.</p>
+<div class="tablewrap"><table><tr><td>0</td><td></td><td></td><td></td></tr><tr><td>1</td><td>0</td><td></td><td></td></tr><tr><td>0.5</td><td>0.5</td><td>0</td><td></td></tr><tr><td>0</td><td>1</td><td>0.5</td><td>0</td></tr></table></div></div>
+<div class="card"><h4 style="margin-top:0">Ratio-scaled: log transform</h4>
+\[ y_{if}=\log_{10}(x_{if}) \]
+<p class="small">Treating raw ratio values like interval data distorts the scale, so apply a log (or treat them as continuous ordinal). log 445 = 2.65, log 22 = 1.34, log 164 = 2.21, log 1210 = 3.08. Then Euclidean: d(2,1) = |1.34 − 2.65| = 1.31.</p>
+<div class="tablewrap"><table><tr><td>0</td><td></td><td></td><td></td></tr><tr><td>1.31</td><td>0</td><td></td><td></td></tr><tr><td>0.44</td><td>0.87</td><td>0</td><td></td></tr><tr><td>0.43</td><td>1.74</td><td>0.87</td><td>0</td></tr></table></div>
+<p class="small muted">Computed from the logs: d(3,2) = 0.87, d(4,2) = 1.74. The slide prints 0.8 and 1.4; use your own computed values.</p></div>
+</div>
+
+<h2 id="t2-cos">2.11 Cosine similarity, Hamming distance and edit distance</h2>
+<h3>Cosine similarity (documents and term-frequency vectors)</h3>
+<div class="formula">\[ \cos(d_1,d_2)=\frac{d_1\cdot d_2}{\lVert d_1\rVert\times\lVert d_2\rVert},\qquad \lVert d\rVert=\sqrt{x_1^2+x_2^2+\cdots+x_p^2} \]</div>
+<div class="tablewrap"><table>
+<tr><th>Doc</th><th>team</th><th>coach</th><th>hockey</th><th>baseball</th><th>soccer</th><th>penalty</th><th>score</th><th>win</th><th>loss</th><th>season</th></tr>
+<tr><td>Doc1</td><td>5</td><td>0</td><td>3</td><td>0</td><td>2</td><td>0</td><td>0</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>Doc2</td><td>3</td><td>0</td><td>2</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+</table></div>
+<ol class="steps"><li>Dot product: 5×3 + 3×2 + 2×1 + 2×1 = <b>25</b> (all other terms are 0)</li><li>‖d1‖ = √(25 + 9 + 4 + 4) = √42 = <b>6.481</b></li><li>‖d2‖ = √(9 + 4 + 1 + 1 + 1 + 1) = √17 = <b>4.123</b></li><li>cos = 25/(6.481 × 4.123) = <b>0.94</b>, so the documents are very similar</li></ol>
+<div class="figure">
+<svg viewBox="0 0 620 160" role="img" aria-label="Cosine angle interpretation">
+  <g transform="translate(20,10)"><path d="M20 130H190M20 130V10" style="stroke:var(--muted)"/><path d="M20 130L180 40" style="stroke:var(--t1)" stroke-width="3"/><path d="M20 130L175 60" style="stroke:var(--t3)" stroke-width="3"/><text x="105" y="150" text-anchor="middle" font-size="12" font-weight="700">small angle → cos ≈ 1</text><text x="105" y="20" text-anchor="middle" font-size="11" class="mut">very similar</text></g>
+  <g transform="translate(220,10)"><path d="M20 130H190M20 130V10" style="stroke:var(--muted)"/><path d="M20 130L180 130" style="stroke:var(--t1)" stroke-width="3"/><path d="M20 130L20 15" style="stroke:var(--t3)" stroke-width="3"/><text x="105" y="150" text-anchor="middle" font-size="12" font-weight="700">90° → cos = 0</text><text x="105" y="20" text-anchor="middle" font-size="11" class="mut">orthogonal, no match</text></g>
+  <g transform="translate(420,10)"><path d="M20 130H190M20 130V10" style="stroke:var(--muted)"/><path d="M20 130L90 100" style="stroke:var(--t1)" stroke-width="3"/><path d="M20 130L185 59" style="stroke:var(--t3)" stroke-width="3"/><text x="105" y="150" text-anchor="middle" font-size="12" font-weight="700">same direction → cos = 1</text><text x="105" y="20" text-anchor="middle" font-size="11" class="mut">even if lengths differ</text></g>
+</svg>
+<div class="cap">Cosine ignores <b>length</b> (how long the document is) and compares only <b>direction</b> (the mix of words). It also ignores 0–0 matches, which is why it suits sparse vectors. It's a <b>non-metric</b> measure.</div></div>
+<h3>Hamming distance</h3>
+<p>The number of positions in which two vectors differ. p1 = 10101, p2 = 10011 → they differ in positions 3 and 4 → <b>d = 2</b> (the L₁ norm on binary vectors). It works for categorical vectors too: x = (married, low income, cheat), y = (single, low income, not cheat) → <b>d = 2</b>.</p>
+<h3>Edit distance (strings)</h3>
+<p>The minimum number of <b>inserts and deletes</b> needed to turn one string into another. It's computed with dynamic programming and is used for typing-error correction and DNA comparison.</p>
+<p>x = abcde → y = bcduve: delete a, insert u and v after d → <b>edit distance = 3</b>. Variants also allow <b>mutate</b> (substitute a character), substring reversal and block transposition (DNA), or character transposition (spelling).</p>
+
+<div class="callout exam"><span class="ttl">Which measure should I use? (the slide's "Check your understanding")</span>
+<div class="tablewrap" style="margin:6px 0 0"><table>
+<tr><th>Data</th><th>Use</th></tr>
+<tr><td>Numeric attributes (height, weight, coordinates)</td><td>Minkowski: Euclidean / Manhattan / supremum (normalise first!)</td></tr>
+<tr><td>Asymmetric binary (tests, presence/absence of rare items)</td><td>Asymmetric binary dissimilarity / <b>Jaccard</b></td></tr>
+<tr><td>Symmetric binary</td><td>(r + s)/(q + r + s + t)</td></tr>
+<tr><td>Nominal</td><td>Simple matching or one-hot encoding</td></tr>
+<tr><td>Ordinal</td><td>Rank → z = (r − 1)/(M − 1), then Euclidean</td></tr>
+<tr><td>Term-frequency / count vectors (documents, participation counts)</td><td><b>Cosine similarity</b></td></tr>
+<tr><td>Bit strings, equal-length categorical vectors</td><td>Hamming</td></tr>
+<tr><td>Strings of different lengths, DNA</td><td>Edit distance</td></tr>
+</table></div>
+<p class="small" style="margin-top:8px">Slide example: students' <i>count</i> of participation in seminar / hackathon / internship / volunteer / others. These are frequency vectors, so the answer is <b>cosine similarity</b>.</p></div>
+
+<div class="callout tip"><span class="ttl">Check yourself: Topic 2</span>
+<ol class="small"><li>Classify: postcode, °C, Kelvin, satisfaction 1–5, income, smoker (Y/N), blood test (+/−).</li><li>Data 3, 7, 7, 8, 10, 25: compute the mean, median, mode, Q1, Q3, IQR. Is 25 an outlier?</li><li>In a right-skewed distribution, order the mean, median and mode.</li><li>For points (2, 6) and (5, 2), compute L₁, L₂ and L∞.</li><li>Why does Jaccard ignore t?</li><li>Compute the cosine similarity of (1, 1, 0) and (1, 0, 1).</li></ol>
+<details class="reveal"><summary>Answers</summary><div class="body small">1) nominal, interval, ratio, ordinal, ratio, symmetric binary, asymmetric binary. 2) mean 10, median 7.5, mode 7, Q1 7, Q3 10, IQR 3, upper fence 14.5 → 25 is an outlier. 3) mode &lt; median &lt; mean. 4) L₁ = 3 + 4 = 7, L₂ = 5, L∞ = 4. 5) Shared negatives (0–0) carry no information for asymmetric attributes. 6) 1/(√2 × √2) = 0.5.</div></details>
+<p class="small">Then do the <a href="#practice" data-topic="2">Topic 2 questions</a>.</p></div>
+<label class="donebox"><input type="checkbox" data-done="t2"> Mark Topic 2 as done</label>
+<div class="pager"><a class="btn" href="#t1">← Topic 1</a><a class="btn primary next" href="#t3">Topic 3 →</a></div>
+</section>

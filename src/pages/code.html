@@ -1,0 +1,77 @@
+<section class="page" id="page-code">
+<div class="hero">
+  <div class="kicker">Coding-related, but no coding</div>
+  <h1>Code → concept (Tutorials 2–4)</h1>
+  <p>"No coding but coding-related" usually means you're shown a snippet or its output and asked what it does, which concept it is, what the result means, or what's wrong. Each row below links a tutorial line to the lecture idea behind it.</p>
+</div>
+
+<h2 style="border:none">Tutorial 2: Know Your Data (BigMart Sales)</h2>
+<div class="tablewrap"><table>
+<tr><th>Code</th><th>What it does</th><th>Lecture concept</th></tr>
+<tr><td><code>df.shape</code></td><td>(rows, columns): number of data objects and attributes</td><td>Data objects vs attributes; dimensionality</td></tr>
+<tr><td><code>df.dtypes</code> / <code>df.info()</code></td><td>Data type of each column. A numeric column showing as <code>object</code> means it contains junk text.</td><td>Attribute types; data quality (accuracy)</td></tr>
+<tr><td><code>pd.to_numeric(col, errors="coerce")</code></td><td>Converts to a number; anything non-numeric becomes <code>NaN</code></td><td>Cleaning inconsistent or noisy values</td></tr>
+<tr><td><code>df.describe()</code></td><td>count, mean, std, min, 25%, 50%, 75%, max</td><td>Five-number summary, central tendency, dispersion</td></tr>
+<tr><td><code>df.isna().sum()</code></td><td>Number of missing values per column (<code>.mean()*100</code> gives a %)</td><td>Incomplete data</td></tr>
+<tr><td><code>df.duplicated().sum()</code> / <code>drop_duplicates()</code></td><td>Find or remove duplicate rows</td><td>Inconsistent/duplicate records, redundancy</td></tr>
+<tr><td><code>df["col"].value_counts()</code></td><td>Frequency of each category</td><td>Mode, nominal attributes, class imbalance</td></tr>
+<tr><td><code>sns.histplot</code> / <code>df.hist()</code></td><td>Histogram</td><td>Distribution shape, skewness, modality</td></tr>
+<tr><td><code>sns.boxplot</code></td><td>Boxplot</td><td>Quartiles, IQR, outliers</td></tr>
+<tr><td><code>sns.scatterplot</code> / <code>sns.pairplot</code></td><td>Scatter plot / scatterplot matrix</td><td>Correlation between numeric attributes</td></tr>
+<tr><td><code>sm.qqplot(x, line="45")</code> (statsmodels)</td><td>Q-Q plot against a normal distribution</td><td>Normality check, skew</td></tr>
+<tr><td><code>sns.countplot</code> / bar chart</td><td>Bar chart of category counts</td><td>Bar chart vs histogram</td></tr>
+</table></div>
+<div class="callout warn"><span class="ttl">Classic output trap</span>In BigMart, <code>Item_Fat_Content</code> has values like "Low Fat", "LF", "low fat" and "Regular", "reg". <code>value_counts()</code> shows 5 categories when there are really 2. That's an <b>inconsistency</b> (naming convention), fixed with <code>.replace({"LF": "Low Fat", "low fat": "Low Fat", "reg": "Regular"})</code>. <code>Item_Visibility = 0</code> is suspicious too: a product can't be invisible, so it's <b>disguised missing data</b>.</div>
+
+<h2 style="border:none">Tutorial 3: Data Preprocessing Part 1 (Credit Approval, BigMart)</h2>
+<div class="tablewrap"><table>
+<tr><th>Code</th><th>What it does</th><th>Lecture concept</th></tr>
+<tr><td><code>df.dropna()</code></td><td>Drops rows with any NaN</td><td>"Ignore the tuple"</td></tr>
+<tr><td><code>df.fillna(df.median())</code></td><td>Fills NaN with each column's median</td><td>Fill with a measure of central tendency</td></tr>
+<tr><td><code>df.replace("?", np.nan)</code></td><td>Turns the dataset's missing-value code into a real NaN</td><td>Null rule, disguised missing data</td></tr>
+<tr><td><code>SimpleImputer(strategy="most_frequent")</code></td><td>Fills categorical NaN with the mode</td><td>Univariate imputation</td></tr>
+<tr><td><code>SimpleImputer(strategy="mean")</code></td><td>Fills numeric NaN with the mean</td><td>Univariate imputation</td></tr>
+<tr><td><code>IterativeImputer()</code></td><td>Estimates each missing value from the other attributes (regression-like, iterated)</td><td>Multivariate imputation, "most probable value"</td></tr>
+<tr><td><code>age.map(lambda x: np.nan if x &lt; 0 else x)</code></td><td>Negative ages become missing</td><td>Noisy/inaccurate data; range check</td></tr>
+<tr><td><code>df.clip(lower=0, upper=5000)</code></td><td>Caps values to a known valid range</td><td>Handling noise and outliers</td></tr>
+<tr><td><code>s.replace("[^a-zA-Z]", "", regex=True)</code></td><td>Removes every character that isn't a letter</td><td>Cleaning inconsistent strings</td></tr>
+<tr><td><code>df1.merge(df2, on="key", how="outer")</code></td><td>SQL-style join on a key</td><td>Data integration, schema/entity matching</td></tr>
+<tr><td><code>pd.concat([a, b], axis=0)</code></td><td>Stacks rows (<code>axis=1</code> stacks columns)</td><td>Data integration</td></tr>
+<tr><td><code>pd.crosstab(a, b)</code></td><td>Contingency table of two categorical attributes</td><td>χ² input</td></tr>
+<tr><td><code>chi2_contingency(table)</code></td><td>Returns <code>chi2, p, dof, expected</code></td><td>χ² test: p ≤ 0.05 → dependent</td></tr>
+<tr><td><code>df.cov()</code></td><td>Covariance matrix</td><td>Covariance (scale-dependent)</td></tr>
+<tr><td><code>df.corr()</code> + <code>sns.heatmap</code></td><td>Pearson correlation matrix</td><td>Correlation, redundancy detection</td></tr>
+</table></div>
+
+<h2 style="border:none">Tutorial 4: Data Preprocessing Part 2 (the newly uploaded zip)</h2>
+<div class="tablewrap"><table>
+<tr><th>Code</th><th>What it does</th><th>Lecture concept</th></tr>
+<tr><td><code>MinMaxScaler().fit_transform(X)</code></td><td>Scales each column to [0, 1]</td><td>Min-max normalisation</td></tr>
+<tr><td><code>StandardScaler().fit_transform(X)</code></td><td>Each column → mean 0, SD 1</td><td>Z-score normalisation (standardisation)</td></tr>
+<tr><td><code>scaler.inverse_transform(Xs)</code></td><td>Back to the original values</td><td>Saving normalisation parameters</td></tr>
+<tr><td><code>pd.cut(x, bins=[-1,11,17,23], labels=[...])</code></td><td>Continuous → labelled intervals</td><td>Discretisation / binning</td></tr>
+<tr><td><code>income.map(lambda x: "high" if x &gt; 5000 else "low")</code></td><td>Threshold-based categories</td><td>Discretisation, concept hierarchy</td></tr>
+<tr><td><code>df.groupby("A").mean()</code> / <code>.agg({"C":"mean","D":"sum"})</code></td><td>Summarise per group</td><td>Aggregation, data cube, numerosity reduction</td></tr>
+<tr><td><code>SMOTE(k_neighbors=5).fit_resample(X, y)</code></td><td>Creates synthetic minority samples until the classes are balanced</td><td>Imbalanced data, oversampling</td></tr>
+<tr><td><code>SelectKBest(chi2, k=5)</code></td><td>Keeps the 5 attributes with the highest χ² score against the target</td><td>Attribute subset selection</td></tr>
+<tr><td><code>upper = corr.where(np.triu(...k=1))</code>; drop if &gt; 0.95</td><td>Finds highly correlated pairs and drops one of each</td><td>Redundant attributes</td></tr>
+<tr><td><code>PCA(n_components=k).fit_transform(X)</code></td><td>Projects onto k principal components</td><td>PCA, feature extraction</td></tr>
+<tr><td><code>pca.explained_variance_ratio_</code></td><td>Share of variance per PC (sorted, sums to 1)</td><td>PCs sorted by significance</td></tr>
+<tr><td><code>LinearRegression().fit(X, y)</code>; <code>.coef_</code>, <code>.intercept_</code></td><td>Fits Y = wX + b; returns the w's and b</td><td>Regression (parametric reduction)</td></tr>
+<tr><td><code>mean_squared_error</code>, <code>mean_absolute_error</code>, <code>.score()</code> (R²)</td><td>Evaluate the regression fit</td><td>Comparing PCA vs full data</td></tr>
+</table></div>
+
+<h2 style="border:none">Gotchas that make good test questions</h2>
+<div class="grid two">
+<div class="card"><b>pandas vs numpy SD</b><p class="small"><code>df["x"].std()</code> uses <b>n − 1</b> (sample). <code>np.std(x)</code> uses <b>N</b> (population). For the salary data: pandas gives 20.34, numpy gives 19.47.</p></div>
+<div class="card"><b>Quartiles</b><p class="small"><code>describe()</code> interpolates, so its Q1/Q3 can differ from the hand "median of halves" method (salary: 49.25 vs 48.5).</p></div>
+<div class="card"><b>Normalise before SMOTE, k-NN and PCA</b><p class="small">All three use distances or variances. Without scaling, a large-range attribute (income) dominates.</p></div>
+<div class="card"><b>pd.cut edges</b><p class="small">n + 1 edges → n bins; intervals are right-inclusive (a, b] by default. <code>bins=[0,10,20]</code> → (0, 10], (10, 20], and the value 0 becomes NaN.</p></div>
+<div class="card"><b>p-value direction</b><p class="small">Small p (≤ α) → reject independence → <b>related</b>. Large p → no evidence of a relationship.</p></div>
+<div class="card"><b>fit vs transform</b><p class="small">Fit the scaler/PCA on training data, then use the <i>same</i> fitted object to transform test data. Never re-fit on the test set.</p></div>
+</div>
+
+<h2 style="border:none">Practice: read the code</h2>
+<p class="small muted">These are also in the question bank under "Code-reading".</p>
+<div id="codeQuiz"></div>
+</section>
