@@ -227,3 +227,13 @@ body.quick .page.topic h2{margin-top:1.6em}
 .sidesearch{display:flex;align-items:center;gap:8px;width:100%;margin:4px 0 6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer;font-size:.95rem;min-height:44px}
 .flashsec{animation:flash 1.6s ease}
 @keyframes flash{0%{background:var(--hlc)}100%{background:transparent}}
+
+/* step-by-step solutions */
+.ws{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:16px 0}
+.ws > h3:first-child{margin-top:0}
+.ws h4{margin:18px 0 8px;font-size:1rem}
+.sym table{width:100%;font-size:.92rem}
+.sym td:first-child{white-space:nowrap;font-weight:600;width:1%}
+.ws .steps > li{margin-bottom:6px}
+@media (max-width:600px){.ws{padding:12px 12px;border-radius:12px}}
+@media (max-width:420px){.ws .formula .katex-display{font-size:.95em}}

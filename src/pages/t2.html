@@ -5,6 +5,7 @@
   <p>The most calculation-heavy topic. Practise every worked example with a calculator until you can do it without looking.</p>
   <div class="toc"><a href="#t2-sets">Data set types</a><a href="#t2-attr">Attribute types</a><a href="#t2-central">Mean / median / mode</a><a href="#t2-spread">Variance &amp; SD</a><a href="#t2-box">Quartiles &amp; boxplot</a><a href="#t2-plots">Graphs</a><a href="#t2-prox">Similarity &amp; distance</a><a href="#t2-num">Minkowski</a><a href="#t2-bin">Binary &amp; Jaccard</a><a href="#t2-cat">Nominal / ordinal / ratio</a><a href="#t2-cos">Cosine, Hamming, edit</a></div>
 </div>
+<div class="callout tip"><span class="ttl">Stuck on a calculation?</span>Every formula in this topic is worked step by step, with symbols explained, on the <a href="#sv-t2">Step-by-step solutions</a> page.</div>
 <div class="must" data-auto><span class="ttl">Must know for the test</span><ol><li>Attribute types: <b>nominal, binary (symmetric/asymmetric), ordinal, interval, ratio</b>. Interval has <b>no true zero</b>.</li><li>Central tendency: <b>mean</b> (weighted, trimmed), <b>median</b> (incl. grouped formula), <b>mode</b>.</li><li>Spread: <b>variance / SD</b> (N vs n−1), <b>quartiles, IQR = Q3 − Q1</b>, outlier = beyond <b>1.5×IQR</b>.</li><li>Plots: <b>boxplot, histogram, quantile, Q-Q, scatter</b>, and what each one shows.</li><li>Distances: <b>Minkowski</b> (Manhattan p=1, Euclidean p=2, supremum p→∞), <b>binary / Jaccard</b>, nominal, ordinal, ratio (log).</li><li><b>Cosine</b> for documents/count vectors; <b>Hamming</b> for bit strings; <b>edit distance</b> for strings.</li></ol></div>
 
 
@@ -274,6 +275,7 @@ Standard deviation = √variance.</div>
 <tr><th>x3</th><td>3</td><td>6</td><td>0</td><td></td><th style="border-left:2px solid var(--line)">x3</th><td>2.24</td><td>5.10</td><td>0</td><td></td><th style="border-left:2px solid var(--line)">x3</th><td>2</td><td>5</td><td>0</td><td></td></tr>
 <tr><th>x4</th><td>6</td><td>1</td><td>7</td><td>0</td><th style="border-left:2px solid var(--line)">x4</th><td>4.24</td><td>1</td><td>5.39</td><td>0</td><th style="border-left:2px solid var(--line)">x4</th><td>3</td><td>1</td><td>5</td><td>0</td></tr>
 </table></div>
+<div class="callout exam"><span class="ttl">Confused by supremum?</span>Supremum = <b>the biggest single gap</b> between the two points on any one attribute. Subtract attribute by attribute, make each gap positive, and pick the largest. For example, x2 = (3, 5) and x3 = (2, 0) have gaps |3 − 2| = 1 and |5 − 0| = 5, so the supremum = max(1, 5) = <b>5</b>. <a href="#sv-sup">Full explanation, pictures and a calculator →</a></div>
 <h3>Properties of a metric</h3>
 <ol><li><b>Positivity</b>: d(i, j) &gt; 0 if i ≠ j, and d(i, i) = 0</li><li><b>Symmetry</b>: d(i, j) = d(j, i)</li><li><b>Triangle inequality</b>: d(i, j) ≤ d(i, k) + d(k, j). Going directly is never longer than taking a detour through k.</li></ol>
 <p>A distance that satisfies all three is a <b>metric</b>. Minkowski distances are metrics. <b>Cosine similarity is non-metric.</b></p>

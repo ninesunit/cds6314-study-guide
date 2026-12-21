@@ -1,0 +1,608 @@
+<section class="page" id="page-solve">
+<div class="hero">
+  <div class="kicker">Calculations</div>
+  <h1>Step-by-step solutions</h1>
+  <p>Every formula in Topics 2–4, explained slowly. Each one shows <b>what every symbol means</b>, the lecture's own <b>worked example done step by step</b>, <b>how to lay it out in the test</b>, the <b>common mistakes</b>, and a <b>new question to try</b> with its full solution.</p>
+</div>
+<div class="toc"><a href="#sv-how">How to use this page</a><a href="#sv-t2">Topic 2: statistics</a><a href="#sv-sup">★ Supremum explained</a><a href="#sv-prox">Topic 2: distances</a><a href="#sv-t3">Topic 3</a><a href="#sv-t4">Topic 4</a></div>
+
+<h2 id="sv-how">How to use this page</h2>
+<div class="callout tip"><span class="ttl">The 4-line method for any calculation question</span>
+<ol style="margin:0"><li><b>Write the formula</b> first, exactly as on the slide. Markers often give a mark just for this.</li><li><b>Substitute</b>: rewrite the formula with the numbers in place of the symbols.</li><li><b>Work it out in small steps</b>, one operation per line. Don't jump to the answer.</li><li><b>Answer and interpret</b>: give the number (2 decimal places unless told otherwise) and say what it means in one sentence, e.g. "lift &lt; 1, so B and C are negatively correlated".</li></ol></div>
+<div class="callout"><span class="ttl">Topic 1 has no calculations</span>Topic 1 (Data Mining Concepts) is all definitions and process models: KDD steps, CRISP-DM, SEMMA, kinds of data and patterns, and issues. Practise it with the MCQs and discussion questions in the <a href="#practice" data-topic="1">question bank</a>. Everything below is Topics 2, 3 and 4.</div>
+
+<h2 id="sv-t2"><span class="pill t2">Topic 2</span> Statistics, step by step</h2>
+<p class="small muted">Lecture 2 uses one salary data set for most examples (in thousands of dollars): <b>30, 36, 47, 50, 52, 52, 56, 60, 63, 70, 70, 110</b>. That's 12 values, already sorted.</p>
+
+<!-- MEAN -->
+<div class="ws" id="sv-mean">
+<h3>1. Mean (average)</h3>
+<div class="formula">\[ \bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i=\frac{x_1+x_2+\cdots+x_n}{n} \]</div>
+<div class="sym"><table><tr><th>Symbol</th><th>Means</th></tr>
+<tr><td>\(\bar x\)</td><td>"x-bar", the <b>sample</b> mean. (\(\mu\), "mu", is the <b>population</b> mean. It's calculated the same way, with N instead of n.)</td></tr>
+<tr><td>\(\sum\)</td><td>"sum of": add up everything after it</td></tr>
+<tr><td>\(x_i\)</td><td>the i-th value in the data</td></tr>
+<tr><td>\(n\)</td><td>how many values there are</td></tr></table></div>
+<p><b>In words:</b> add every value, then divide by how many values there are.</p>
+<h4>Worked example (Lecture 2, slide 17)</h4>
+<ol class="steps">
+<li><b>Count the values:</b> there are \(n = 12\) salaries.</li>
+<li><b>Add them all:</b> \(30+36+47+50+52+52+56+60+63+70+70+110 = 696\)</li>
+<li><b>Divide by n:</b> \(\bar x = \dfrac{696}{12} = 58\)</li>
+<li><b>Answer:</b> the mean salary is <b>$58,000</b>.</li></ol>
+<div class="callout warn"><span class="ttl">Common mistakes</span>Forgetting a value when adding, so count your values twice. The mean is <b>pulled by outliers</b>: the one 110 drags it up, which is why the median (54) is lower.</div>
+</div>
+
+<!-- WEIGHTED MEAN -->
+<div class="ws" id="sv-wmean">
+<h3>2. Weighted mean</h3>
+<div class="formula">\[ \bar{x}=\frac{\sum_{i=1}^{n}w_i\,x_i}{\sum_{i=1}^{n}w_i} \]</div>
+<div class="sym"><table><tr><th>Symbol</th><th>Means</th></tr>
+<tr><td>\(w_i\)</td><td>the <b>weight</b> (importance) of value i</td></tr>
+<tr><td>\(w_i x_i\)</td><td>value × its weight</td></tr>
+<tr><td>bottom line</td><td>the total of all the weights</td></tr></table></div>
+<p><b>In words:</b> multiply each value by its weight, add those products, then divide by the total weight.</p>
+<h4>Worked example (Lecture 2, slide 18): course marks, "treat percentage as weight"</h4>
+<div class="tablewrap"><table><tr><th>Component</th><th>Weight \(w\)</th><th>Score \(x\)</th><th>\(w \times x\)</th></tr>
+<tr><td>Project</td><td>30</td><td>88</td><td>88 × 30 = 2640</td></tr>
+<tr><td>Test</td><td>20</td><td>71</td><td>71 × 20 = 1420</td></tr>
+<tr><td>Lab test</td><td>10</td><td>97</td><td>97 × 10 = 970</td></tr>
+<tr><td>Final exam</td><td>40</td><td>90</td><td>90 × 40 = 3600</td></tr>
+<tr><th>Total</th><th>100</th><th></th><th>8630</th></tr></table></div>
+<ol class="steps"><li><b>Multiply</b> each score by its weight (last column).</li><li><b>Add the products:</b> 2640 + 1420 + 970 + 3600 = 8630</li><li><b>Add the weights:</b> 30 + 20 + 10 + 40 = 100</li><li><b>Divide:</b> \(\bar x = \dfrac{8630}{100} = 86.3\)</li></ol>
+<div class="callout warn"><span class="ttl">Common mistake</span>Dividing by the number of items (4) instead of the <b>sum of the weights</b> (100).</div>
+</div>
+
+<!-- TRIMMED -->
+<div class="ws" id="sv-trim">
+<h3>3. Trimmed mean</h3>
+<p><b>Method:</b> <b>sort</b> the data, chop the same number of values off <b>each end</b>, then take the ordinary mean of what's left. It reduces the effect of outliers.</p>
+<h4>Worked example (Lecture 2, slide 19): 12, 14, 19, 20, 22, 24, 25, 26, 26, 50</h4>
+<ol class="steps"><li><b>Normal mean first:</b> sum = 238, n = 10, so mean = 238 / 10 = <b>23.8</b>. The 50 is pulling it up.</li>
+<li><b>Check it's sorted</b> ("must be in numeric order"). It is.</li>
+<li><b>Remove 1 from each end:</b> drop 12 (lowest) and 50 (highest). Left: 14, 19, 20, 22, 24, 25, 26, 26 (8 values).</li>
+<li><b>Add what's left:</b> 14 + 19 + 20 + 22 + 24 + 25 + 26 + 26 = 176</li>
+<li><b>Divide by the new count (8):</b> 176 / 8 = <b>22</b></li></ol>
+<div class="callout warn"><span class="ttl">Common mistakes</span>Dividing by the old n (10) instead of the new count (8). Trimming only one end. Trimming too much (the slide warns against ~20% at both ends, because you lose information).</div>
+</div>
+
+<!-- MEDIAN -->
+<div class="ws" id="sv-median">
+<h3>4. Median</h3>
+<p><b>Method:</b> sort the data. If n is <b>odd</b>, the median is the middle value, at position \(\frac{n+1}{2}\). If n is <b>even</b>, it's the <b>average of the two middle values</b>, at positions \(\frac n2\) and \(\frac n2+1\).</p>
+<h4>Worked examples (Lecture 2, slide 20)</h4>
+<ol class="steps"><li><b>Odd:</b> 8 9 9 9 9 10 11 11 11 13 13 has n = 11. Middle position = (11 + 1)/2 = 6th value = <b>10</b>.</li>
+<li><b>Even:</b> 4 5 8 11 12 21 has n = 6. Middle positions are the 3rd and 4th, which are 8 and 11. Median = (8 + 11)/2 = <b>9.5</b>.</li>
+<li><b>Salary data:</b> n = 12, so take the 6th and 7th values: 52 and 56. Median = (52 + 56)/2 = <b>54</b>.</li></ol>
+<div class="callout"><span class="ttl">Note on the slide's even example</span>The slide prints "8+10 / 2 = 9.5". The two middle values of 4 5 8 11 12 21 are actually 8 and 11, and (8 + 11)/2 = 9.5, so the answer 9.5 is right.</div>
+</div>
+
+<!-- GROUPED MEDIAN -->
+<div class="ws" id="sv-gmed">
+<h3>5. Median of grouped data (interpolation)</h3>
+<div class="formula">\[ \text{median}\approx L_1+\frac{\frac{n}{2}-\left(\sum freq\right)_l}{freq_{median}}\times width \]</div>
+<div class="sym"><table><tr><th>Symbol</th><th>Means</th></tr>
+<tr><td>\(n\)</td><td>total count (all frequencies added)</td></tr>
+<tr><td>median class</td><td>the first class whose <b>cumulative</b> frequency is <b>more than n/2</b></td></tr>
+<tr><td>\(L_1\)</td><td>the <b>lower limit</b> of the median class</td></tr>
+<tr><td>\((\sum freq)_l\)</td><td>the <b>sum of frequencies before</b> the median class (the cumulative frequency of the class just before it)</td></tr>
+<tr><td>\(freq_{median}\)</td><td>the frequency <b>of</b> the median class itself</td></tr>
+<tr><td>\(width\)</td><td>the class width, \(L_2 - L_1\)</td></tr></table></div>
+<h4>Worked example (Lecture 2, slides 20–21): monthly expenses</h4>
+<div class="tablewrap"><table><tr><th>Expenses</th><th>Families</th><th>Cumulative</th></tr>
+<tr><td>0–99</td><td>38</td><td>38</td></tr><tr><td>100–199</td><td>37</td><td>38 + 37 = 75</td></tr>
+<tr style="background:var(--hlbg,rgba(255,214,0,.18))"><td><b>200–299</b></td><td><b>32</b></td><td><b>75 + 32 = 107</b> ← first > 89</td></tr>
+<tr><td>300–399</td><td>28</td><td>135</td></tr><tr><td>400–499</td><td>43</td><td>178</td></tr></table></div>
+<ol class="steps">
+<li><b>Total:</b> n = 38 + 37 + 32 + 28 + 43 = 178</li>
+<li><b>Half of n:</b> n/2 = 178/2 = 89. The median is the 89th family.</li>
+<li><b>Build the cumulative column</b> (running total, shown in the table).</li>
+<li><b>Find the median class:</b> the first cumulative value above 89 is 107, so the median class is <b>200–299</b>.</li>
+<li><b>Read off the pieces:</b> \(L_1 = 200\), sum before = <b>75</b> (the cumulative of the row above), \(freq_{median} = 32\), width = <b>99</b> (the slide's value; 299 − 200 = 99).</li>
+<li><b>Substitute:</b> \(\text{median} = 200 + \dfrac{89-75}{32}\times 99\)</li>
+<li><b>Work it out:</b> \(89 - 75 = 14\); \(14/32 = 0.4375\); \(0.4375 \times 99 = 43.31\)</li>
+<li><b>Add:</b> 200 + 43.31 = <b>243.31</b></li></ol>
+<div class="callout warn"><span class="ttl">Common mistakes</span>Using the cumulative frequency <i>of</i> the median class (107) instead of the one <i>before</i> it (75). Using n instead of n/2. Picking the class with the biggest frequency (that's the <i>modal</i> class, not the median class).</div>
+</div>
+
+<!-- MODE -->
+<div class="ws" id="sv-mode">
+<h3>6. Mode and the empirical formula</h3>
+<p><b>Mode</b> = the value that occurs most often. In 8 9 9 9 9 10 11 11 11 13, the value 9 appears 4 times, so the <b>mode is 9</b>. Salary data: 52 and 70 both appear twice, so it is <b>bimodal</b> (modes 52 and 70).</p>
+<div class="formula">\[ mean - mode \approx 3\times(mean - median) \]</div>
+<p>For <b>moderately skewed, unimodal</b> data you can estimate the mode from the mean and median. Rearranged: \(mode \approx 3\times median - 2\times mean\).</p>
+<ol class="steps"><li><b>Example:</b> mean = 58, median = 54.</li><li>mode ≈ 3 × 54 − 2 × 58 = 162 − 116 = <b>46</b>.</li><li>Check with the formula: mean − mode = 58 − 46 = 12, and 3 × (58 − 54) = 12 ✔</li></ol>
+</div>
+
+<!-- VARIANCE -->
+<div class="ws" id="sv-var">
+<h3>7. Variance and standard deviation</h3>
+<div class="formula">\[ \sigma^2=\frac1N\sum(x_i-\mu)^2 \] \[ \sigma^2=\frac1N\sum x_i^2-\mu^2 \ \ \text{(shortcut)} \] \[ \sigma=\sqrt{\sigma^2} \]</div>
+<div class="formula">\[ s^2=\frac{1}{n-1}\sum(x_i-\bar x)^2 \ \ \text{(sample)} \]</div>
+<div class="sym"><table><tr><th>Symbol</th><th>Means</th></tr>
+<tr><td>\(\sigma^2\)</td><td>population variance ("sigma squared"): the average squared distance from the mean</td></tr>
+<tr><td>\(\sigma\)</td><td>standard deviation: the square root of the variance, in the <b>same units as the data</b></td></tr>
+<tr><td>\(s^2\)</td><td>sample variance: divide by <b>n − 1</b> instead of N</td></tr>
+<tr><td>\(x_i-\mu\)</td><td>how far one value is from the mean (its deviation)</td></tr></table></div>
+<h4>Worked example (Lecture 2, slide 26): the salary data, population formula</h4>
+<p class="small">The slide uses the <b>shortcut</b> form: (average of the squares) − (mean squared).</p>
+<div class="tablewrap"><table><tr><th>x</th><th>x²</th><th>x − 58</th><th>(x − 58)²</th></tr>
+<tr><td>30</td><td>900</td><td>−28</td><td>784</td></tr><tr><td>36</td><td>1296</td><td>−22</td><td>484</td></tr>
+<tr><td>47</td><td>2209</td><td>−11</td><td>121</td></tr><tr><td>50</td><td>2500</td><td>−8</td><td>64</td></tr>
+<tr><td>52</td><td>2704</td><td>−6</td><td>36</td></tr><tr><td>52</td><td>2704</td><td>−6</td><td>36</td></tr>
+<tr><td>56</td><td>3136</td><td>−2</td><td>4</td></tr><tr><td>60</td><td>3600</td><td>2</td><td>4</td></tr>
+<tr><td>63</td><td>3969</td><td>5</td><td>25</td></tr><tr><td>70</td><td>4900</td><td>12</td><td>144</td></tr>
+<tr><td>70</td><td>4900</td><td>12</td><td>144</td></tr><tr><td>110</td><td>12100</td><td>52</td><td>2704</td></tr>
+<tr><th>Sum</th><th>44918</th><th>0</th><th>4550</th></tr></table></div>
+<ol class="steps">
+<li><b>Mean first:</b> μ = 58 (from section 1).</li>
+<li><b>Shortcut way:</b> square every value and add: Σx² = 44918. Divide by N: 44918 / 12 = 3743.17. Subtract μ² = 58² = 3364. So σ² = 3743.17 − 3364 = <b>379.17</b>.</li>
+<li><b>Definition way (same answer):</b> add the squared deviations: Σ(x − 58)² = 4550. Divide by N: 4550 / 12 = <b>379.17</b>.</li>
+<li><b>Standard deviation:</b> σ = √379.17 = <b>19.47</b> (thousand dollars).</li>
+<li><b>Interpret (slide):</b> about 95% of values lie within 2σ of the mean: 58 ± 2(19.47) gives 19.0 to 96.9. The person earning 110 has z = (110 − 58)/19.47 ≈ 2.7, close to 3 SDs above the mean (the slide rounds this to 3).</li></ol>
+<div class="callout"><span class="ttl">Sample version</span>If the question says "sample", divide by n − 1 = 11: s² = 4550 / 11 = 413.64, so s = 20.34. The deviations column always adds up to 0, which is a handy check.</div>
+<div class="callout warn"><span class="ttl">Common mistakes</span>Forgetting to subtract μ² in the shortcut. Squaring the sum (696²) instead of summing the squares. Giving the variance when the SD was asked (take the square root!).</div>
+</div>
+
+<!-- QUARTILES -->
+<div class="ws" id="sv-quart">
+<h3>8. Quartiles, IQR, five-number summary and outliers</h3>
+<div class="formula">\[ IQR = Q_3 - Q_1 \] \[ \text{outlier if } x \gt Q_3 + 1.5\,IQR \] \[ \text{or } x \lt Q_1 - 1.5\,IQR \]</div>
+<p class="small">(The slide prints "IQR = Q1 − Q3"; it means Q3 − Q1, the middle half of the data, which must be positive.)</p>
+<h4>Worked example: salary data</h4>
+<ol class="steps">
+<li><b>Median (Q2):</b> (52 + 56)/2 = <b>54</b>.</li>
+<li><b>Split into halves:</b> lower half = 30, 36, 47, 50, 52, 52; upper half = 56, 60, 63, 70, 70, 110.</li>
+<li><b>Q1</b> = median of the lower half = (47 + 50)/2 = <b>48.5</b>.</li>
+<li><b>Q3</b> = median of the upper half = (63 + 70)/2 = <b>66.5</b>.</li>
+<li><b>IQR</b> = 66.5 − 48.5 = <b>18</b>.</li>
+<li><b>Fences:</b> 1.5 × 18 = 27. Upper fence = 66.5 + 27 = <b>93.5</b>. Lower fence = 48.5 − 27 = <b>21.5</b>.</li>
+<li><b>Outliers:</b> 110 > 93.5, so <b>110 is an outlier</b>. Nothing is below 21.5.</li>
+<li><b>Five-number summary:</b> min 30, Q1 48.5, median 54, Q3 66.5, max 110.</li></ol>
+<div class="callout tip"><span class="ttl">In a boxplot</span>The box runs from 48.5 to 66.5 with a line at 54. The upper whisker stops at 70 (the largest non-outlier), and 110 is drawn as its own dot.</div>
+</div>
+
+<h2 id="sv-sup"><span class="pill t2">Topic 2</span> ★ Supremum distance, explained from zero</h2>
+<blockquote class="slide"><span class="ref">Slide says · Lecture 2, slide 48</span><b>p → ∞</b>: (L<sub>max</sub> norm, L<sub>∞</sub> norm) "supremum" distance. <b>The maximum difference between any component (attribute) of the vectors.</b></blockquote>
+
+<div class="ws">
+<h3>The one-sentence version</h3>
+<div class="callout tip" style="font-size:1.05rem"><span class="ttl">Supremum = the biggest single gap</span>Find the difference on <b>each attribute separately</b>, make each one positive, and the supremum distance is simply the <b>largest</b> of those numbers. Nothing is added and nothing is squared.</div>
+<div class="formula">\[ d(i,j)=\max_{f=1}^{\,l}\,|x_{if}-x_{jf}| \]</div>
+<div class="sym"><table><tr><th>Symbol</th><th>Means</th></tr>
+<tr><td>\(i, j\)</td><td>the two objects (rows / points) you're comparing</td></tr>
+<tr><td>\(f\)</td><td>an attribute (column). f = 1 is the 1st attribute, f = 2 the 2nd…</td></tr>
+<tr><td>\(l\)</td><td>the number of attributes</td></tr>
+<tr><td>\(x_{if}\)</td><td>object i's value on attribute f</td></tr>
+<tr><td>\(|x_{if}-x_{jf}|\)</td><td>the gap between i and j on attribute f, made positive</td></tr>
+<tr><td>\(\max_f\)</td><td>"the biggest one, out of all the attributes"</td></tr></table></div>
+<p><b>"Supremum"</b> is just the mathematical word for the <b>maximum</b> (the least upper bound). Other names you may see: <b>L<sub>∞</sub> norm</b>, <b>L<sub>max</sub> norm</b>, <b>Chebyshev distance</b>.</p>
+</div>
+
+<div class="ws">
+<h3>The 3-step recipe</h3>
+<ol class="steps">
+<li><b>Subtract attribute by attribute:</b> attribute 1 of i minus attribute 1 of j, then attribute 2 minus attribute 2, and so on.</li>
+<li><b>Make each one positive</b> (absolute value |…|): −3 becomes 3.</li>
+<li><b>Pick the largest.</b> That's the answer.</li></ol>
+<h4>Worked example (Lecture 2, slide 49): x1 = (1, 2) and x2 = (3, 5)</h4>
+<div class="tablewrap"><table><tr><th></th><th>attribute 1</th><th>attribute 2</th></tr>
+<tr><th>x1</th><td>1</td><td>2</td></tr><tr><th>x2</th><td>3</td><td>5</td></tr>
+<tr><th>|difference|</th><td>|1 − 3| = 2</td><td style="background:rgba(255,214,0,.25)"><b>|2 − 5| = 3 ← biggest</b></td></tr></table></div>
+<ol class="steps"><li>Attribute 1: |1 − 3| = |−2| = 2</li><li>Attribute 2: |2 − 5| = |−3| = 3</li><li>max(2, 3) = <b>3</b>. So \(d_{\infty}(x_1,x_2)=3\).</li></ol>
+<p>Compare with the other two Minkowski distances using the <b>same</b> gaps (2 and 3):</p>
+<div class="tablewrap"><table><tr><th>Distance</th><th>What you do with the gaps 2 and 3</th><th>Result</th></tr>
+<tr><td>Manhattan (p = 1)</td><td><b>add</b> them: 2 + 3</td><td>5</td></tr>
+<tr><td>Euclidean (p = 2)</td><td><b>square, add, square-root</b>: √(2² + 3²) = √13</td><td>3.61</td></tr>
+<tr><td>Supremum (p → ∞)</td><td><b>take the biggest</b>: max(2, 3)</td><td>3</td></tr></table></div>
+<p class="small">So for the same pair, <b>supremum ≤ Euclidean ≤ Manhattan</b> (3 ≤ 3.61 ≤ 5). If you ever get a supremum bigger than the Manhattan distance, something is wrong.</p>
+</div>
+
+<div class="ws">
+<h3>Picture it</h3>
+<div class="figure"><svg viewBox="0 0 660 250" role="img" aria-label="Supremum as the largest of the per-attribute gaps">
+<g transform="translate(20,20)">
+<text x="0" y="0" font-weight="700" font-size="14">Gaps on each attribute between x1 and x2</text>
+<text x="0" y="48" font-size="13">attribute 1</text><rect x="95" y="32" width="160" height="24" rx="5" style="fill:var(--t2);opacity:.55"/><text x="265" y="49" font-size="13" font-weight="700">2</text>
+<text x="0" y="98" font-size="13">attribute 2</text><rect x="95" y="82" width="240" height="24" rx="5" style="fill:var(--t4)"/><text x="345" y="99" font-size="13" font-weight="700">3 ← the maximum</text>
+<line x1="95" y1="125" x2="335" y2="125" style="stroke:var(--ink)" stroke-width="1"/><text x="95" y="142" font-size="11" class="mut">0</text><text x="175" y="142" font-size="11" class="mut">1</text><text x="255" y="142" font-size="11" class="mut">2</text><text x="330" y="142" font-size="11" class="mut">3</text>
+<text x="0" y="180" font-size="13" style="fill:var(--t2)">Manhattan: lay the bars end to end → 2 + 3 = 5</text>
+<text x="0" y="205" font-size="13" style="fill:var(--t4)" font-weight="700">Supremum: only the longest bar counts → 3</text>
+</g>
+<g transform="translate(470,30)">
+<text x="0" y="0" font-size="12" font-weight="700">Chessboard king</text>
+<rect x="0" y="10" width="150" height="150" class="boxf"/>
+<g style="stroke:var(--line)"><path d="M30 10V160M60 10V160M90 10V160M120 10V160M0 40H150M0 70H150M0 100H150M0 130H150"/></g>
+<rect x="30" y="100" width="30" height="30" style="fill:var(--t1);opacity:.6"/><rect x="90" y="10" width="30" height="30" style="fill:var(--t3);opacity:.6"/>
+<path d="M45 115L75 85L105 55L105 25" fill="none" style="stroke:var(--t4)" stroke-width="3"/>
+<text x="0" y="180" font-size="11" class="mut">2 across, 3 up: a king</text><text x="0" y="195" font-size="11" class="mut">needs max(2, 3) = 3 moves,</text><text x="0" y="210" font-size="11" class="mut">because diagonal moves do</text><text x="0" y="225" font-size="11" class="mut">both directions at once.</text>
+</g></svg></div>
+</div>
+
+<div class="ws">
+<h3>Why "p → ∞" gives the maximum</h3>
+<p>The Minkowski formula raises every gap to the power p before adding: \(d=(2^p+3^p)^{1/p}\). As p gets bigger, the <b>biggest gap takes over</b> completely, because 3<sup>p</sup> grows far faster than 2<sup>p</sup>. Watch the answer shrink towards 3:</p>
+<div class="tablewrap"><table><tr><th>p</th><th>\((2^p+3^p)^{1/p}\)</th><th>Result</th></tr>
+<tr><td>1</td><td>(2 + 3)<sup>1</sup></td><td>5.000 (Manhattan)</td></tr>
+<tr><td>2</td><td>(4 + 9)<sup>1/2</sup></td><td>3.606 (Euclidean)</td></tr>
+<tr><td>3</td><td>(8 + 27)<sup>1/3</sup></td><td>3.271</td></tr>
+<tr><td>4</td><td>(16 + 81)<sup>1/4</sup></td><td>3.138</td></tr>
+<tr><td>10</td><td>(1024 + 59049)<sup>1/10</sup></td><td>3.005</td></tr>
+<tr><td>∞</td><td>only 3 matters</td><td><b>3 (supremum)</b></td></tr></table></div>
+<p class="small">You never compute this limit in the test. You only need to know that the limit equals the max, which is why the slide writes \(\lim_{p\to\infty}\left(\sum|x_{if}-x_{jf}|^p\right)^{1/p}=\max_f|x_{if}-x_{jf}|\).</p>
+</div>
+
+<div class="ws">
+<h3>Try it: interactive supremum calculator</h3>
+<p class="small">Type two points (any number of attributes, separated by commas). The biggest gap lights up, and the slider shows the Minkowski distance closing in on the supremum as p grows.</p>
+<div class="tool" id="supTool">
+<div class="grid two"><label>Point i<input type="text" id="supA" value="1, 2"></label><label>Point j<input type="text" id="supB" value="3, 5"></label></div>
+<div id="supBars" style="margin:10px 0"></div>
+<label>p = <b id="supPv">1</b><input type="range" id="supP" min="1" max="30" value="1" style="width:100%"></label>
+<div class="out" id="supOut"></div>
+</div>
+</div>
+
+<div class="ws">
+<h3>The full supremum matrix from the slide, every pair worked</h3>
+<p>Data: x1 = (1, 2), x2 = (3, 5), x3 = (2, 0), x4 = (4, 5). There are 4 points, so there are 6 pairs to compute.</p>
+<div class="tablewrap"><table><tr><th>Pair</th><th>|attr 1 gap|</th><th>|attr 2 gap|</th><th>max = L∞</th><th class="small">(L1 = sum)</th><th class="small">(L2)</th></tr>
+<tr><td>x1, x2</td><td>|1 − 3| = 2</td><td>|2 − 5| = 3</td><td><b>3</b></td><td>5</td><td>3.61</td></tr>
+<tr><td>x1, x3</td><td>|1 − 2| = 1</td><td>|2 − 0| = 2</td><td><b>2</b></td><td>3</td><td>2.24</td></tr>
+<tr><td>x1, x4</td><td>|1 − 4| = 3</td><td>|2 − 5| = 3</td><td><b>3</b> (tie, still 3)</td><td>6</td><td>4.24</td></tr>
+<tr><td>x2, x3</td><td>|3 − 2| = 1</td><td>|5 − 0| = 5</td><td><b>5</b></td><td>6</td><td>5.10</td></tr>
+<tr><td>x2, x4</td><td>|3 − 4| = 1</td><td>|5 − 5| = 0</td><td><b>1</b></td><td>1</td><td>1</td></tr>
+<tr><td>x3, x4</td><td>|2 − 4| = 2</td><td>|0 − 5| = 5</td><td><b>5</b></td><td>7</td><td>5.39</td></tr></table></div>
+<p>Write the L∞ answers into a <b>lower-triangular dissimilarity matrix</b> (0 on the diagonal, because each point is 0 away from itself; the top half is left blank because d(i, j) = d(j, i)):</p>
+<div class="tablewrap"><table style="max-width:320px"><tr><th>L∞</th><th>x1</th><th>x2</th><th>x3</th><th>x4</th></tr>
+<tr><th>x1</th><td>0</td><td></td><td></td><td></td></tr><tr><th>x2</th><td>3</td><td>0</td><td></td><td></td></tr>
+<tr><th>x3</th><td>2</td><td>5</td><td>0</td><td></td></tr><tr><th>x4</th><td>3</td><td>1</td><td>5</td><td>0</td></tr></table></div>
+<div class="callout exam"><span class="ttl">How to write it in the test</span>
+d<sub>∞</sub>(x2, x3) = max(|3 − 2|, |5 − 0|) = max(1, 5) = <b>5</b><br>One line per pair like this earns full marks: it shows the gaps, the max and the answer.</div>
+</div>
+
+<div class="ws">
+<h3>More practice (with negatives and more attributes)</h3>
+<p><b>Q1.</b> Find the Manhattan, Euclidean and supremum distance between A = (22, 1, 42, 10) and B = (20, 0, 36, 8).</p>
+<details class="reveal"><summary>Show step-by-step solution</summary><div class="body small">
+<ol class="steps"><li>Gaps per attribute: |22 − 20| = 2, |1 − 0| = 1, |42 − 36| = 6, |10 − 8| = 2.</li>
+<li><b>Manhattan</b> = 2 + 1 + 6 + 2 = <b>11</b>.</li>
+<li><b>Euclidean</b> = √(2² + 1² + 6² + 2²) = √(4 + 1 + 36 + 4) = √45 = <b>6.71</b>.</li>
+<li><b>Supremum</b> = max(2, 1, 6, 2) = <b>6</b> (the 3rd attribute decides it).</li>
+<li>Check: 6 ≤ 6.71 ≤ 11 ✔</li></ol></div></details>
+<p><b>Q2.</b> Supremum distance between P = (−3, 4, 0) and Q = (2, −1, 1)?</p>
+<details class="reveal"><summary>Show step-by-step solution</summary><div class="body small">
+<ol class="steps"><li>|−3 − 2| = |−5| = 5</li><li>|4 − (−1)| = |4 + 1| = 5</li><li>|0 − 1| = 1</li><li>max(5, 5, 1) = <b>5</b>. A tie doesn't matter: the max is still 5.</li></ol>
+<p>Watch the signs: subtracting a negative number means <b>adding</b>.</p></div></details>
+<p><b>Q3.</b> Which pair is the <b>closest</b> under the supremum distance: U = (10, 10), V = (13, 10), W = (12, 12)?</p>
+<details class="reveal"><summary>Show step-by-step solution</summary><div class="body small">
+<ol class="steps"><li>d(U, V) = max(3, 0) = 3</li><li>d(U, W) = max(2, 2) = 2</li><li>d(V, W) = max(1, 2) = 2</li><li>U–W and V–W tie at <b>2</b>. Note: under Manhattan, U–W = 4 but V–W = 3, so the ranking can change with p!</li></ol></div></details>
+<div class="callout warn"><span class="ttl">Supremum mistakes that lose marks</span>
+<ul style="margin:0"><li><b>Adding</b> the gaps (that's Manhattan).</li><li>Taking the max of the <b>raw values</b> (e.g. max(3, 5) = 5 for x2) instead of the max of the <b>differences</b>.</li><li>Forgetting the absolute value, so a negative gap is treated as small.</li><li>Comparing gaps across <b>different</b> attributes of the same object. Always subtract <b>the same attribute</b> of the two objects.</li><li>Not normalising first when attributes have very different ranges (e.g. income vs age). Supremum is the most affected, because one big-range attribute always wins.</li></ul></div>
+</div>
+
+<h2 id="sv-prox"><span class="pill t2">Topic 2</span> Other distances, step by step</h2>
+
+<div class="ws" id="sv-mink">
+<h3>9. Manhattan and Euclidean (Minkowski p = 1 and p = 2)</h3>
+<div class="formula">\[ d_{1}(i,j)=\sum_{f}|x_{if}-x_{jf}| \] \[ d_{2}(i,j)=\sqrt{\sum_{f}(x_{if}-x_{jf})^2} \]</div>
+<p><b>Recipe:</b> work out the gap on each attribute, exactly as for the supremum. Then <b>Manhattan = add the gaps</b>, and <b>Euclidean = square each gap, add the squares, take the square root</b>.</p>
+<h4>Worked example (Lecture 2, slide 45): Euclidean x3 = (2, 0) to x4 = (4, 5)</h4>
+<ol class="steps"><li>Gaps: |2 − 4| = 2, |0 − 5| = 5</li><li>Square: 2² = 4, 5² = 25</li><li>Add: 4 + 25 = 29</li><li>Square root: √29 = <b>5.39</b> (matches the slide's matrix)</li><li>Manhattan for the same pair: 2 + 5 = <b>7</b>.</li></ol>
+<div class="callout"><span class="ttl">Metric properties (know these three)</span><b>Positivity</b>: d(i, j) > 0 if i ≠ j, and d(i, i) = 0. <b>Symmetry</b>: d(i, j) = d(j, i). <b>Triangle inequality</b>: d(i, j) ≤ d(i, k) + d(k, j). All Minkowski distances satisfy them, so they are <b>metrics</b>.</div>
+</div>
+
+<div class="ws" id="sv-bin">
+<h3>10. Binary attributes: the contingency table, symmetric and asymmetric distance, Jaccard</h3>
+<div class="tablewrap"><table style="max-width:360px"><tr><th></th><th>j = 1</th><th>j = 0</th></tr><tr><th>i = 1</th><td><b>q</b> (both 1)</td><td><b>r</b> (i 1, j 0)</td></tr><tr><th>i = 0</th><td><b>s</b> (i 0, j 1)</td><td><b>t</b> (both 0)</td></tr></table></div>
+<div class="formula">\[ \text{symmetric: } d=\frac{r+s}{q+r+s+t} \] \[ \text{asymmetric: } d=\frac{r+s}{q+r+s} \] \[ sim_{Jaccard}=\frac{q}{q+r+s}=1-d_{asym} \]</div>
+<div class="sym"><table><tr><th>Letter</th><th>Counts the attributes where…</th></tr>
+<tr><td>q</td><td>both objects are 1 (a positive match)</td></tr><tr><td>r</td><td>i is 1 and j is 0 (mismatch)</td></tr>
+<tr><td>s</td><td>i is 0 and j is 1 (mismatch)</td></tr><tr><td>t</td><td>both are 0 (a negative match). <b>Ignored for asymmetric</b> attributes, because "both don't have the disease" says little.</td></tr></table></div>
+<p><b>In words:</b> distance = mismatches ÷ attributes counted. Symmetric counts every attribute; asymmetric leaves out the 0–0 matches.</p>
+<h4>Worked example (Lecture 2, slide 52): patients</h4>
+<div class="tablewrap"><table><tr><th>Name</th><th>Gender</th><th>Fever</th><th>Cough</th><th>Test-1</th><th>Test-2</th><th>Test-3</th><th>Test-4</th></tr>
+<tr><td>Jack</td><td>M</td><td>Y</td><td>N</td><td>P</td><td>N</td><td>N</td><td>N</td></tr>
+<tr><td>Mary</td><td>F</td><td>Y</td><td>N</td><td>P</td><td>N</td><td>P</td><td>N</td></tr>
+<tr><td>Jim</td><td>M</td><td>Y</td><td>P</td><td>N</td><td>N</td><td>N</td><td>N</td></tr></table></div>
+<ol class="steps">
+<li><b>Drop Gender</b>: it's a <i>symmetric</i> attribute, and the question is about the asymmetric ones.</li>
+<li><b>Code Y and P as 1, N as 0.</b> Jack = 1 0 1 0 0 0, Mary = 1 0 1 0 1 0, Jim = 1 1 0 0 0 0.</li>
+<li><b>Jack vs Mary</b>, comparing column by column: Fever 1–1 (q), Cough 0–0 (t), Test-1 1–1 (q), Test-2 0–0 (t), Test-3 0–1 (s), Test-4 0–0 (t). So q = 2, r = 0, s = 1. \(d=\frac{0+1}{2+0+1}=\frac13=\mathbf{0.33}\)</li>
+<li><b>Jack vs Jim</b>: Fever 1–1 (q), Cough 0–1 (s), Test-1 1–0 (r), the rest 0–0. So q = 1, r = 1, s = 1. \(d=\frac{1+1}{1+1+1}=\frac23=\mathbf{0.67}\)</li>
+<li><b>Jim vs Mary</b> (i = Jim): Fever 1–1 (q), Cough 1–0 (r), Test-1 0–1 (s), Test-3 0–1 (s). So q = 1, r = 1, s = 2. \(d=\frac{1+2}{1+1+2}=\frac34=\mathbf{0.75}\)</li>
+<li><b>Interpret:</b> Jim and Mary have the highest dissimilarity (0.75), so they are unlikely to have a similar disease. Jack and Mary (0.33) are the most likely to.</li>
+<li><b>Jaccard</b> = 1 − d: Jack–Mary = 2/3 = 0.67, Jack–Jim = 1/3 = 0.33, Jim–Mary = 1/4 = 0.25.</li></ol>
+<div class="callout warn"><span class="ttl">Common mistakes</span>Including t in the asymmetric denominator. Mixing up r and s doesn't change the answer (they're added), but <b>always keep q separate</b>. Forgetting to drop the symmetric attribute (Gender).</div>
+<p><b>Try it.</b> Symmetric binary: i = 1 0 1 1 0, j = 1 1 0 1 0. Find d.</p>
+<details class="reveal"><summary>Show step-by-step solution</summary><div class="body small">Columns: 1–1 q, 0–1 s, 1–0 r, 1–1 q, 0–0 t. So q = 2, r = 1, s = 1, t = 1. Symmetric \(d=\frac{1+1}{2+1+1+1}=\frac25=\mathbf{0.4}\). (If it were asymmetric: 2/4 = 0.5, Jaccard = 0.5.)</div></details>
+</div>
+
+<div class="ws" id="sv-nom">
+<h3>11. Nominal (categorical) attributes: simple matching</h3>
+<div class="formula">\[ d(i,j)=\frac{p-m}{p} \qquad sim(i,j)=\frac{m}{p} \]</div>
+<p><b>m</b> = number of attributes where the two objects <b>match</b>; <b>p</b> = total number of nominal attributes.</p>
+<h4>Worked example (Lecture 2, slide 54): Test-1 = Code-A, Code-B, Code-C, Code-A</h4>
+<ol class="steps"><li>There is only one nominal attribute, so <b>p = 1</b>.</li><li>Same code → m = 1 → d = (1 − 1)/1 = <b>0</b>. Different code → m = 0 → d = (1 − 0)/1 = <b>1</b>.</li><li>Objects 1 and 4 are both Code-A, so <b>d(4, 1) = 0</b>. Every other pair = 1.</li></ol>
+<p><b>Try it.</b> x = (red, small, round, metal), y = (red, large, round, wood). Find d.</p>
+<details class="reveal"><summary>Show step-by-step solution</summary><div class="body small">p = 4. Matches: colour ✔, size ✘, shape ✔, material ✘, so m = 2. d = (4 − 2)/4 = <b>0.5</b>, sim = 0.5.</div></details>
+</div>
+
+<div class="ws" id="sv-ord">
+<h3>12. Ordinal attributes: rank, then scale to [0, 1]</h3>
+<div class="formula">\[ z_{if}=\frac{r_{if}-1}{M_f-1} \]</div>
+<p><b>r</b> = the value's rank (1 = lowest); <b>M</b> = how many ordered states there are. Then treat z like a number and use Euclidean distance.</p>
+<h4>Worked example (Lecture 2, slides 55–56): Test-2 = Excellent, Fair, Good, Excellent</h4>
+<ol class="steps"><li>Order the states: fair &lt; good &lt; excellent, so <b>M = 3</b>. Ranks: fair = 1, good = 2, excellent = 3.</li>
+<li>Scale: \(z_{fair}=\frac{1-1}{3-1}=0\), \(z_{good}=\frac{2-1}{3-1}=0.5\), \(z_{excellent}=\frac{3-1}{3-1}=1\).</li>
+<li>Objects become 1.0, 0, 0.5, 1.0.</li>
+<li>Distance d(2, 1) = |0 − 1| = <b>1</b>; d(3, 1) = |0.5 − 1| = 0.5; d(3, 2) = 0.5; d(4, 1) = 0; d(4, 2) = 1.0; d(4, 3) = 0.5.</li></ol>
+<p><b>Try it.</b> Sizes XS, S, M, L, XL. Distance between S and XL?</p>
+<details class="reveal"><summary>Show step-by-step solution</summary><div class="body small">M = 5. S has rank 2, so z = (2 − 1)/(5 − 1) = 0.25. XL has rank 5, so z = (5 − 1)/4 = 1. d = |1 − 0.25| = <b>0.75</b>.</div></details>
+</div>
+
+<div class="ws" id="sv-ratio">
+<h3>13. Ratio-scaled attributes: take the log first</h3>
+<div class="formula">\[ y_{if}=\log(x_{if}) \]</div>
+<p>Ratio values often grow exponentially (e.g. 22 vs 1210), so a raw difference is distorted. Take log₁₀ of each value, then use Euclidean distance on the logs.</p>
+<h4>Worked example (Lecture 2, slide 58): Test-3 = 445, 22, 164, 1210</h4>
+<ol class="steps"><li>log 445 = 2.65, log 22 = 1.34, log 164 = 2.21, log 1210 = 3.08 (use the log button on your calculator, base 10).</li>
+<li>d(2, 1) = |1.34 − 2.65| = <b>1.31</b></li><li>d(3, 1) = |2.21 − 2.65| = 0.44; d(3, 2) = |2.21 − 1.34| = 0.87</li><li>d(4, 1) = |3.08 − 2.65| = 0.43; d(4, 2) = 1.74; d(4, 3) = 0.87</li></ol>
+</div>
+
+<div class="ws" id="sv-cos">
+<h3>14. Cosine similarity</h3>
+<div class="formula">\[ \cos(d_1,d_2)=\frac{d_1\cdot d_2}{\lVert d_1\rVert\times\lVert d_2\rVert} \]</div>
+<div class="sym"><table><tr><th>Symbol</th><th>Means</th></tr>
+<tr><td>\(d_1\cdot d_2\)</td><td><b>dot product</b>: multiply matching positions, then add</td></tr>
+<tr><td>\(\lVert d\rVert\)</td><td><b>length</b> of the vector: square every entry, add, square-root</td></tr></table></div>
+<h4>Worked example (Lecture 2, slide 60): d1 = (5, 0, 3, 0, 2, 0, 0, 2, 0, 0), d2 = (3, 0, 2, 0, 1, 1, 0, 1, 0, 1)</h4>
+<ol class="steps">
+<li><b>Dot product</b>, pairing position by position: 5×3 + 0×0 + 3×2 + 0×0 + 2×1 + 0×1 + 0×0 + 2×1 + 0×0 + 0×1 = 15 + 6 + 2 + 2 = <b>25</b></li>
+<li><b>Length of d1:</b> √(5² + 3² + 2² + 2²) = √(25 + 9 + 4 + 4) = √42 = <b>6.481</b></li>
+<li><b>Length of d2:</b> √(3² + 2² + 1² + 1² + 1² + 1²) = √(9 + 4 + 1 + 1 + 1 + 1) = √17 = <b>4.123</b></li>
+<li><b>Divide:</b> 25 / (6.481 × 4.123) = 25 / 26.72 = <b>0.94</b></li>
+<li><b>Interpret:</b> close to 1, so the two documents are very similar.</li></ol>
+<div class="callout"><span class="ttl">Reading the value</span>1 = same direction (perfect match); 0 = at 90°, no match; for counts it can't go below 0. Cosine is a <b>non-metric</b> measure. It ignores 0–0 matches, so it suits sparse word-count vectors.</div>
+<p><b>Try it.</b> a = (1, 2, 0, 3), b = (2, 1, 1, 0)</p>
+<details class="reveal"><summary>Show step-by-step solution</summary><div class="body small">Dot = 1×2 + 2×1 + 0×1 + 3×0 = 4. |a| = √(1 + 4 + 0 + 9) = √14 = 3.742. |b| = √(4 + 1 + 1 + 0) = √6 = 2.449. cos = 4 / (3.742 × 2.449) = 4 / 9.165 = <b>0.44</b>.</div></details>
+</div>
+
+<div class="ws" id="sv-ham">
+<h3>15. Hamming distance and edit distance</h3>
+<p><b>Hamming</b> = the number of positions where two equal-length vectors differ (L1 on bits). <b>Slide 62:</b> p1 = 10101, p2 = 10011. Compare position by position: 1=1, 0=0, <b>1≠0</b>, <b>0≠1</b>, 1=1. Two positions differ, so d = <b>2</b>. For categorical values: (married, low income, cheat) vs (single, low income, not cheat) differ in 2 places, so d = 2.</p>
+<p><b>Edit distance</b> = the minimum number of inserts and deletes that turn one string into the other. <b>Slide 63:</b> x = abcde → y = bcduve: delete a (bcde), insert u after d (bcdue), insert v (bcduve). That's 3 operations, so the edit distance = <b>3</b>.</p>
+</div>
+
+<h2 id="sv-t3"><span class="pill t3">Topic 3</span> Data preprocessing, step by step</h2>
+
+<div class="ws" id="sv-binning">
+<h3>16. Binning: equal-width and equal-depth</h3>
+<div class="formula">\[ \text{equal-width: } W=\frac{B-A}{N} \]</div>
+<p><b>A</b> = lowest value, <b>B</b> = highest value, <b>N</b> = number of bins. <b>Equal-depth (frequency)</b> bins instead hold (about) the <b>same number of values</b> each.</p>
+<h4>Worked example (Lecture 3, slides 11–14): sorted prices 4, 8, 15, 21, 21, 24, 25, 28, 34; N = 3</h4>
+<p><b>Equal-depth:</b> 9 values / 3 bins = 3 values per bin.</p>
+<ol class="steps"><li>Bin 1: 4, 8, 15 · Bin 2: 21, 21, 24 · Bin 3: 25, 28, 34</li></ol>
+<p><b>Smoothing by bin means:</b> replace every value with its bin's average.</p>
+<ol class="steps"><li>Bin 1: (4 + 8 + 15)/3 = 27/3 = <b>9</b> → 9, 9, 9</li><li>Bin 2: (21 + 21 + 24)/3 = 66/3 = <b>22</b> → 22, 22, 22</li><li>Bin 3: (25 + 28 + 34)/3 = 87/3 = <b>29</b> → 29, 29, 29</li></ol>
+<p><b>Smoothing by bin boundaries:</b> the min and max of each bin are its boundaries. Replace each value with whichever boundary is <b>closer</b>.</p>
+<ol class="steps"><li>Bin 1 (boundaries 4 and 15): 4 stays 4; 8 is 4 from 4 but 7 from 15, so it becomes <b>4</b>; 15 stays 15 → <b>4, 4, 15</b></li>
+<li>Bin 2 (21 and 24): 21, 21, 24 are already boundaries → <b>21, 21, 24</b></li>
+<li>Bin 3 (25 and 34): 28 is 3 from 25 but 6 from 34, so it becomes 25 → <b>25, 25, 34</b></li></ol>
+<p><b>Smoothing by bin median:</b> Bin 1 → 8, 8, 8; Bin 2 → 21, 21, 21; Bin 3 → 28, 28, 28.</p>
+<p><b>Equal-width:</b> A = 4, B = 34, so W = (34 − 4)/3 = <b>10</b>. Bins are [4, 14), [14, 24), [24, 34] → {4, 8}, {15, 21, 21}, {24, 25, 28, 34}. The bins hold unequal counts; that's normal for equal-width.</p>
+<div class="callout warn"><span class="ttl">Common mistakes</span>Forgetting to <b>sort</b> first. For boundaries, if a value is exactly halfway, say which boundary you chose (either is accepted if you state it). Using N = number of values instead of number of bins in W.</div>
+<p><b>Try it.</b> Data 5, 10, 11, 13, 15, 35, 50, 55, 72 into 3 equal-depth bins. Smooth by means and by boundaries.</p>
+<details class="reveal"><summary>Show step-by-step solution</summary><div class="body small">Bins: {5, 10, 11}, {13, 15, 35}, {50, 55, 72}.<br><b>Means:</b> 26/3 = 8.67; 63/3 = 21; 177/3 = 59 → 8.67 ×3, 21 ×3, 59 ×3.<br><b>Boundaries:</b> Bin 1 (5, 11): 10 is 1 from 11, so 11 → 5, 11, 11. Bin 2 (13, 35): 15 is 2 from 13 → 13, 13, 35. Bin 3 (50, 72): 55 is 5 from 50 → 50, 50, 72.</div></details>
+</div>
+
+<div class="ws" id="sv-chi3">
+<h3>17. Chi-square (χ²) test for nominal data</h3>
+<div class="formula">\[ \chi^2=\sum\frac{(O_i-E_i)^2}{E_i} \] \[ E=\frac{\text{row total}\times\text{col total}}{\text{grand total}} \] \[ df=(rows-1)(cols-1) \]</div>
+<div class="sym"><table><tr><th>Symbol</th><th>Means</th></tr>
+<tr><td>\(O\)</td><td><b>observed</b> count: the number in the table</td></tr>
+<tr><td>\(E\)</td><td><b>expected</b> count if the two attributes were independent (no relationship)</td></tr>
+<tr><td>df</td><td>degrees of freedom, used to look up the critical value</td></tr></table></div>
+<h4>Worked example (Lecture 3, slides 23–24): gender vs preferred reading</h4>
+<div class="tablewrap"><table><tr><th></th><th>Male</th><th>Female</th><th>Row total</th></tr>
+<tr><th>Fiction</th><td>250</td><td>200</td><td>450</td></tr><tr><th>Non-fiction</th><td>50</td><td>1000</td><td>1050</td></tr>
+<tr><th>Column total</th><td>300</td><td>1200</td><td>1500</td></tr></table></div>
+<ol class="steps">
+<li><b>Expected counts</b>, one cell at a time with row × column / grand total:
+<br>Male & fiction: 450 × 300 / 1500 = <b>90</b>
+<br>Female & fiction: 450 × 1200 / 1500 = <b>360</b>
+<br>Male & non-fiction: 1050 × 300 / 1500 = <b>210</b>
+<br>Female & non-fiction: 1050 × 1200 / 1500 = <b>840</b>
+<br>Check: the expected values add up to the same row and column totals (90 + 360 = 450 ✔).</li>
+<li><b>Each cell's (O − E)² / E:</b>
+<br>(250 − 90)² / 90 = 160² / 90 = 25600 / 90 = 284.44
+<br>(50 − 210)² / 210 = (−160)² / 210 = 25600 / 210 = 121.90
+<br>(200 − 360)² / 360 = 25600 / 360 = 71.11
+<br>(1000 − 840)² / 840 = 25600 / 840 = 30.48</li>
+<li><b>Add them:</b> χ² = 284.44 + 121.90 + 71.11 + 30.48 = <b>507.93</b></li>
+<li><b>Degrees of freedom:</b> (2 − 1)(2 − 1) = <b>1</b></li>
+<li><b>Compare</b> with the table value: at the 0.001 significance level with df = 1, the critical value is <b>10.828</b>.</li>
+<li><b>Conclude:</b> 507.93 > 10.828, so <b>reject the null hypothesis</b> (independence): gender and preferred reading are <b>correlated</b> in this group.</li></ol>
+<div class="callout warn"><span class="ttl">Common mistakes</span>Dividing by O instead of E. Forgetting to square (the negatives would cancel). Saying χ² shows "causation": the slide stresses <b>correlation does not imply causality</b>.</div>
+</div>
+
+<div class="ws" id="sv-cov">
+<h3>18. Covariance</h3>
+<div class="formula">\[ Cov(A,B)=E(A\cdot B)-\bar A\,\bar B \] \[ =\frac{\sum a_ib_i}{n}-\bar A\,\bar B \]</div>
+<p><b>E(A·B)</b> = the average of the products a × b. Positive covariance → they rise together; negative → one rises while the other falls; 0 → no linear relationship (independence gives 0, but 0 doesn't prove independence).</p>
+<h4>Worked example (Lecture 3, slide 28): stocks (A, B) = (2, 5), (3, 8), (5, 10), (4, 11), (6, 14)</h4>
+<ol class="steps">
+<li><b>Mean of A:</b> (2 + 3 + 5 + 4 + 6)/5 = 20/5 = <b>4</b></li>
+<li><b>Mean of B:</b> (5 + 8 + 10 + 11 + 14)/5 = 48/5 = <b>9.6</b></li>
+<li><b>Products a × b:</b> 2×5 = 10, 3×8 = 24, 5×10 = 50, 4×11 = 44, 6×14 = 84. Sum = 212.</li>
+<li><b>Average product:</b> E(A·B) = 212 / 5 = 42.4</li>
+<li><b>Subtract:</b> Cov = 42.4 − 4 × 9.6 = 42.4 − 38.4 = <b>4</b></li>
+<li><b>Interpret:</b> Cov > 0, so the stocks <b>rise together</b>.</li></ol>
+</div>
+
+<div class="ws" id="sv-corr">
+<h3>19. Correlation coefficient r (Pearson)</h3>
+<div class="formula">\[ r_{A,B}=\frac{Cov(A,B)}{\sigma_A\,\sigma_B} \] \[ \text{or } r=\frac{n\sum xy-\sum x\sum y}{\sqrt{S_x\times S_y}} \] \[ S_x=n\sum x^2-(\sum x)^2 \] \[ S_y=n\sum y^2-(\sum y)^2 \]</div>
+<p>r is covariance with the units removed, so it always lies between <b>−1 and +1</b>. r > 0: positively correlated (the higher, the stronger); r = 0: no linear correlation; r &lt; 0: negatively correlated.</p>
+<h4>Worked example: the same stock data</h4>
+<div class="tablewrap"><table><tr><th>x (A)</th><th>y (B)</th><th>xy</th><th>x²</th><th>y²</th></tr>
+<tr><td>2</td><td>5</td><td>10</td><td>4</td><td>25</td></tr><tr><td>3</td><td>8</td><td>24</td><td>9</td><td>64</td></tr>
+<tr><td>5</td><td>10</td><td>50</td><td>25</td><td>100</td></tr><tr><td>4</td><td>11</td><td>44</td><td>16</td><td>121</td></tr>
+<tr><td>6</td><td>14</td><td>84</td><td>36</td><td>196</td></tr><tr><th>Σx = 20</th><th>Σy = 48</th><th>Σxy = 212</th><th>Σx² = 90</th><th>Σy² = 506</th></tr></table></div>
+<ol class="steps">
+<li><b>Numerator:</b> nΣxy − ΣxΣy = 5 × 212 − 20 × 48 = 1060 − 960 = <b>100</b></li>
+<li><b>First bracket:</b> nΣx² − (Σx)² = 5 × 90 − 20² = 450 − 400 = <b>50</b></li>
+<li><b>Second bracket:</b> nΣy² − (Σy)² = 5 × 506 − 48² = 2530 − 2304 = <b>226</b></li>
+<li><b>Denominator:</b> √(50 × 226) = √11300 = 106.30</li>
+<li><b>r</b> = 100 / 106.30 = <b>0.94</b> → strong positive correlation.</li>
+<li><b>Check with the other formula:</b> σ<sub>A</sub> = √(90/5 − 4²) = √2 = 1.414; σ<sub>B</sub> = √(506/5 − 9.6²) = √9.04 = 3.007; r = 4 / (1.414 × 3.007) = 0.94 ✔</li></ol>
+<div class="callout warn"><span class="ttl">Common mistakes</span>Mixing up Σx² (square each, then add = 90) and (Σx)² (add, then square = 400). An |r| above 1 means an arithmetic error.</div>
+</div>
+
+<div class="ws" id="sv-norm">
+<h3>20. Normalisation: min-max, z-score, decimal scaling</h3>
+<div class="formula">\[ v'=\frac{v-min_A}{max_A-min_A}\times R+new\_min_A \] \[ R=new\_max_A-new\_min_A \]</div>
+<h4>Min-max (Lecture 3, slide 55): income from $12,000 to $98,000 → [0.0, 1.0]; v = $73,600</h4>
+<ol class="steps"><li>v − min = 73,600 − 12,000 = 61,600</li><li>max − min = 98,000 − 12,000 = 86,000</li><li>61,600 / 86,000 = 0.716</li><li>× (1.0 − 0) + 0 = <b>0.716</b></li></ol>
+<div class="formula">\[ v'=\frac{v-\mu_A}{\sigma_A} \]</div>
+<h4>z-score (slide 55): μ = 54,000, σ = 16,000, v = 73,600</h4>
+<ol class="steps"><li>v − μ = 73,600 − 54,000 = 19,600</li><li>19,600 / 16,000 = <b>1.225</b>, i.e. 1.225 standard deviations above the mean.</li><li>Use z-score when the true min/max are unknown, or when outliers would dominate min-max.</li></ol>
+<div class="formula">\[ v'=\frac{v}{10^j} \] \[ j=\text{smallest integer with } \max|v'|\lt 1 \]</div>
+<h4>Decimal scaling: values range from −986 to 917</h4>
+<ol class="steps"><li>The largest absolute value is 986 (3 digits).</li><li>Try j = 3: 986 / 1000 = 0.986 &lt; 1 ✔ (j = 2 would give 9.86, too big).</li><li>So −986 → <b>−0.986</b>, 917 → <b>0.917</b>.</li></ol>
+<p><b>Try it.</b> Min-max 50 into [0, 10] when the attribute ranges 20–80. Then z-score 50 with μ = 45, σ = 10.</p>
+<details class="reveal"><summary>Show step-by-step solution</summary><div class="body small">Min-max: (50 − 20)/(80 − 20) = 30/60 = 0.5; × (10 − 0) + 0 = <b>5</b>.<br>z-score: (50 − 45)/10 = <b>0.5</b>.</div></details>
+</div>
+
+<h2 id="sv-t4"><span class="pill t4">Topic 4</span> Association rules, step by step</h2>
+
+<div class="ws" id="sv-sc">
+<h3>21. Support and confidence</h3>
+<div class="formula">\[ support(X\Rightarrow Y)=P(X\cup Y) \] \[ =\frac{\#\text{ trans. with } X \text{ and } Y}{\#\text{ all trans.}} \]</div>
+<div class="formula">\[ conf(X\Rightarrow Y)=P(Y\mid X) \] \[ =\frac{sup(X\cup Y)}{sup(X)} \]</div>
+<p><b>Support count</b> (absolute) = how many transactions contain the itemset. <b>Relative support</b> = that count ÷ total transactions. Note: \(X\cup Y\) means "transactions containing <b>all</b> items of X and Y together".</p>
+<h4>Worked example (Lecture 4, slides 8–9)</h4>
+<div class="tablewrap"><table><tr><th>TID</th><th>Items</th></tr><tr><td>10</td><td>Beer, Nuts, Diaper</td></tr><tr><td>20</td><td>Beer, Coffee, Diaper</td></tr><tr><td>30</td><td>Beer, Diaper, Eggs</td></tr><tr><td>40</td><td>Nuts, Eggs, Milk</td></tr><tr><td>50</td><td>Nuts, Coffee, Diaper, Eggs, Milk</td></tr></table></div>
+<ol class="steps">
+<li><b>Count single items</b> (5 transactions): Beer is in 10, 20, 30 → 3 (60%); Diaper is in 10, 20, 30, 50 → 4 (80%); Nuts 3 (60%); Eggs 3 (60%); Coffee 2 (40%); Milk 2 (40%).</li>
+<li><b>With min_sup = 50%</b>, the frequent 1-itemsets are Beer, Nuts, Diaper, Eggs. Coffee and Milk (40%) are not frequent.</li>
+<li><b>{Beer, Diaper}</b> appears in 10, 20, 30 → 3/5 = <b>60%</b>.</li>
+<li><b>Beer ⇒ Diaper:</b> support = 60%; confidence = sup{Beer, Diaper} / sup{Beer} = 3/3 = <b>100%</b>.</li>
+<li><b>Diaper ⇒ Beer:</b> support = 60%; confidence = 3/4 = <b>75%</b>.</li>
+<li>Written as the slide does: Beer → Diaper (60%, 100%), Diaper → Beer (60%, 75%).</li></ol>
+<div class="callout"><span class="ttl">Slide 11 example: A ⇒ C</span>Transactions: {A, B, C}, {A, C}, {A, D}, {B, E, F}. {A, C} is in 2 of 4 → support = <b>50%</b>. A is in 3 of 4. Confidence = sup{A, C} / sup{A} = 2/3 = <b>66.6%</b>.</div>
+<div class="callout warn"><span class="ttl">Common mistakes</span>Confidence is <b>not symmetric</b>: X ⇒ Y divides by sup(X), Y ⇒ X divides by sup(Y). Support is the same for both directions.</div>
+</div>
+
+<div class="ws" id="sv-apr">
+<h3>22. Apriori: the full trace, step by step</h3>
+<p><b>Apriori property:</b> every subset of a frequent itemset must be frequent. So if an itemset is infrequent, <b>never generate its supersets</b>.</p>
+<h4>Worked example (Lecture 4, slide 19): min_sup = 2</h4>
+<div class="tablewrap"><table><tr><th>TID</th><th>Items</th></tr><tr><td>10</td><td>A, C, D</td></tr><tr><td>20</td><td>B, C, E</td></tr><tr><td>30</td><td>A, B, C, E</td></tr><tr><td>40</td><td>B, E</td></tr></table></div>
+<ol class="steps">
+<li><b>Scan 1, build C₁:</b> count every single item. A: 10, 30 → 2. B: 20, 30, 40 → 3. C: 10, 20, 30 → 3. D: 10 → 1. E: 20, 30, 40 → 3.</li>
+<li><b>F₁</b> (keep count ≥ 2): {A}:2, {B}:3, {C}:3, {E}:3. <s>{D}:1</s> is removed.</li>
+<li><b>Build C₂</b> by joining F₁ with itself (every pair of the 4 frequent items, 4C2 = 6): {A,B}, {A,C}, {A,E}, {B,C}, {B,E}, {C,E}. No pairs contain D, because D was pruned.</li>
+<li><b>Scan 2, count C₂:</b> {A,B}: only 30 → 1. {A,C}: 10, 30 → 2. {A,E}: 30 → 1. {B,C}: 20, 30 → 2. {B,E}: 20, 30, 40 → 3. {C,E}: 20, 30 → 2.</li>
+<li><b>F₂:</b> {A,C}:2, {B,C}:2, {B,E}:3, {C,E}:2. <s>{A,B}</s> and <s>{A,E}</s> are removed.</li>
+<li><b>Build C₃ by joining F₂ with F₂:</b> two itemsets join only if they share the same <b>first item</b> (first k − 1 items). {B,C} + {B,E} → {B,C,E}. {A,C} has no other {A,…} partner, so nothing.</li>
+<li><b>Prune C₃:</b> check every 2-subset of {B,C,E}: {B,C} ✔, {B,E} ✔, {C,E} ✔ are all in F₂, so keep it.</li>
+<li><b>Scan 3:</b> {B,C,E} is in 20 and 30 → 2 ≥ 2 → <b>F₃ = {B,C,E}:2</b>.</li>
+<li><b>C₄</b>: nothing left to join → <b>stop</b>.</li>
+<li><b>All frequent itemsets</b> = F₁ ∪ F₂ ∪ F₃ = 4 + 4 + 1 = 9 itemsets.</li></ol>
+<h4>Candidate generation: join + prune (slide 20)</h4>
+<ol class="steps"><li>F₃ = {abc, abd, acd, ace, bcd}.</li><li><b>Join</b> (same first two letters): abc + abd → <b>abcd</b>; acd + ace → <b>acde</b>.</li>
+<li><b>Prune abcd:</b> its 3-subsets are abc, abd, acd, bcd. All are in F₃ ✔, so keep it.</li>
+<li><b>Prune acde:</b> its 3-subsets are acd, ace, ade, cde. <b>ade is not in F₃</b> ✘, so remove it.</li><li><b>C₄ = {abcd}</b>.</li></ol>
+</div>
+
+<div class="ws" id="sv-rules">
+<h3>23. Generating rules from a frequent itemset</h3>
+<p>For a frequent itemset ℓ, try every non-empty proper subset s as the left side: s ⇒ (ℓ − s). Keep it if \(\frac{sup(\ell)}{sup(s)}\ge min\_conf\). A k-itemset gives \(2^k-2\) rules.</p>
+<h4>Worked example: ℓ = {B, C, E}, sup = 2, min_conf = 70%</h4>
+<div class="tablewrap"><table><tr><th>Rule</th><th>Confidence = sup(ℓ)/sup(LHS)</th><th>Keep?</th></tr>
+<tr><td>B ⇒ C, E</td><td>2 / sup(B) = 2/3 = 66.7%</td><td>✘</td></tr>
+<tr><td>C ⇒ B, E</td><td>2 / 3 = 66.7%</td><td>✘</td></tr>
+<tr><td>E ⇒ B, C</td><td>2 / 3 = 66.7%</td><td>✘</td></tr>
+<tr><td>B, C ⇒ E</td><td>2 / sup(BC) = 2/2 = 100%</td><td>✔</td></tr>
+<tr><td>B, E ⇒ C</td><td>2 / sup(BE) = 2/3 = 66.7%</td><td>✘</td></tr>
+<tr><td>C, E ⇒ B</td><td>2 / 2 = 100%</td><td>✔</td></tr></table></div>
+<p class="small">2³ − 2 = 6 rules. Every rule's support is 2/4 = 50%. Rules with 100% confidence are <b>exact rules</b>.</p>
+</div>
+
+<div class="ws" id="sv-fp">
+<h3>24. FP-tree: build it, then mine it</h3>
+<h4>Worked example (Lecture 4, slides 26–31): min_sup = 3</h4>
+<div class="tablewrap"><table><tr><th>TID</th><th>Items</th><th>Ordered frequent items</th></tr>
+<tr><td>100</td><td>f, a, c, d, g, i, m, p</td><td>f, c, a, m, p</td></tr><tr><td>200</td><td>a, b, c, f, l, m, o</td><td>f, c, a, b, m</td></tr>
+<tr><td>300</td><td>b, f, h, j, o, w</td><td>f, b</td></tr><tr><td>400</td><td>b, c, k, s, p</td><td>c, b, p</td></tr>
+<tr><td>500</td><td>a, f, c, e, l, p, m, n</td><td>f, c, a, m, p</td></tr></table></div>
+<ol class="steps">
+<li><b>Scan 1, count items:</b> f:4, c:4, a:3, b:3, m:3, p:3. Everything else (d, g, i, l, o, h, j, w, k, s, e, n) appears fewer than 3 times, so it is dropped.</li>
+<li><b>F-list</b> (descending frequency): <b>f-c-a-b-m-p</b>. (f and c tie at 4; keep one fixed order.)</li>
+<li><b>Re-write each transaction</b> with only the frequent items, in F-list order (third column).</li>
+<li><b>Insert 100</b> (f, c, a, m, p): a new path from the root: f:1 → c:1 → a:1 → m:1 → p:1.</li>
+<li><b>Insert 200</b> (f, c, a, b, m): it shares the prefix f-c-a, so those counts go up to f:2, c:2, a:2. Then a new branch b:1 → m:1 grows under a.</li>
+<li><b>Insert 300</b> (f, b): f goes up to 3, then a new child b:1 under f.</li>
+<li><b>Insert 400</b> (c, b, p): it doesn't start with f, so a new branch grows from the root: c:1 → b:1 → p:1.</li>
+<li><b>Insert 500</b> (f, c, a, m, p): it follows the first path, so f:4, c:3, a:3, m:2, p:2.</li>
+<li><b>Final tree:</b> root → f:4 → c:3 → a:3 → (m:2 → p:2) and (b:1 → m:1); f:4 → b:1; root → c:1 → b:1 → p:1.</li></ol>
+<p><b>Mining.</b> For each item (start from the bottom of the F-list), collect its <b>conditional pattern base</b>: every path from the root down to that item, with the item's count on that path.</p>
+<div class="tablewrap"><table><tr><th>Item</th><th>Conditional pattern base</th><th>Count each item in it</th><th>Conditional FP-tree (≥ 3)</th></tr>
+<tr><td>p</td><td>fcam:2, cb:1</td><td>f 2, c 2+1 = 3, a 2, m 2, b 1</td><td>{c:3} → <b>cp:3</b></td></tr>
+<tr><td>m</td><td>fca:2, fcab:1</td><td>f 3, c 3, a 3, b 1</td><td>f:3–c:3–a:3 → fm, cm, am, fcm, fam, cam, fcam (all :3)</td></tr>
+<tr><td>b</td><td>fca:1, f:1, c:1</td><td>f 2, c 2, a 1</td><td>∅</td></tr>
+<tr><td>a</td><td>fc:3</td><td>f 3, c 3</td><td>fa, ca, fca (all :3)</td></tr>
+<tr><td>c</td><td>f:3</td><td>f 3</td><td>fc:3</td></tr></table></div>
+<p class="small">For m, the conditional tree is a <b>single branch</b> (f-c-a), so all its patterns come out "in one shot": every combination of f, c, a joined with m.</p>
+</div>
+
+<div class="ws" id="sv-lift">
+<h3>25. Lift</h3>
+<div class="formula">\[ lift(B,C)=\frac{c(B\Rightarrow C)}{s(C)}=\frac{s(B\cup C)}{s(B)\times s(C)} \]</div>
+<p><b>= 1</b>: independent; <b>> 1</b>: positively correlated; <b>&lt; 1</b>: negatively correlated. It compares how often B and C actually occur together with how often they would if they were independent.</p>
+<h4>Worked example (Lecture 4, slides 35–36): basketball (B) and cereal (C), 1000 students</h4>
+<div class="tablewrap"><table><tr><th></th><th>B (basketball)</th><th>¬B</th><th>Σ row</th></tr><tr><th>C (cereal)</th><td>400</td><td>350</td><td>750</td></tr><tr><th>¬C</th><td>200</td><td>50</td><td>250</td></tr><tr><th>Σ col</th><td>600</td><td>400</td><td>1000</td></tr></table></div>
+<ol class="steps">
+<li><b>Convert to probabilities</b> (÷ 1000): s(B ∪ C) = 400/1000 = 0.4; s(B) = 600/1000 = 0.6; s(C) = 750/1000 = 0.75.</li>
+<li><b>lift(B, C)</b> = 0.4 / (0.6 × 0.75) = 0.4 / 0.45 = <b>0.89</b> → &lt; 1, so <b>negatively correlated</b>.</li>
+<li><b>lift(B, ¬C)</b>: s(B ∪ ¬C) = 200/1000 = 0.2, s(¬C) = 0.25. 0.2 / (0.6 × 0.25) = 0.2 / 0.15 = <b>1.33</b> → > 1, positively correlated.</li>
+<li><b>Meaning:</b> the rule basketball ⇒ cereal [40%, 66.7%] looks strong, but lift shows playing basketball actually makes eating cereal <b>less</b> likely (66.7% vs the 75% base rate).</li></ol>
+<div class="callout"><span class="ttl">Lift ratio form (slide 37)</span>Benchmark confidence = P(consequent) = 750/1000 = 0.75. Lift ratio = confidence / benchmark = 0.667 / 0.75 = 0.89. Same answer.</div>
+</div>
+
+<div class="ws" id="sv-chi4">
+<h3>26. χ² for association (same method as Topic 3)</h3>
+<h4>Worked example (Lecture 4, slide 38): the basketball table</h4>
+<ol class="steps">
+<li><b>Expected</b> = row × col / total: (C, B) = 750 × 600 / 1000 = <b>450</b>; (C, ¬B) = 750 × 400 / 1000 = <b>300</b>; (¬C, B) = 250 × 600 / 1000 = <b>150</b>; (¬C, ¬B) = 250 × 400 / 1000 = <b>100</b>.</li>
+<li><b>Cells:</b> (400 − 450)²/450 = 2500/450 = 5.56; (350 − 300)²/300 = 2500/300 = 8.33; (200 − 150)²/150 = 2500/150 = 16.67; (50 − 100)²/100 = 2500/100 = 25.</li>
+<li><b>Sum:</b> χ² = 5.56 + 8.33 + 16.67 + 25 = <b>55.56</b></li>
+<li><b>Direction:</b> χ² > 0 only says "correlated", not which way. Observed (B, C) = 400 is <b>below</b> expected 450, so they are <b>negatively</b> correlated.</li></ol>
+</div>
+
+<div class="ws" id="sv-null">
+<h3>27. Null-invariant measures and the Imbalance Ratio</h3>
+<p>Write the counts as <b>mc</b> (both), <b>m</b> = mc + m¬c (all with milk), <b>c</b> = mc + ¬mc (all with coffee). Each measure uses only these, never ¬m¬c, which is why they are <b>null-invariant</b>.</p>
+<div class="tablewrap"><table><tr><th>Measure</th><th>Formula</th><th>In words</th></tr>
+<tr><td>all_confidence</td><td>\(\frac{mc}{\max(m,c)}\)</td><td>the smaller of the two confidences</td></tr>
+<tr><td>max_confidence</td><td>\(\max\left(\frac{mc}{m},\frac{mc}{c}\right)\)</td><td>the bigger of the two confidences</td></tr>
+<tr><td>Kulczynski</td><td>\(\frac12\left(\frac{mc}{m}+\frac{mc}{c}\right)\)</td><td>the <b>average</b> of the two confidences</td></tr>
+<tr><td>cosine</td><td>\(\frac{mc}{\sqrt{m\times c}}\)</td><td>geometric mean of the two confidences</td></tr>
+<tr><td>Jaccard</td><td>\(\frac{mc}{m+c-mc}\)</td><td>both ÷ either</td></tr>
+<tr><td>Imbalance Ratio</td><td>\(\frac{|m-c|}{m+c-mc}\)</td><td>0 = balanced, near 1 = very imbalanced</td></tr></table></div>
+<h4>Worked example: D5 from the slide (mc = 1000, ¬mc = 100, m¬c = 10,000, ¬m¬c = 100,000)</h4>
+<ol class="steps">
+<li><b>Totals:</b> m = mc + m¬c = 1000 + 10,000 = <b>11,000</b>. c = mc + ¬mc = 1000 + 100 = <b>1,100</b>.</li>
+<li><b>The two confidences:</b> P(c | m) = mc/m = 1000/11,000 = 0.091. P(m | c) = mc/c = 1000/1,100 = 0.909.</li>
+<li><b>all_conf</b> = 1000 / max(11,000, 1,100) = 1000/11,000 = <b>0.09</b></li>
+<li><b>max_conf</b> = max(0.091, 0.909) = <b>0.91</b></li>
+<li><b>Kulc</b> = (0.091 + 0.909)/2 = <b>0.5</b> → neutral</li>
+<li><b>cosine</b> = 1000 / √(11,000 × 1,100) = 1000 / √12,100,000 = 1000 / 3478.5 = <b>0.29</b></li>
+<li><b>Jaccard</b> = 1000 / (11,000 + 1,100 − 1000) = 1000 / 11,100 = <b>0.09</b></li>
+<li><b>IR</b> = |11,000 − 1,100| / (11,000 + 1,100 − 1000) = 9,900 / 11,100 = <b>0.89</b> → very imbalanced</li>
+<li><b>Conclusion (slide 44–45):</b> Kulc = 0.5 says <b>neutral</b>, and IR = 0.89 says <b>imbalanced</b>. Together they give the clearest picture, which is why the slides recommend <b>Kulczynski + IR</b>.</li></ol>
+<p class="small">Check D4 (mc = ¬mc = m¬c = 1000): m = c = 2000, so every confidence = 0.5 and Kulc = 0.5. IR = 0/3000 = 0 → neutral and balanced.</p>
+<div class="callout"><span class="ttl">Why lift and χ² fail here</span>They use ¬m¬c (the null transactions) through the grand total, so adding or removing null transactions changes them. In D1 vs D2 only ¬m¬c differs, yet lift goes from 9.26 to 1. The null-invariant measures stay at 0.91 for both.</div>
+</div>
+</section>

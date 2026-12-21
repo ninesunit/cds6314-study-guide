@@ -14,7 +14,7 @@ o.addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(b){o.remo
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const TLABEL={"1":"Topic 1","2":"Topic 2","3":"Topic 3","4":"Topic 4","code":"Code-reading"};
-const TYLABEL={mcq:"MCQ",short:"Short answer / calculation",disc:"Discussion"};
+const TYLABEL={mcq:"MCQ",short:"Short answer",calc:"Calculation (step-by-step)",disc:"Discussion"};
 
 /* ---------- KaTeX (lazy per page) ---------- */
 const rendered=new Set();
@@ -447,7 +447,7 @@ function bindTools(){
 
 
 /* ---------- Search ---------- */
-const PAGE_NAME={home:"Home",videos:"Video lessons",t1:"Topic 1 · Concepts",t2:"Topic 2 · Know your data",t3:"Topic 3 · Preprocessing",t4:"Topic 4 · Association rules",formulas:"Formula sheet",code:"Code → concept",tools:"Calculators"};
+const PAGE_NAME={home:"Home",videos:"Video lessons",t1:"Topic 1 · Concepts",t2:"Topic 2 · Know your data",t3:"Topic 3 · Preprocessing",t4:"Topic 4 · Association rules",formulas:"Formula sheet",solve:"Step-by-step solutions",code:"Code → concept",tools:"Calculators"};
 let IDX=null;
 const strip=h=>String(h).replace(/<[^>]+>/g," ").replace(/&[a-z]+;/g," ").replace(/\s+/g," ").trim();
 function textOf(el){const out=[];const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return p&&p.closest("svg,.katex,script,style")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});while(tw.nextNode())out.push(tw.currentNode.nodeValue);return out.join(" ").replace(/\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)/g," ");}
@@ -549,6 +549,24 @@ function renderVideos(){
     box.appendChild(d);});
 }
 
+
+/* ---------- Supremum explorer ---------- */
+function bindSup(){
+  const A=$("#supA"),B=$("#supB"),P=$("#supP");if(!A||A.dataset.b)return;A.dataset.b=1;
+  const nums=v=>v.split(/[,\s]+/).filter(Boolean).map(Number);
+  const f=x=>Math.round(x*1000)/1000;
+  function run(){
+    const a=nums(A.value),b=nums(B.value),p=+P.value;$("#supPv").textContent=p;
+    const out=$("#supOut"),bars=$("#supBars");
+    if(!a.length||a.length!==b.length||a.some(isNaN)||b.some(isNaN)){out.innerHTML="Enter two points with the same number of values, e.g. 1, 2 and 3, 5.";bars.innerHTML="";return;}
+    const d=a.map((x,i)=>Math.abs(x-b[i])),mx=Math.max(...d),sc=mx||1;
+    bars.innerHTML=d.map((g,i)=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span class="small" style="min-width:86px">attribute ${i+1}</span><div style="flex:1;background:var(--line);border-radius:6px;height:22px;overflow:hidden"><div style="width:${g/sc*100}%;height:100%;background:${g===mx?"var(--t4)":"var(--t2)"};opacity:${g===mx?1:.55}"></div></div><span class="small" style="min-width:150px">|${a[i]} − ${b[i]}| = <b>${f(g)}</b>${g===mx?" ← max":""}</span></div>`).join("");
+    const L1=d.reduce((s,x)=>s+x,0),L2=Math.sqrt(d.reduce((s,x)=>s+x*x,0)),Lp=mx===0?0:mx*Math.pow(d.reduce((s,x)=>s+Math.pow(x/mx,p),0),1/p);
+    out.innerHTML=`<div>Manhattan (p = 1): ${d.map(f).join(" + ")} = <b>${f(L1)}</b></div><div>Euclidean (p = 2): √(${d.map(x=>f(x)+"²").join(" + ")}) = <b>${f(L2)}</b></div><div>Minkowski with p = ${p}: <b>${f(Lp)}</b></div><div style="margin-top:6px;font-size:1.05em">Supremum (p → ∞) = max(${d.map(f).join(", ")}) = <b style="background:rgba(255,214,0,.35);padding:0 4px;border-radius:4px">${f(mx)}</b></div><div class="small muted" style="margin-top:4px">Drag p up: the Minkowski value falls towards ${f(mx)}, the biggest single gap.</div>`;
+  }
+  [A,B,P].forEach(e=>e.addEventListener("input",run));run();
+}
+
 /* ---------- Page hooks ---------- */
 let banked=false,toolsBound=false;
 function onShow(id){
@@ -560,6 +578,7 @@ function onShow(id){
   if(id==="mock")mockList();
   if(id==="flash")flRender();
   if(id==="videos")renderVideos();
+  if(id==="solve")bindSup();
   if(id==="tools"&&!toolsBound){toolsBound=true;bindTools();}
 }
 // data-topic links set the filter, then navigate
