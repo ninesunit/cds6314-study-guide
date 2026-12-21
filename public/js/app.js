@@ -540,10 +540,12 @@ function renderVideos(){
   const fmtT=s=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
   V.forEach(v=>{const d=document.createElement("div");d.className="card";
     d.innerHTML=`<span class="pill t${v.topic}">Topic ${v.topic} · ${fmtT(v.duration)}</span><h3 style="margin:.4em 0">${esc(v.title)}</h3>
-    <video controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000;aspect-ratio:16/9" src="${v.src}"><track kind="subtitles" srclang="en" label="English" src="${v.vtt}"></video>
+    <video controls playsinline webkit-playsinline preload="none" poster="${v.src.replace(/\.mp4$/,".jpg")}" style="width:100%;border-radius:12px;background:#000;aspect-ratio:16/9"><source src="${v.src}" type="video/mp4"><track kind="captions" srclang="en" label="English" src="${v.vtt}"></video>
+    <div class="vidfail small" hidden style="margin-top:6px;color:#b45309">This video didn't load here. <a href="${v.src}" target="_blank" rel="noopener">Open it directly ↗</a></div>
+    <div class="small muted" style="margin-top:6px">Not playing? <a href="${v.src}" target="_blank" rel="noopener">Open the video on its own ↗</a> (uses your device's built-in player)</div>
     <div class="small muted" style="margin:8px 0 4px">Chapters</div><div class="toc">${v.chapters.map(c=>`<a href="#" data-t="${c.t}">${fmtT(c.t)} · ${esc(c.title)}</a>`).join("")}</div>
     <div class="btnrow"><a class="btn" href="${v.src}" download>Download video</a><a class="btn" href="${v.srt}" download>Subtitles (.srt)</a></div>`;
-    const vid=$("video",d);$$("[data-t]",d).forEach(a=>a.addEventListener("click",e=>{e.preventDefault();vid.currentTime=+a.dataset.t;vid.play().catch(()=>{});}));
+    const vid=$("video",d);const fail=()=>{$(".vidfail",d).hidden=false;};vid.addEventListener("error",fail);$("source",d).addEventListener("error",fail);$$("[data-t]",d).forEach(a=>a.addEventListener("click",e=>{e.preventDefault();vid.currentTime=+a.dataset.t;vid.play().catch(()=>{});}));
     box.appendChild(d);});
 }
 
