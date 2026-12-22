@@ -170,9 +170,11 @@ function mockList(){
   const box=$("#mockList");if(!box)return;
   const run=$("#mockRun");if(run&&run.childElementCount)return;
   box.innerHTML="";
+  let grp=null;
   MOCKS.forEach(m=>{const best=S.mocks[m.id];
+    if(grp!==!!m.py){grp=!!m.py;const h=document.createElement("div");h.innerHTML=grp?`<h2>Past-year format papers</h2><p class="small muted">Same layout as the TRI 2530 test: 20 MCQs (0.5 mark each) + 1 structured question + 1 discussion question = 30 marks. The past-year paper doesn't show a time limit, so 90 minutes is only a suggestion.</p>`:`<h2>Slide-based sample tests</h2><p class="small muted">15 MCQs + 4 short questions + 1 discussion question = 50 marks.</p>`;box.appendChild(h);}
     const d=document.createElement("div");d.className="card";
-    d.innerHTML=`<h3 style="margin-top:0">${m.title}</h3><p class="small muted" style="margin:.2em 0">${m.blurb} · ${m.time} min · 50 marks</p>${best?`<p class="small">Last attempt: <b>${best.score}/${best.total}</b> (${best.date})</p>`:""}
+    d.innerHTML=`<h3 style="margin-top:0">${m.title}</h3><p class="small muted" style="margin:.2em 0">${m.blurb} · ${m.time} min · ${m.py?30:50} marks</p>${best?`<p class="small">Last attempt: <b>${best.score}/${best.total}</b> (${best.date})</p>`:""}
     <div class="btnrow"><button class="btn primary" data-start="${m.id}">Start (timed)</button><button class="btn" data-start="${m.id}" data-untimed="1">Start untimed</button><button class="btn" data-view="${m.id}">View with answers</button></div>`;
     box.appendChild(d);});
   const r=document.createElement("div");r.className="card";
@@ -194,7 +196,7 @@ function mockList(){
 function startMock(m,timed,viewOnly){
   const box=$("#mockList"), run=$("#mockRun");
   box.innerHTML="";run.innerHTML="";clearInterval(timerId);
-  const total=m.sections.reduce((t,s)=>t+s.items.reduce((u,it)=>u+(it.type==="mcq"?1:(it.marks||0)),0),0);
+  const total=m.sections.reduce((t,s)=>t+s.items.reduce((u,it)=>u+(it.type==="mcq"?(s.pts||1):(it.marks||0)),0),0);
   const bar=document.createElement("div");bar.className="scorebar";
   bar.innerHTML=`<b>${m.title}</b><span class="sp"></span>${timed&&!viewOnly?`<span class="timer" id="mkTimer">${fmt(m.time*60)}</span>`:""}<button class="btn" id="mkQuit" style="min-height:38px">Exit</button>${viewOnly?"":`<button class="btn primary" id="mkSubmit" style="min-height:38px">Submit</button>`}`;
   run.appendChild(bar);
@@ -206,7 +208,7 @@ function startMock(m,timed,viewOnly){
     sec.items.forEach((it,ii)=>{qn++;const key=si+"-"+ii;
       if(it.type==="mcq"){
         const el=renderMCQ({q:`<span class="muted">Q${qn}.</span> ${it.q}`,o:it.o,a:it.a,e:it.e,src:it.src,hint:it.hint||HINTS[it.id]||HINTS[m.id+"-"+si+"-"+ii]},{instant:false,onPick:v=>{picks[key]=v;}});
-        mcqEls.push({el,key,it});run.appendChild(el);
+        mcqEls.push({el,key,it,pts:sec.pts||1});run.appendChild(el);
         if(viewOnly)el.reveal(null,false);
       }else{
         const el=document.createElement("div");el.className="q";
@@ -227,11 +229,11 @@ function startMock(m,timed,viewOnly){
     if(timed){timerId=setInterval(()=>{left--;const t=$("#mkTimer");if(t)t.textContent=fmt(left);if(left<=0){clearInterval(timerId);submit();ask("Time's up! Your test has been submitted.","OK",false);}},1000);}
     const submit=()=>{
       clearInterval(timerId);
-      let mc=0;mcqEls.forEach(({el,key,it})=>{const v=picks[key];if(v===it.a)mc++;el.reveal(v==null?null:v,false);});
+      let mc=0,right=0;mcqEls.forEach(({el,key,it,pts})=>{const v=picks[key];if(v===it.a){mc+=pts;right++;}el.reveal(v==null?null:v,false);});
       writtenEls.forEach(({el})=>{const a=$(".ansbox",el);a.hidden=false;math(a);});
-      const mcTotal=mcqEls.length, wTotal=writtenEls.reduce((t,w)=>t+w.it.marks,0);
+      const mcTotal=mcqEls.reduce((t,x)=>t+x.pts,0), wTotal=writtenEls.reduce((t,w)=>t+w.it.marks,0);
       const recalc=()=>{let w=0;writtenEls.forEach(({el,it})=>{const i=$("input[type=number]",el);let v=parseFloat(i.value)||0;v=Math.min(Math.max(v,0),it.marks);w+=v;});
-        const sc=mc+w;res.innerHTML=`<div class="result"><h3 style="margin-top:0">Your result: ${sc} / ${total} (${Math.round(sc/total*100)}%)</h3><p class="small" style="margin:.2em 0">MCQ: <b>${mc}/${mcTotal}</b> (auto-marked) · Written: <b>${w}/${wTotal}</b> (self-marked: compare with each model answer and enter your marks above)</p><div class="btnrow"><button class="btn primary" id="mkSave">Save result</button><button class="btn" id="mkBack">Back to tests</button></div></div>`;
+        const sc=mc+w;res.innerHTML=`<div class="result"><h3 style="margin-top:0">Your result: ${sc} / ${total} (${Math.round(sc/total*100)}%)</h3><p class="small" style="margin:.2em 0">MCQ: <b>${mc}/${mcTotal}</b> (${right} of ${mcqEls.length} correct, auto-marked) · Written: <b>${w}/${wTotal}</b> (self-marked: compare with each model answer and enter your marks above)</p><div class="btnrow"><button class="btn primary" id="mkSave">Save result</button><button class="btn" id="mkBack">Back to tests</button></div></div>`;
         $("#mkSave").onclick=()=>{if(m.id!=="rand"){S.mocks[m.id]={score:sc,total,date:new Date().toLocaleDateString()};save();}quit();};
         $("#mkBack").onclick=quit;return sc;};
       writtenEls.forEach(({el})=>$("input[type=number]",el).addEventListener("input",recalc));

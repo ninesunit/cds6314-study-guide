@@ -13,7 +13,7 @@
 <meta name="claude:search" content="A mobile-friendly study guide for a university data mining midterm covering data mining concepts, exploring data, data preprocessing and association rule mining. Readers study illustrated notes, a formula sheet and flashcards, answer an interactive question bank, sit timed sample tests and check answers with built-in calculators. Also called a revision site, exam prep or practice test.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f5d8a'/%3E%3Ctext x='32' y='42' font-size='28' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EDM%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="css/style.css?v=1797919945">
+<link rel="stylesheet" href="css/style.css?v=1797934950">
 </head>
 <body>
 <header class="topbar">
@@ -85,7 +85,7 @@
 <h2 style="border:none">Practise</h2>
 <div class="tiles">
   <a class="tile" href="#practice"><h3>Question bank</h3><p>MCQs with explanations, short-answer and calculation questions with worked answers, and discussion questions with model answers. Filter by topic.</p></a>
-  <a class="tile" href="#mock"><h3>Sample tests</h3><p>Three full timed mock tests in the expected format (MCQ, short answer, discussion), plus a random test generator.</p></a>
+  <a class="tile" href="#mock"><h3>Sample tests</h3><p>Three papers in the past-year format, three slide-based tests and a random test generator, all with hints and model answers.</p></a>
   <a class="tile" href="#formulas"><h3>Formula sheet</h3><p>Every formula from Lectures 1–4 on one page, with when to use each.</p></a>
   <a class="tile" href="#tools"><h3>Calculators</h3><p>Check your hand calculations: statistics and boxplot, distances, normalisation, χ², Apriori step-by-step.</p></a>
 </div>
@@ -534,7 +534,7 @@ Data mining (knowledge discovery in databases, KDD) is the <b>extraction of inte
 \[ \bar{x}=\frac{88(30)+71(20)+97(10)+90(40)}{100}=\frac{8630}{100}=86.3 \]</div>
 <h3>Trimmed mean</h3>
 <p>Chop off extreme values at <b>both</b> ends before averaging, which <b>reduces outlier bias</b>. The data <b>must be sorted first</b>. Avoid trimming too much (e.g. 20% at both ends) or you lose information.</p>
-<div class="card"><b>Worked example</b>: 12, 14, 19, 20, 22, 24, 25, 26, 26, 50. Mean = 238/10 = <b>23.8</b>. Remove one value from each end (12 and 50): 196/8 = <b>22</b>.</div>
+<div class="card"><b>Worked example</b>: 12, 14, 19, 20, 22, 24, 25, 26, 26, 50. Mean = 238/10 = <b>23.8</b>. Remove one value from each end (12 and 50): 176/8 = <b>22</b>.</div>
 <h3>Median</h3>
 <p>The middle value if n is odd, or the average of the two middle values if n is even. Data must be sorted. It is <b>better for skewed data</b> because it isn't pulled by outliers. Exact computation is expensive for very large n, so it's often approximated.</p>
 <ul><li>8 9 9 9 9 10 11 11 11 13 13 (n = 11) → median = 6th value = <b>10</b></li>
@@ -2603,7 +2603,7 @@ B, E</textarea>
 <div class="hero">
   <div class="kicker">Practise</div>
   <h1>Sample tests</h1>
-  <p>Full-length mock tests in the expected format: <b>Section A</b> MCQ, <b>Section B</b> short answer and calculations, <b>Section C</b> discussion. Each test is out of 50 marks. Your real test may differ in length, so treat these as practice for content and pacing.</p>
+  <p>Six full tests. Start with the three <b>past-year format papers</b>, which follow the layout of last trimester's test. Your real test may differ, so use them to practise content and pacing.</p>
 </div>
 <div id="mockList"></div>
 <div id="mockRun"></div>
@@ -2613,11 +2613,12 @@ B, E</textarea>
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<script defer src="js/questions.js?v=1797919945"></script>
-<script defer src="js/questions2.js?v=1797919945"></script>
-<script defer src="js/hints.js?v=1797919945"></script>
-<script defer src="js/mocks.js?v=1797919945"></script>
-<script defer src="js/videos.js?v=1797919945"></script>
-<script defer src="js/app.js?v=1797919945"></script>
+<script defer src="js/questions.js?v=1797934950"></script>
+<script defer src="js/questions2.js?v=1797934950"></script>
+<script defer src="js/hints.js?v=1797934950"></script>
+<script defer src="js/mocks.js?v=1797934950"></script>
+<script defer src="js/mocks2.js?v=1797934950"></script>
+<script defer src="js/videos.js?v=1797934950"></script>
+<script defer src="js/app.js?v=1797934950"></script>
 </body>
 </html>

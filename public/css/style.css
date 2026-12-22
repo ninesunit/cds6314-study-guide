@@ -247,3 +247,5 @@ details.hint .hintbody{padding:0 12px 10px;font-size:.92rem;line-height:1.5}
 .figure.wide{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media (max-width:600px){.figure.wide svg{min-width:560px}}
 .swipe{display:none;margin-top:-6px}@media (max-width:600px){.swipe{display:block}}
+
+@media(max-width:600px){table.mt{font-size:.8rem}table.mt th,table.mt td{padding:6px 5px;overflow-wrap:break-word;white-space:normal}}
