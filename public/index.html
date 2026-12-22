@@ -13,7 +13,7 @@
 <meta name="claude:search" content="A mobile-friendly study guide for a university data mining midterm covering data mining concepts, exploring data, data preprocessing and association rule mining. Readers study illustrated notes, a formula sheet and flashcards, answer an interactive question bank, sit timed sample tests and check answers with built-in calculators. Also called a revision site, exam prep or practice test.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f5d8a'/%3E%3Ctext x='32' y='42' font-size='28' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EDM%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="css/style.css?v=1797848031">
+<link rel="stylesheet" href="css/style.css?v=1797919945">
 </head>
 <body>
 <header class="topbar">
@@ -904,6 +904,7 @@ Standard deviation = √variance.</div>
 <p><b>How to handle noise:</b> <b>binning</b>, <b>regression</b> (fit the data to a function), <b>clustering</b> (detect and remove outliers), and <b>semi-supervised</b> combined computer + human inspection (the computer flags suspicious values and a human checks them).</p>
 
 <h2 id="t3-binning">3.3 Binning (smoothing noisy data) ★ calculation</h2>
+<p class="small"><a class="srcchip" href="#sv-binning" style="text-decoration:none">🧮 Step-by-step working: binning (equal-depth, equal-width, smoothing, awkward cases) →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Sort</b> the data, then split it into bins.</li><li><b>Equal-width</b>: same range per bin. <b>Equal-depth</b>: same count per bin.</li><li>Then replace each value with the bin's <b>mean</b>, <b>median</b> or <b>closest boundary</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 11</span>First sort data and partition into (equal-frequency) bins. Then one can smooth by bin means, bin median, bin boundaries ... Each bin value is then replaced by the <b>closest boundary value</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 12</span>Equal-width ... W = (B – A)/N ... outliers may dominate presentation. Skewed data is not handled well. Equal-depth ... each containing approximately same number of samples.</blockquote>
 
 <div class="grid two">
@@ -969,6 +970,7 @@ Standard deviation = √variance.</div>
 <div class="callout"><span class="ttl">From Tutorial 3: merging in pandas</span><code>pd.merge(df1, df2, on="key", how=...)</code> works like SQL joins. <b>inner</b> keeps only matching keys; <b>outer</b> keeps all keys from both (NaN where there's no match); <b>left</b> keeps all left rows; <b>right</b> keeps all right rows. <code>pd.concat([df1, df2], axis=0)</code> stacks rows; <code>axis=1</code> stacks columns. BigMart: <code>test.csv</code> lacks the <code>Item_Outlet_Sales</code> column, so concatenating train and test by rows gives NaN for test sales.</div>
 
 <h2 id="t3-chi">3.5 Correlation analysis for nominal data: χ² (chi-square) test ★</h2>
+<p class="small"><a class="srcchip" href="#sv-chi3" style="text-decoration:none">🧮 Step-by-step working: χ² (expected counts explained, hypotheses, critical values, a 2×3 example) →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>The <b>χ² test</b> checks whether two <b>categorical</b> attributes are related.</li><li>Expected count = <b>row total × column total ÷ grand total</b>.</li><li>If χ² is <b>bigger than the table value</b>, they are correlated. Correlation is <b>not causation</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 22</span>Null hypothesis: The two distributions (attributes) are <b>independent</b> (no correlation) ... <b>The larger the χ² value, the more likely the variables are related</b> ... Correlation does not imply causality.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 24</span>Compute the degree of freedom, (row − 1) × (column − 1) ... 507.93 &gt; 10.828. It shows that gender and preferred_reading are correlated in the group.</blockquote>
 
 <div class="formula">\[ \chi^2=\sum\frac{(O_i-E_i)^2}{E_i},\qquad E_{ij}=\frac{\text{row}_i\ \text{total}\times\text{col}_j\ \text{total}}{n},\qquad df=(r-1)(c-1) \]</div>
@@ -990,6 +992,7 @@ Standard deviation = √variance.</div>
 <div class="callout"><span class="ttl">Tutorial 3 / scipy version</span><code>chi2_contingency(pd.crosstab(a, b))</code> returns <code>(chi2, p, dof, expected)</code>. Interpret it with the <b>p-value</b>: if <b>p ≤ α (0.05)</b>, the attributes are <b>dependent</b> (reject H₀); otherwise they're independent. That's equivalent to comparing χ² with the critical value. (Common critical values: df = 1 → 3.841 at 0.05, 10.828 at 0.001.)</div>
 
 <h2 id="t3-cov">3.6 Covariance for numeric data ★</h2>
+<p class="small"><a class="srcchip" href="#sv-cov" style="text-decoration:none">🧮 Step-by-step working: covariance (deviation table, a negative example) →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Covariance</b> tells you whether two numbers move together (+) or opposite (−).</li><li>Formula: <b>average of (a×b) − (mean a × mean b)</b>.</li><li>Independent means Cov = 0, but Cov = 0 does <b>not</b> always mean independent.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 27</span>Positive covariance: If Cov &gt; 0. Negative covariance: If Cov &lt; 0. Independence: If X_A and X_B are independent, Cov = 0 <b>but the reverse is not true</b>.</blockquote>
 
 <div class="formula">\[ E(A)=\bar A=\frac{\sum a_i}{n},\qquad Cov(A,B)=E(A\cdot B)-\bar A\,\bar B=\frac{\sum a_ib_i}{n}-\bar A\bar B \]</div>
@@ -1001,6 +1004,7 @@ Standard deviation = √variance.</div>
 <p class="small">Variances are on the diagonal, and the matrix is symmetric. PCA uses the eigenvectors of this matrix.</p>
 
 <h2 id="t3-corr">3.7 Correlation coefficient (Pearson's r) ★</h2>
+<p class="small"><a class="srcchip" href="#sv-corr" style="text-decoration:none">🧮 Step-by-step working: correlation r (both formulas, how to read r) →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Correlation r</b> = covariance <b>divided by both SDs</b>, so it has no units.</li><li>It always lies <b>between −1 and +1</b>: + means they go up together, − means opposite, 0 means unrelated.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 31</span>Correlation coefficient between two variables ... is the standard covariance, obtained by <b>normalizing the covariance with the standard deviation</b> of each variable. Also known as <b>Pearson's product moment coefficient</b>.</blockquote>
 
 <div class="formula">\[ r_{A,B}=\frac{Cov(A,B)}{\sigma_A\sigma_B}\qquad\text{or}\qquad r=\frac{n\sum xy-(\sum x)(\sum y)}{\sqrt{[n\sum x^2-(\sum x)^2][n\sum y^2-(\sum y)^2]}} \]</div>
@@ -1099,6 +1103,7 @@ Standard deviation = √variance.</div>
 <p>Create new attributes that capture important information more effectively: <b>attribute extraction</b> (domain-specific), <b>mapping to a new space</b> (Fourier/wavelet, not covered), and <b>attribute construction</b> (combining features, e.g. <i>area = height × width</i>; data discretisation).</p>
 
 <h2 id="t3-trans">3.10 Data transformation and normalisation ★</h2>
+<p class="small"><a class="srcchip" href="#sv-norm" style="text-decoration:none">🧮 Step-by-step working: min-max, z-score and decimal scaling (more cases and a comparison) →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Normalization <b>rescales</b> numbers so that no attribute dominates.</li><li><b>Min-max</b> maps values to a range like [0, 1]. <b>Z-score</b> = (v − mean)/SD. <b>Decimal scaling</b> = divide by 10ʲ.</li><li>Use z-score when the <b>min/max are unknown or there are outliers</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 55</span>Z-score ... useful when the actual minimum and maximum of attribute A are unknown, or when there are outliers that dominate the min-max normalization.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 56</span>Necessary to save the normalization parameters ... so that future data can be normalized in a uniform manner. <b>Normalizing the data attempts to give all attributes an equal weight</b>.</blockquote>
 
 <p>A function that maps the entire set of values of an attribute to a new set of replacement values, such that <b>each old value can be identified with one of the new values</b>. Methods: <b>smoothing</b> (remove noise), <b>attribute construction</b>, <b>aggregation</b> (summarisation, data cubes), <b>normalisation</b> (scale to a smaller range), and <b>discretisation</b> (concept hierarchy climbing).</p>
@@ -1225,6 +1230,7 @@ Standard deviation = √variance.</div>
 <p><b>Given</b> (1) a database of transactions, where (2) each transaction is a list of items bought in one visit. <b>Find ALL rules</b> that correlate the presence of one set of items with another, e.g. 98% of people who buy tyres and auto accessories also get automotive services done.</p>
 
 <h2 id="t4-sc">4.2 Itemsets, support and confidence ★</h2>
+<p class="small"><a class="srcchip" href="#sv-sc" style="text-decoration:none">🧮 Step-by-step working: support and confidence (picture, % to count, every rule) →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Support</b> = % of ALL transactions that contain X <b>and</b> Y.</li><li><b>Confidence</b> = of the transactions with X, the % that also have Y = sup(X∪Y) / sup(X).</li><li>An itemset is <b>frequent</b> if support ≥ min_sup.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 9</span>(relative) support, s: The fraction of transactions that contains X ... An itemset X is <b>frequent</b> if the support of X is no less than a min_sup threshold.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 10</span>Support, s: The probability that a transaction contains X∪Y. Confidence, c: The conditional probability that a transaction containing X also contains Y. <b>c = sup(X∪Y) / sup(X)</b>.</blockquote>
 
 <ul><li><b>Itemset</b>: a set of one or more items. A <b>k-itemset</b> has k items, X = {x₁, …, x<sub>k</sub>}.</li>
@@ -1304,6 +1310,7 @@ return union of all Fk</code></pre>
 <ul class="small"><li>Self-join F₃ * F₃: <b>abcd</b> from abc + abd (both share "ab"); <b>acde</b> from acd + ace (share "ac")</li><li>Pruning: the 3-subsets of acde are acd ✔, ace ✔, <b>ade ✘</b> (not in F₃), cde ✘ → <b>acde removed</b></li><li>The 3-subsets of abcd are abc ✔, abd ✔, acd ✔, bcd ✔ → kept. <b>C₄ = {abcd}</b></li></ul></div>
 
 <h2 id="t4-trace">4.5 Full Apriori trace (the classic exam question) ★</h2>
+<p class="small"><a class="srcchip" href="#sv-apr" style="text-decoration:none">🧮 Step-by-step working: the full Apriori trace, join and prune, hand-counting table →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Write out <b>C1 → F1 → C2 → F2 → C3 → F3</b>, crossing out anything below min_sup.</li><li>Stop when no new candidates can be made.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 19</span>To generate C2, F1 join F1. To generate C3, F2 join F2.</blockquote>
 
 <div class="grid two">
@@ -1346,6 +1353,7 @@ return union of all Fk</code></pre>
 </svg></div>
 
 <h2 id="t4-rules">4.6 Generating association rules from frequent itemsets</h2>
+<p class="small"><a class="srcchip" href="#sv-rules" style="text-decoration:none">🧮 Step-by-step working: generating rules →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>From each frequent itemset, try every split <b>LHS ⇒ RHS</b> and keep the ones with confidence ≥ min_conf.</li><li><b>Strong rule</b> = high support <b>and</b> high confidence. <b>Exact rule</b> = 100% confidence.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 34</span>If confidence gets a value of 100% the rule is an <b>exact rule</b> ... Rules that have both high confidence and support are called <b>strong rules</b>. But strong rules are not necessarily interesting.</blockquote>
 
 <p>For each frequent itemset ℓ, generate every non-empty proper subset s. Output <b>s ⇒ (ℓ − s)</b> if <b>sup(ℓ)/sup(s) ≥ min_conf</b>. Support is automatically satisfied because ℓ is frequent. An itemset of size k gives 2<sup>k</sup> − 2 candidate rules.</p>
@@ -1379,6 +1387,7 @@ return union of all Fk</code></pre>
 </table></div>
 
 <h2 id="t4-eclat">4.8 ECLAT: vertical data format</h2>
+<p class="small"><a class="srcchip" href="#sv-eclat" style="text-decoration:none">🧮 Step-by-step working: ECLAT tid-list intersection →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>ECLAT stores <b>item → list of transaction IDs</b> (vertical format).</li><li>Support = <b>size of the intersection</b> of tid-lists. It's fast, but the lists can <b>use too much memory</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 23</span>Determine the support of any k-itemset by <b>intersecting tid-lists</b> of two of its (k−1) subsets. Advantage: very fast support counting. Disadvantage: intermediate tid-lists may become too large for memory.</blockquote>
 
 <p><b>ECLAT</b> (Equivalence Class Transformation) stores, for each item, the list of <b>transaction IDs (tid-list)</b> that contain it. It's a <b>depth-first search</b> using <b>set intersection</b>.</p>
@@ -1390,6 +1399,7 @@ return union of all Fk</code></pre>
 <li>✔ <b>Advantage</b>: very fast support counting, with no need to rescan the DB.</li><li>✘ <b>Disadvantage</b>: intermediate tid-lists can get <b>too large for memory</b>.</li></ul>
 
 <h2 id="t4-fp">4.9 FP-Growth: mining without candidate generation ★</h2>
+<p class="small"><a class="srcchip" href="#sv-fp" style="text-decoration:none">🧮 Step-by-step working: building and mining the FP-tree, step by step →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>FP-growth <b>squeezes the database into a tree</b>, so there's <b>no candidate generation</b>.</li><li>Order items by <b>frequency (F-list)</b>, insert each transaction, and share common prefixes.</li><li>Mine each item's <b>conditional pattern base</b> (its prefix paths).</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 24</span>Method to mine frequent pattern <b>without candidate generation</b>. Compress a large database into a compact structure ... avoid costly database scans.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 31</span>For single branch FP-tree, all frequent patterns can be generated <b>in one shot</b>.</blockquote>
 
 <p>FP-growth <b>compresses</b> the database into a compact <b>FP-tree</b> (highly condensed, but complete for frequent pattern mining), so it <b>avoids costly DB scans</b> (only 2 are needed). It then mines with <b>divide and conquer</b>, decomposing the task into smaller ones and testing only sub-databases. There is <b>no candidate generation</b>.</p>
@@ -1450,6 +1460,7 @@ return union of all Fk</code></pre>
 </table></div></div>
 
 <h2 id="t4-lift">4.10 Beyond support and confidence: lift and χ² ★</h2>
+<p class="small"><a class="srcchip" href="#sv-lift" style="text-decoration:none">🧮 Step-by-step working: lift and χ² (all four combinations) →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>High support and confidence can still be <b>misleading</b> (basketball ⇒ cereal).</li><li><b>Lift</b> compares with chance: <b>= 1</b> independent, <b>&gt; 1</b> positive, <b>&lt; 1</b> negative.</li><li><b>χ²</b> also tests the relationship; compare observed with expected to find the direction.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 36</span>lift(B, C) = 1: B and C are independent. &gt; 1: positively correlated. &lt; 1: negatively correlated ... Thus, B and C are negatively correlated since lift(B, C) &lt; 1.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 37</span>A lift ratio is greater than 1.0 suggest that there is some usefulness to the rule ... The larger the lift ratio, the greater the strength of the association.</blockquote>
 
 <h3>Why support and confidence can mislead</h3>
@@ -1482,6 +1493,7 @@ A lift ratio &gt; 1 suggests the rule is useful: the antecedent and consequent a
 <p>χ² = (400−450)²/450 + (350−300)²/300 + (200−150)²/150 + (50−100)²/100 = 5.56 + 8.33 + 16.67 + 25 = <b>55.56</b>. χ² = 0 means independent; χ² &gt; 0 means correlated, but <b>χ² alone doesn't give the direction</b>, so compare observed with expected: observed B∧C = 400 &lt; expected 450 → <b>negatively correlated</b>.</p>
 
 <h2 id="t4-null">4.11 Null transactions and null-invariance</h2>
+<p class="small"><a class="srcchip" href="#sv-null" style="text-decoration:none">🧮 Step-by-step working: all six datasets D1–D6 with every measure →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>A <b>null transaction</b> contains <b>neither</b> item, and big databases are full of them.</li><li><b>Lift and χ² change</b> when null transactions are added, so they can lie.</li><li><b>Null-invariant</b> measures don't change: <b>AllConf, MaxConf, Kulc, Cosine, Jaccard</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 39</span>Null transactions: Transactions that contain neither B nor C ... <b>Too many null transactions may spoil interestingness indication</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 40</span>Null invariance: Value does not change with the # of null-transactions ... χ² and lift are not null-invariant. Jaccard, cosine, AllConf, MaxConf, and Kulczynski are null-invariant measures.</blockquote>
 
 <p>A <b>null transaction</b> contains <b>neither</b> of the items being examined. Big transaction DBs are full of them: most baskets contain neither milk nor coffee.</p>
@@ -1618,7 +1630,7 @@ A lift ratio &gt; 1 suggests the rule is useful: the antecedent and consequent a
   <h1>Step-by-step solutions</h1>
   <p>Every formula in Topics 2–4, explained slowly. Each one shows <b>what every symbol means</b>, the lecture's own <b>worked example done step by step</b>, <b>how to lay it out in the test</b>, the <b>common mistakes</b>, and a <b>new question to try</b> with its full solution.</p>
 </div>
-<div class="toc"><a href="#sv-how">How to use this page</a><a href="#sv-t2">Topic 2: statistics</a><a href="#sv-sup">★ Supremum explained</a><a href="#sv-prox">Topic 2: distances</a><a href="#sv-t3">Topic 3</a><a href="#sv-t4">Topic 4</a></div>
+<div class="toc"><a href="#sv-how">How to use this page</a><a href="#sv-t2">Topic 2: statistics</a><a href="#sv-sup">★ Supremum explained</a><a href="#sv-prox">Topic 2: distances</a><a href="#sv-t3">Topic 3</a><a href="#sv-t4">Topic 4</a><a href="#sv-eclat">ECLAT</a><a href="#sv-null">Kulc &amp; IR</a></div>
 
 <h2 id="sv-how">How to use this page</h2>
 <div class="callout tip"><span class="ttl">The 4-line method for any calculation question</span>
@@ -1814,7 +1826,7 @@ A lift ratio &gt; 1 suggests the rule is useful: the antecedent and consequent a
 
 <div class="ws">
 <h3>Picture it</h3>
-<div class="figure"><svg viewBox="0 0 660 250" role="img" aria-label="Supremum as the largest of the per-attribute gaps">
+<div class="figure wide"><svg viewBox="0 0 660 250" role="img" aria-label="Supremum as the largest of the per-attribute gaps">
 <g transform="translate(20,20)">
 <text x="0" y="0" font-weight="700" font-size="14">Gaps on each attribute between x1 and x2</text>
 <text x="0" y="48" font-size="13">attribute 1</text><rect x="95" y="32" width="160" height="24" rx="5" style="fill:var(--t2);opacity:.55"/><text x="265" y="49" font-size="13" font-weight="700">2</text>
@@ -1830,7 +1842,7 @@ A lift ratio &gt; 1 suggests the rule is useful: the antecedent and consequent a
 <rect x="30" y="100" width="30" height="30" style="fill:var(--t1);opacity:.6"/><rect x="90" y="10" width="30" height="30" style="fill:var(--t3);opacity:.6"/>
 <path d="M45 115L75 85L105 55L105 25" fill="none" style="stroke:var(--t4)" stroke-width="3"/>
 <text x="0" y="180" font-size="11" class="mut">2 across, 3 up: a king</text><text x="0" y="195" font-size="11" class="mut">needs max(2, 3) = 3 moves,</text><text x="0" y="210" font-size="11" class="mut">because diagonal moves do</text><text x="0" y="225" font-size="11" class="mut">both directions at once.</text>
-</g></svg></div>
+</g></svg></div><p class="small muted swipe">↔ Swipe sideways to see the whole diagram.</p>
 </div>
 
 <div class="ws">
@@ -2006,6 +2018,21 @@ d<sub>∞</sub>(x2, x3) = max(|3 − 2|, |5 − 0|) = max(1, 5) = <b>5</b><br>On
 <p><b>Smoothing by bin median:</b> Bin 1 → 8, 8, 8; Bin 2 → 21, 21, 21; Bin 3 → 28, 28, 28.</p>
 <p><b>Equal-width:</b> A = 4, B = 34, so W = (34 − 4)/3 = <b>10</b>. Bins are [4, 14), [14, 24), [24, 34] → {4, 8}, {15, 21, 21}, {24, 25, 28, 34}. The bins hold unequal counts; that's normal for equal-width.</p>
 <div class="callout warn"><span class="ttl">Common mistakes</span>Forgetting to <b>sort</b> first. For boundaries, if a value is exactly halfway, say which boundary you chose (either is accepted if you state it). Using N = number of values instead of number of bins in W.</div>
+
+<div class="callout"><span class="ttl">Understand it first: why bin at all?</span>Binning is a way to <b>smooth noisy data</b>. Values in the same bin are "neighbours", so replacing each one with something typical of its bin (the mean, the median or the nearest edge) removes small random wobbles but keeps the overall pattern. It's also used to <b>discretise</b> a numeric attribute into a few groups.</div>
+<h4>Equal-depth vs equal-width: which is which?</h4>
+<div class="tablewrap"><table><tr><th></th><th>Equal-depth (frequency)</th><th>Equal-width (distance)</th></tr>
+<tr><td>What is equal?</td><td>The <b>number of values</b> in each bin</td><td>The <b>size of the range</b> each bin covers</td></tr>
+<tr><td>How to build</td><td>Sort, then cut into groups of n/N values</td><td>W = (max − min)/N, then cut at min, min + W, min + 2W…</td></tr>
+<tr><td>Bin counts</td><td>The same (or nearly)</td><td>Can be very unequal</td></tr>
+<tr><td>Weakness</td><td>Managing categorical attributes can be tricky</td><td>Outliers dominate; skewed data is handled badly</td></tr></table></div>
+<h4>Awkward cases the test can throw at you</h4>
+<ol class="steps">
+<li><b>n doesn't divide evenly</b> (e.g. 10 values into 3 bins): bins hold 4, 3, 3 (or 3, 3, 4). Write one line saying which you chose, e.g. "the first bin takes the extra value".</li>
+<li><b>Smoothing by median with an even-sized bin</b>, e.g. {5, 10, 11, 13}: the median is the average of the two middle values, (10 + 11)/2 = 10.5, so the bin becomes 10.5, 10.5, 10.5, 10.5.</li>
+<li><b>A value exactly halfway between the boundaries</b>, e.g. 15 in a bin with edges 10 and 20: either edge is acceptable. State your rule ("ties go to the lower boundary").</li>
+<li><b>Equal-width edges:</b> every bin except the last is [start, end) (start included, end excluded), and the last one includes the max. With A = 4 and W = 10, a value of exactly 14 goes in the <b>second</b> bin.</li>
+<li><b>Means that aren't whole numbers:</b> keep 2 decimal places (e.g. 31/3 = 10.33), and don't round to a whole number unless told to.</li></ol>
 <p><b>Try it.</b> Data 5, 10, 11, 13, 15, 35, 50, 55, 72 into 3 equal-depth bins. Smooth by means and by boundaries.</p>
 <details class="reveal"><summary>Show step-by-step solution</summary><div class="body small">Bins: {5, 10, 11}, {13, 15, 35}, {50, 55, 72}.<br><b>Means:</b> 26/3 = 8.67; 63/3 = 21; 177/3 = 59 → 8.67 ×3, 21 ×3, 59 ×3.<br><b>Boundaries:</b> Bin 1 (5, 11): 10 is 1 from 11, so 11 → 5, 11, 11. Bin 2 (13, 35): 15 is 2 from 13 → 13, 13, 35. Bin 3 (50, 72): 55 is 5 from 50 → 50, 50, 72.</div></details>
 </div>
@@ -2038,6 +2065,35 @@ d<sub>∞</sub>(x2, x3) = max(|3 − 2|, |5 − 0|) = max(1, 5) = <b>5</b><br>On
 <li><b>Compare</b> with the table value: at the 0.001 significance level with df = 1, the critical value is <b>10.828</b>.</li>
 <li><b>Conclude:</b> 507.93 > 10.828, so <b>reject the null hypothesis</b> (independence): gender and preferred reading are <b>correlated</b> in this group.</li></ol>
 <div class="callout warn"><span class="ttl">Common mistakes</span>Dividing by O instead of E. Forgetting to square (the negatives would cancel). Saying χ² shows "causation": the slide stresses <b>correlation does not imply causality</b>.</div>
+<h4>Understand it first: where does "expected" come from?</h4>
+<p>Expected counts answer the question: <b>"what would the table look like if gender had nothing to do with reading?"</b></p>
+<ol class="steps"><li>Overall, 450 of the 1500 people prefer fiction, i.e. 450/1500 = <b>30%</b>.</li>
+<li>If gender didn't matter, men would prefer fiction at the same 30% rate. There are 300 men, so we'd expect 30% × 300 = <b>90</b> men who like fiction.</li>
+<li>That's exactly the formula: \(E = \frac{450 \times 300}{1500} = 90\). "Row total × column total ÷ grand total" is just "overall rate × group size".</li>
+<li>In reality <b>250</b> men like fiction, far more than 90. The bigger the gaps between O and E, the bigger χ², and the stronger the evidence that the two attributes are related.</li></ol>
+<h4>Writing the hypotheses and conclusion (often 1–2 marks)</h4>
+<div class="callout exam"><span class="ttl">Template</span>
+<b>H₀:</b> gender and preferred reading are independent (not correlated).<br><b>H₁:</b> gender and preferred reading are correlated.<br>
+χ² = 507.93, df = 1. The critical value at the 0.001 significance level is 10.828.<br>
+Since 507.93 > 10.828, <b>reject H₀</b>: gender and preferred reading are strongly correlated for this group.</div>
+<h4>The critical values you're most likely to need</h4>
+<div class="tablewrap"><table><tr><th>df</th><th>α = 0.05</th><th>α = 0.01</th><th>α = 0.001</th></tr>
+<tr><td>1</td><td>3.841</td><td>6.635</td><td>10.828</td></tr><tr><td>2</td><td>5.991</td><td>9.210</td><td>13.816</td></tr>
+<tr><td>3</td><td>7.815</td><td>11.345</td><td>16.266</td></tr><tr><td>4</td><td>9.488</td><td>13.277</td><td>18.467</td></tr></table></div>
+<p class="small">The test normally gives you the critical value. If χ² is <b>bigger</b> than it, reject independence. If χ² is <b>smaller</b>, you can't reject it (no significant correlation at that level).</p>
+<h4>A bigger table: 2 × 3, df = 2</h4>
+<p>200 people, gender vs how they commute:</p>
+<div class="tablewrap"><table><tr><th></th><th>Car</th><th>Bus</th><th>Train</th><th>Total</th></tr>
+<tr><th>Male</th><td>60</td><td>20</td><td>20</td><td>100</td></tr><tr><th>Female</th><td>40</td><td>40</td><td>20</td><td>100</td></tr>
+<tr><th>Total</th><td>100</td><td>60</td><td>40</td><td>200</td></tr></table></div>
+<ol class="steps">
+<li><b>Expected</b> (each row has 100 of the 200 people, so each expected count is half the column total): Car 100 × 100/200 = <b>50</b>; Bus 100 × 60/200 = <b>30</b>; Train 100 × 40/200 = <b>20</b>. The same for both rows.</li>
+<li><b>Male row:</b> (60 − 50)²/50 = 100/50 = 2; (20 − 30)²/30 = 100/30 = 3.33; (20 − 20)²/20 = 0</li>
+<li><b>Female row:</b> (40 − 50)²/50 = 2; (40 − 30)²/30 = 3.33; (20 − 20)²/20 = 0</li>
+<li><b>χ²</b> = 2 + 3.33 + 0 + 2 + 3.33 + 0 = <b>10.67</b></li>
+<li><b>df</b> = (2 − 1)(3 − 1) = <b>2</b>.</li>
+<li><b>Compare:</b> at α = 0.05 the critical value is 5.991. 10.67 > 5.991 → correlated. But at α = 0.001 the critical value is 13.816, and 10.67 &lt; 13.816 → not significant at that stricter level. <b>Always say which level you used.</b></li></ol>
+
 </div>
 
 <div class="ws" id="sv-cov">
@@ -2052,6 +2108,22 @@ d<sub>∞</sub>(x2, x3) = max(|3 − 2|, |5 − 0|) = max(1, 5) = <b>5</b><br>On
 <li><b>Average product:</b> E(A·B) = 212 / 5 = 42.4</li>
 <li><b>Subtract:</b> Cov = 42.4 − 4 × 9.6 = 42.4 − 38.4 = <b>4</b></li>
 <li><b>Interpret:</b> Cov > 0, so the stocks <b>rise together</b>.</li></ol>
+<h4>Understand it first: the "deviation" form shows what covariance measures</h4>
+<div class="formula">\[ Cov(A,B)=\frac{1}{n}\sum(a_i-\bar A)(b_i-\bar B) \]</div>
+<p>For each pair, ask: <b>is A above or below its mean, and is B above or below its mean?</b> If both are above, or both below, the product is <b>positive</b>. If one is above and the other below, it's <b>negative</b>. Covariance is the average of these products.</p>
+<div class="tablewrap"><table><tr><th>A</th><th>B</th><th>A − 4</th><th>B − 9.6</th><th>product</th></tr>
+<tr><td>2</td><td>5</td><td>−2</td><td>−4.6</td><td>+9.2</td></tr><tr><td>3</td><td>8</td><td>−1</td><td>−1.6</td><td>+1.6</td></tr>
+<tr><td>5</td><td>10</td><td>1</td><td>0.4</td><td>+0.4</td></tr><tr><td>4</td><td>11</td><td>0</td><td>1.4</td><td>0</td></tr>
+<tr><td>6</td><td>14</td><td>2</td><td>4.4</td><td>+8.8</td></tr><tr><th colspan="4">Sum</th><th>20</th></tr></table></div>
+<p>Cov = 20/5 = <b>4</b>, the same as the shortcut. Every product is ≥ 0, which is why the stocks clearly "rise together".</p>
+<h4>A negative example</h4>
+<p>X = (1, 2, 3, 4) hours of gaming, Y = (8, 6, 5, 1) quiz score.</p>
+<ol class="steps"><li>Means: x̄ = 10/4 = 2.5; ȳ = 20/4 = 5.</li>
+<li>Deviations: X − 2.5 = −1.5, −0.5, 0.5, 1.5; Y − 5 = 3, 1, 0, −4.</li>
+<li>Products: −4.5, −0.5, 0, −6 → sum = −11.</li>
+<li>Cov = −11/4 = <b>−2.75</b> → as gaming goes up, the score goes down.</li></ol>
+<div class="callout warn"><span class="ttl">Covariance's size has no meaning on its own</span>A covariance of 4 is not "small" or "big": it depends on the units. Measure the stock prices in sen instead of ringgit and the covariance becomes 10,000 times bigger. That's why we standardise it into r (next section).</div>
+
 </div>
 
 <div class="ws" id="sv-corr">
@@ -2070,6 +2142,16 @@ d<sub>∞</sub>(x2, x3) = max(|3 − 2|, |5 − 0|) = max(1, 5) = <b>5</b><br>On
 <li><b>Denominator:</b> √(50 × 226) = √11300 = 106.30</li>
 <li><b>r</b> = 100 / 106.30 = <b>0.94</b> → strong positive correlation.</li>
 <li><b>Check with the other formula:</b> σ<sub>A</sub> = √(90/5 − 4²) = √2 = 1.414; σ<sub>B</sub> = √(506/5 − 9.6²) = √9.04 = 3.007; r = 4 / (1.414 × 3.007) = 0.94 ✔</li></ol>
+
+<h4>Reading r</h4>
+<div class="tablewrap"><table><tr><th>r</th><th>Meaning</th></tr>
+<tr><td>+1</td><td>perfect positive straight line</td></tr><tr><td>0.7 to 0.99</td><td>strong positive</td></tr>
+<tr><td>0.3 to 0.7</td><td>moderate positive</td></tr><tr><td>around 0</td><td>no <b>linear</b> relationship (there might still be a curved one)</td></tr>
+<tr><td>negative values</td><td>the same scale, but one goes up as the other goes down</td></tr><tr><td>−1</td><td>perfect negative straight line</td></tr></table></div>
+<p><b>Why it matters in preprocessing:</b> during <b>data integration</b>, if two numeric attributes have a very high |r| (e.g. 0.94), one is probably <b>redundant</b> (it carries the same information), so you can remove it. That's the slide's reason for computing r.</p>
+<h4>r for the gaming example (negative)</h4>
+<ol class="steps"><li>Cov = −2.75 (from above).</li><li>σ<sub>X</sub> = √(Σ(x − x̄)²/n) = √((2.25 + 0.25 + 0.25 + 2.25)/4) = √1.25 = 1.118</li>
+<li>σ<sub>Y</sub> = √((9 + 1 + 0 + 16)/4) = √6.5 = 2.550</li><li>r = −2.75/(1.118 × 2.550) = −2.75/2.851 = <b>−0.96</b> → a very strong negative correlation.</li></ol>
 <div class="callout warn"><span class="ttl">Common mistakes</span>Mixing up Σx² (square each, then add = 90) and (Σx)² (add, then square = 400). An |r| above 1 means an arithmetic error.</div>
 </div>
 
@@ -2084,6 +2166,24 @@ d<sub>∞</sub>(x2, x3) = max(|3 − 2|, |5 − 0|) = max(1, 5) = <b>5</b><br>On
 <div class="formula">\[ v'=\frac{v}{10^j} \] \[ j=\text{smallest integer with } \max|v'|\lt 1 \]</div>
 <h4>Decimal scaling: values range from −986 to 917</h4>
 <ol class="steps"><li>The largest absolute value is 986 (3 digits).</li><li>Try j = 3: 986 / 1000 = 0.986 &lt; 1 ✔ (j = 2 would give 9.86, too big).</li><li>So −986 → <b>−0.986</b>, 917 → <b>0.917</b>.</li></ol>
+<h4>Understand it first: what does each normalised number mean?</h4>
+<div class="tablewrap"><table><tr><th>Method</th><th>Result for $73,600</th><th>How to read it</th></tr>
+<tr><td>Min-max [0, 1]</td><td>0.716</td><td>71.6% of the way from the lowest income to the highest</td></tr>
+<tr><td>z-score</td><td>1.225</td><td>1.225 standard deviations <b>above</b> the average (negative = below the average)</td></tr>
+<tr><td>Decimal scaling</td><td>0.736 (j = 5)</td><td>the same digits, with the decimal point moved so the largest value is below 1</td></tr></table></div>
+<p class="small">Decimal scaling for incomes up to 98,000: try j = 4 → 98,000/10⁴ = 9.8 (too big); j = 5 → 0.98 &lt; 1 ✔. So 73,600 → 73,600/10⁵ = 0.736.</p>
+<h4>More cases</h4>
+<ol class="steps">
+<li><b>Negative z-score:</b> v = $40,000 → (40,000 − 54,000)/16,000 = −14,000/16,000 = <b>−0.875</b> (below the average).</li>
+<li><b>Min-max into another range</b>, e.g. [−1, 1]: (73,600 − 12,000)/86,000 = 0.716, then × (1 − (−1)) + (−1) = 0.716 × 2 − 1 = <b>0.433</b>.</li>
+<li><b>A new value outside the old range</b>, e.g. $110,000 with the old max of 98,000: (110,000 − 12,000)/86,000 = 1.14, which is outside [0, 1]. Min-max can't cope with values beyond the min/max it was fitted on. That's one reason to <b>save the normalisation parameters</b> and to prefer z-score when the true min/max are unknown.</li>
+<li><b>Decimal scaling with exactly 1000:</b> j = 3 gives 1000/1000 = 1, which is NOT &lt; 1, so j = 4 → 0.1.</li></ol>
+<div class="tablewrap"><table><tr><th></th><th>Min-max</th><th>z-score</th><th>Decimal scaling</th></tr>
+<tr><td>Needs</td><td>min and max</td><td>mean and SD</td><td>only the largest |v|</td></tr>
+<tr><td>Output range</td><td>exactly [new_min, new_max]</td><td>usually about −3 to 3</td><td>(−1, 1)</td></tr>
+<tr><td>Outliers</td><td>squash everything else together</td><td>less affected</td><td>set j</td></tr>
+<tr><td>Use when</td><td>the range is known and fixed</td><td>min/max unknown, or outliers present</td><td>a quick, simple rescale</td></tr></table></div>
+
 <p><b>Try it.</b> Min-max 50 into [0, 10] when the attribute ranges 20–80. Then z-score 50 with μ = 45, σ = 10.</p>
 <details class="reveal"><summary>Show step-by-step solution</summary><div class="body small">Min-max: (50 − 20)/(80 − 20) = 30/60 = 0.5; × (10 − 0) + 0 = <b>5</b>.<br>z-score: (50 − 45)/10 = <b>0.5</b>.</div></details>
 </div>
@@ -2105,6 +2205,23 @@ d<sub>∞</sub>(x2, x3) = max(|3 − 2|, |5 − 0|) = max(1, 5) = <b>5</b><br>On
 <li><b>Diaper ⇒ Beer:</b> support = 60%; confidence = 3/4 = <b>75%</b>.</li>
 <li>Written as the slide does: Beer → Diaper (60%, 100%), Diaper → Beer (60%, 75%).</li></ol>
 <div class="callout"><span class="ttl">Slide 11 example: A ⇒ C</span>Transactions: {A, B, C}, {A, C}, {A, D}, {B, E, F}. {A, C} is in 2 of 4 → support = <b>50%</b>. A is in 3 of 4. Confidence = sup{A, C} / sup{A} = 2/3 = <b>66.6%</b>.</div>
+
+<h4>Understand it first</h4>
+<p><b>Support</b> answers "how <b>common</b> is this combination?" (out of <b>all</b> transactions). <b>Confidence</b> answers "<b>when</b> X happens, how often does Y also happen?" (out of only the transactions that contain X). Confidence is a conditional probability: you shrink the world down to the X transactions and look at what fraction of them also contain Y.</p>
+<div class="figure wide"><svg viewBox="0 0 520 170" role="img" aria-label="Support versus confidence">
+<rect x="10" y="10" width="240" height="140" rx="10" class="boxf"/><text x="20" y="30" font-size="12" font-weight="700">Support: divide by ALL (5)</text>
+<g font-size="11"><rect x="25" y="45" width="36" height="36" rx="6" style="fill:var(--t4)"/><rect x="68" y="45" width="36" height="36" rx="6" style="fill:var(--t4)"/><rect x="111" y="45" width="36" height="36" rx="6" style="fill:var(--t4)"/><rect x="154" y="45" width="36" height="36" rx="6" class="boxf" style="stroke:var(--line)"/><rect x="197" y="45" width="36" height="36" rx="6" class="boxf" style="stroke:var(--line)"/>
+<text x="25" y="105">10, 20, 30 contain Beer and Diaper</text><text x="25" y="125" font-weight="700">sup = 3/5 = 60%</text></g>
+<rect x="270" y="10" width="240" height="140" rx="10" class="boxf"/><text x="280" y="30" font-size="12" font-weight="700">Conf(Diaper ⇒ Beer): divide by Diaper (4)</text>
+<g font-size="11"><rect x="285" y="45" width="36" height="36" rx="6" style="fill:var(--t4)"/><rect x="328" y="45" width="36" height="36" rx="6" style="fill:var(--t4)"/><rect x="371" y="45" width="36" height="36" rx="6" style="fill:var(--t4)"/><rect x="414" y="45" width="36" height="36" rx="6" style="fill:var(--t2);opacity:.5"/>
+<text x="285" y="105">Only the 4 Diaper baskets count;</text><text x="285" y="120">3 of them have Beer</text><text x="285" y="140" font-weight="700">conf = 3/4 = 75%</text></g></svg></div><p class="small muted swipe">↔ Swipe sideways to see the whole diagram.</p>
+<h4>Converting a percentage min_sup into a count</h4>
+<ol class="steps"><li>min_sup = 50% of 5 transactions = 2.5.</li><li>A count must be a whole number, and the itemset needs <b>at least</b> 50%, so round <b>up</b>: count ≥ <b>3</b>.</li><li>Check: 3/5 = 60% ≥ 50% ✔, but 2/5 = 40% &lt; 50% ✘.</li></ol>
+<h4>Every rule from the frequent pairs (Beer/Diaper database)</h4>
+<p class="small">With min_sup = 50% (count ≥ 3), the only frequent pair is {Beer, Diaper} (3). The other pairs: {Nuts, Diaper} 2, {Nuts, Eggs} 2, {Diaper, Eggs} 2, {Beer, Nuts} 1… are below 3.</p>
+<div class="tablewrap"><table><tr><th>Rule</th><th>Support</th><th>Confidence</th><th>Working</th></tr>
+<tr><td>Beer ⇒ Diaper</td><td>60%</td><td>100%</td><td>3 ÷ sup(Beer) 3</td></tr>
+<tr><td>Diaper ⇒ Beer</td><td>60%</td><td>75%</td><td>3 ÷ sup(Diaper) 4</td></tr></table></div>
 <div class="callout warn"><span class="ttl">Common mistakes</span>Confidence is <b>not symmetric</b>: X ⇒ Y divides by sup(X), Y ⇒ X divides by sup(Y). Support is the same for both directions.</div>
 </div>
 
@@ -2128,6 +2245,18 @@ d<sub>∞</sub>(x2, x3) = max(|3 − 2|, |5 − 0|) = max(1, 5) = <b>5</b><br>On
 <ol class="steps"><li>F₃ = {abc, abd, acd, ace, bcd}.</li><li><b>Join</b> (same first two letters): abc + abd → <b>abcd</b>; acd + ace → <b>acde</b>.</li>
 <li><b>Prune abcd:</b> its 3-subsets are abc, abd, acd, bcd. All are in F₃ ✔, so keep it.</li>
 <li><b>Prune acde:</b> its 3-subsets are acd, ace, ade, cde. <b>ade is not in F₃</b> ✘, so remove it.</li><li><b>C₄ = {abcd}</b>.</li></ol>
+<h4>Understand it first: why must they share the first k − 2 items?</h4>
+<p>To build a k-itemset you combine two (k − 1)-itemsets that differ in <b>only their last item</b>. If they share everything but the last item, the union has exactly k items. For example abc + abd → abcd (4 items). Joining abc + bcd would also give abcd, but abcd is already made from abc + abd, so the "same prefix" rule makes each candidate <b>exactly once</b>.</p>
+<p class="small">Items must be kept in a fixed (alphabetical) order for this to work: always write itemsets sorted, e.g. {B, C, E}, never {E, B, C}.</p>
+<h4>A fast way to count candidates by hand</h4>
+<div class="tablewrap"><table><tr><th>TID</th><th>Items</th><th>AC</th><th>BC</th><th>BE</th><th>CE</th></tr>
+<tr><td>10</td><td>A C D</td><td>✓</td><td></td><td></td><td></td></tr><tr><td>20</td><td>B C E</td><td></td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>30</td><td>A B C E</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>40</td><td>B E</td><td></td><td></td><td>✓</td><td></td></tr>
+<tr><th colspan="2">Count</th><th>2</th><th>2</th><th>3</th><th>2</th></tr></table></div>
+<p class="small">Put the candidates across the top and tick each transaction that contains the <b>whole</b> candidate. This avoids missing one, and the table itself shows your working.</p>
+<div class="callout warn"><span class="ttl">Apriori mistakes that lose marks</span>
+<ul style="margin:0"><li>Forgetting to <b>remove</b> infrequent items before joining (e.g. keeping D in C₂).</li><li>Joining itemsets that don't share the first k − 2 items.</li><li>Skipping the <b>prune</b> step: you must check every (k − 1)-subset, not just the two you joined.</li><li>Counting a candidate in a transaction that has only <i>some</i> of its items.</li><li>Not stating when to stop: "C₄ is empty, so the algorithm terminates".</li></ul></div>
+
 </div>
 
 <div class="ws" id="sv-rules">
@@ -2142,6 +2271,21 @@ d<sub>∞</sub>(x2, x3) = max(|3 − 2|, |5 − 0|) = max(1, 5) = <b>5</b><br>On
 <tr><td>B, E ⇒ C</td><td>2 / sup(BE) = 2/3 = 66.7%</td><td>✘</td></tr>
 <tr><td>C, E ⇒ B</td><td>2 / 2 = 100%</td><td>✔</td></tr></table></div>
 <p class="small">2³ − 2 = 6 rules. Every rule's support is 2/4 = 50%. Rules with 100% confidence are <b>exact rules</b>.</p>
+</div>
+
+<div class="ws" id="sv-eclat">
+<h3>23b. ECLAT: counting support by intersecting tid-lists</h3>
+<p><b>Idea (slides 21–23):</b> turn the database "sideways". Instead of listing the items in each transaction (<b>horizontal</b>), list the <b>transaction IDs</b> that contain each item (<b>vertical</b>, a "tid-list"). The support of an itemset is then the <b>size of the intersection</b> of its tid-lists. No extra database scan is needed.</p>
+<h4>Worked example: the TDB from slide 19 (min_sup = 2)</h4>
+<div class="tablewrap"><table><tr><th>Item</th><th>tid-list</th><th>Support</th></tr>
+<tr><td>A</td><td>{10, 30}</td><td>2</td></tr><tr><td>B</td><td>{20, 30, 40}</td><td>3</td></tr><tr><td>C</td><td>{10, 20, 30}</td><td>3</td></tr>
+<tr><td>D</td><td>{10}</td><td>1 ✘</td></tr><tr><td>E</td><td>{20, 30, 40}</td><td>3</td></tr></table></div>
+<ol class="steps">
+<li><b>2-itemsets: intersect two 1-item lists.</b> AC = {10, 30} ∩ {10, 20, 30} = {10, 30} → 2 ✔. BC = {20, 30, 40} ∩ {10, 20, 30} = {20, 30} → 2 ✔. BE = {20, 30, 40} ∩ {20, 30, 40} = {20, 30, 40} → 3 ✔. CE = {20, 30} → 2 ✔. AB = {30} → 1 ✘. AE = {30} → 1 ✘.</li>
+<li><b>3-itemsets: intersect two of its 2-subsets.</b> BCE = tid(BC) ∩ tid(BE) = {20, 30} ∩ {20, 30, 40} = {20, 30} → <b>2 ✔</b>.</li>
+<li>The same frequent itemsets as Apriori, but every count came from <b>intersecting lists</b>, not re-scanning the database.</li>
+<li><b>Depth-first:</b> ECLAT explores B → BC → BCE before moving to the next branch. Apriori works level by level (breadth-first).</li></ol>
+<div class="callout"><span class="ttl">Advantage vs disadvantage (slide 23)</span>✔ Very fast support counting. ✘ For big databases the intermediate tid-lists can become <b>too large for memory</b>.</div>
 </div>
 
 <div class="ws" id="sv-fp">
@@ -2169,6 +2313,42 @@ d<sub>∞</sub>(x2, x3) = max(|3 − 2|, |5 − 0|) = max(1, 5) = <b>5</b><br>On
 <tr><td>a</td><td>fc:3</td><td>f 3, c 3</td><td>fa, ca, fca (all :3)</td></tr>
 <tr><td>c</td><td>f:3</td><td>f 3</td><td>fc:3</td></tr></table></div>
 <p class="small">For m, the conditional tree is a <b>single branch</b> (f-c-a), so all its patterns come out "in one shot": every combination of f, c, a joined with m.</p>
+<h4>The finished tree, with the header table</h4>
+<div class="figure wide"><svg viewBox="0 0 640 330" role="img" aria-label="Final FP-tree with header table">
+<g font-size="12">
+<text x="12" y="22" font-weight="700">Header table</text>
+<g transform="translate(12,32)"><rect width="110" height="186" rx="8" class="boxf"/>
+<text x="12" y="22">f : 4</text><text x="12" y="50">c : 4</text><text x="12" y="78">a : 3</text><text x="12" y="106">b : 3</text><text x="12" y="134">m : 3</text><text x="12" y="162">p : 3</text></g>
+<text x="12" y="245" class="mut" font-size="11">Each row links to</text><text x="12" y="260" class="mut" font-size="11">every node of that</text><text x="12" y="275" class="mut" font-size="11">item, so you can</text><text x="12" y="290" class="mut" font-size="11">collect its paths</text><text x="12" y="305" class="mut" font-size="11">quickly.</text>
+<g style="stroke:var(--ink)" stroke-width="1.4"><path d="M380 38L300 78M380 38L520 78M300 92L240 132M300 92L380 132M240 146L240 186M240 200L200 240M240 200L300 240M200 254L200 294M300 254L300 294M520 92L520 132M520 146L520 186"/></g>
+<g text-anchor="middle">
+<rect x="350" y="20" width="60" height="22" rx="11" class="boxf"/><text x="380" y="35">{ }</text>
+<rect x="270" y="74" width="60" height="22" rx="11" style="fill:var(--t1);opacity:.35"/><text x="300" y="89" font-weight="700">f:4</text>
+<rect x="490" y="74" width="60" height="22" rx="11" style="fill:var(--t2);opacity:.35"/><text x="520" y="89" font-weight="700">c:1</text>
+<rect x="210" y="128" width="60" height="22" rx="11" style="fill:var(--t2);opacity:.35"/><text x="240" y="143" font-weight="700">c:3</text>
+<rect x="350" y="128" width="60" height="22" rx="11" style="fill:var(--t3);opacity:.35"/><text x="380" y="143" font-weight="700">b:1</text>
+<rect x="210" y="182" width="60" height="22" rx="11" style="fill:var(--t4);opacity:.35"/><text x="240" y="197" font-weight="700">a:3</text>
+<rect x="170" y="236" width="60" height="22" rx="11" style="fill:var(--t4);opacity:.6"/><text x="200" y="251" font-weight="700">m:2</text>
+<rect x="270" y="236" width="60" height="22" rx="11" style="fill:var(--t3);opacity:.35"/><text x="300" y="251" font-weight="700">b:1</text>
+<rect x="170" y="290" width="60" height="22" rx="11" style="fill:var(--t1);opacity:.6"/><text x="200" y="305" font-weight="700">p:2</text>
+<rect x="270" y="290" width="60" height="22" rx="11" style="fill:var(--t4);opacity:.6"/><text x="300" y="305" font-weight="700">m:1</text>
+<rect x="490" y="128" width="60" height="22" rx="11" style="fill:var(--t3);opacity:.35"/><text x="520" y="143" font-weight="700">b:1</text>
+<rect x="490" y="182" width="60" height="22" rx="11" style="fill:var(--t1);opacity:.6"/><text x="520" y="197" font-weight="700">p:1</text>
+</g></g></svg></div><p class="small muted swipe">↔ Swipe sideways to see the whole diagram.</p>
+<h4>Reading a conditional pattern base off the tree (item p)</h4>
+<ol class="steps"><li>Find <b>every</b> p node: there are two, p:2 (left branch) and p:1 (right branch).</li>
+<li>For each one, walk <b>up</b> to the root and write the items you pass, leaving out p itself: from p:2 you pass m, a, c, f → <b>fcam</b>. From p:1 you pass b, c → <b>cb</b>.</li>
+<li>Give each path <b>the count of that p node</b> (not the counts of the nodes above it): fcam:<b>2</b>, cb:<b>1</b>.</li>
+<li>Add up each item across the base: c = 2 + 1 = 3 ✔; f, a, m = 2 ✘; b = 1 ✘. Only c survives → the conditional FP-tree is {c:3} → frequent pattern <b>cp:3</b>.</li></ol>
+<h4>Mining m all the way (recursive)</h4>
+<ol class="steps">
+<li>m's base: fca:2, fcab:1 → f 3, c 3, a 3, b 1 → keep f, c, a (b is dropped). The conditional tree is the single path f:3 – c:3 – a:3.</li>
+<li>A single path means: <b>every combination</b> of its items, joined with m, is frequent with count 3.</li>
+<li>Combinations of {f, c, a}: f, c, a, fc, fa, ca, fca → add m → <b>fm, cm, am, fcm, fam, cam, fcam</b>, plus m itself (3).</li>
+<li>Done the long way it looks like this: mine "am" (its base is fc:3 → fam, cam, fcam), then "cm" (base f:3 → fcm), then "fm". You get the same list.</li></ol>
+<div class="callout warn"><span class="ttl">FP-tree mistakes that lose marks</span>
+<ul style="margin:0"><li>Not re-ordering every transaction into F-list order before inserting it (this breaks prefix sharing).</li><li>Starting a new branch when the prefix already exists. Increase the shared counts instead.</li><li>In a pattern base, using the counts of the upper nodes instead of the item's own count.</li><li>Including the item itself in its own prefix path.</li></ul></div>
+
 </div>
 
 <div class="ws" id="sv-lift">
@@ -2183,6 +2363,21 @@ d<sub>∞</sub>(x2, x3) = max(|3 − 2|, |5 − 0|) = max(1, 5) = <b>5</b><br>On
 <li><b>lift(B, ¬C)</b>: s(B ∪ ¬C) = 200/1000 = 0.2, s(¬C) = 0.25. 0.2 / (0.6 × 0.25) = 0.2 / 0.15 = <b>1.33</b> → > 1, positively correlated.</li>
 <li><b>Meaning:</b> the rule basketball ⇒ cereal [40%, 66.7%] looks strong, but lift shows playing basketball actually makes eating cereal <b>less</b> likely (66.7% vs the 75% base rate).</li></ol>
 <div class="callout"><span class="ttl">Lift ratio form (slide 37)</span>Benchmark confidence = P(consequent) = 750/1000 = 0.75. Lift ratio = confidence / benchmark = 0.667 / 0.75 = 0.89. Same answer.</div>
+<h4>Understand it first</h4>
+<p>Lift compares <b>how often B and C really occur together</b> with <b>how often they would occur together by pure chance</b> (if they were independent, P(B and C) would equal P(B) × P(C)).</p>
+<div class="formula">\[ lift=\frac{\text{actual together}}{\text{expected together}} \] \[ =\frac{s(B\cup C)}{s(B)\,s(C)}=\frac{N\times n(B,C)}{n(B)\times n(C)} \]</div>
+<p class="small">The last form uses raw <b>counts</b>, so there's no need to convert to percentages: lift = 1000 × 400 / (600 × 750) = 400,000/450,000 = 0.89 ✔</p>
+<ol class="steps"><li>If basketball and cereal were independent: 0.6 × 0.75 = 0.45, i.e. 45% of students (450) would do both.</li>
+<li>Actually only 40% (400) do both, which is <b>fewer</b> than chance → lift = 0.40/0.45 = 0.89 &lt; 1.</li>
+<li>Lift is <b>symmetric</b>: lift(B, C) = lift(C, B). Confidence is not.</li></ol>
+<h4>All four combinations</h4>
+<div class="tablewrap"><table><tr><th>Pair</th><th>Actual s</th><th>Expected s(X)s(Y)</th><th>Lift</th><th>Meaning</th></tr>
+<tr><td>B, C</td><td>0.40</td><td>0.6 × 0.75 = 0.45</td><td>0.89</td><td>negative</td></tr>
+<tr><td>B, ¬C</td><td>0.20</td><td>0.6 × 0.25 = 0.15</td><td>1.33</td><td>positive</td></tr>
+<tr><td>¬B, C</td><td>0.35</td><td>0.4 × 0.75 = 0.30</td><td>1.17</td><td>positive</td></tr>
+<tr><td>¬B, ¬C</td><td>0.05</td><td>0.4 × 0.25 = 0.10</td><td>0.50</td><td>negative</td></tr></table></div>
+<p class="small">Pattern: if B and C are negatively correlated, then B and ¬C are positively correlated. Basketball players are less likely to eat cereal (and more likely to skip it).</p>
+
 </div>
 
 <div class="ws" id="sv-chi4">
@@ -2193,6 +2388,8 @@ d<sub>∞</sub>(x2, x3) = max(|3 − 2|, |5 − 0|) = max(1, 5) = <b>5</b><br>On
 <li><b>Cells:</b> (400 − 450)²/450 = 2500/450 = 5.56; (350 − 300)²/300 = 2500/300 = 8.33; (200 − 150)²/150 = 2500/150 = 16.67; (50 − 100)²/100 = 2500/100 = 25.</li>
 <li><b>Sum:</b> χ² = 5.56 + 8.33 + 16.67 + 25 = <b>55.56</b></li>
 <li><b>Direction:</b> χ² > 0 only says "correlated", not which way. Observed (B, C) = 400 is <b>below</b> expected 450, so they are <b>negatively</b> correlated.</li></ol>
+<div class="callout"><span class="ttl">Lift vs χ², side by side</span>Both use the same expected count (450). Lift = observed/expected = 400/450 = 0.89 gives the <b>direction</b> at a glance. χ² adds up the squared gaps over all four cells (55.56) to measure <b>how strong</b> the departure from independence is. Compare it with the critical value (df = 1, 10.828 at 0.001): 55.56 > 10.828 → significant. Neither is null-invariant, which is the next section.</div>
+
 </div>
 
 <div class="ws" id="sv-null">
@@ -2217,6 +2414,26 @@ d<sub>∞</sub>(x2, x3) = max(|3 − 2|, |5 − 0|) = max(1, 5) = <b>5</b><br>On
 <li><b>IR</b> = |11,000 − 1,100| / (11,000 + 1,100 − 1000) = 9,900 / 11,100 = <b>0.89</b> → very imbalanced</li>
 <li><b>Conclusion (slide 44–45):</b> Kulc = 0.5 says <b>neutral</b>, and IR = 0.89 says <b>imbalanced</b>. Together they give the clearest picture, which is why the slides recommend <b>Kulczynski + IR</b>.</li></ol>
 <p class="small">Check D4 (mc = ¬mc = m¬c = 1000): m = c = 2000, so every confidence = 0.5 and Kulc = 0.5. IR = 0/3000 = 0 → neutral and balanced.</p>
+
+<h4>Every dataset from the slide, all measures (check your own working)</h4>
+<div class="tablewrap"><table><tr><th>Data</th><th>mc</th><th>¬mc</th><th>m¬c</th><th>¬m¬c</th><th>lift</th><th>χ²</th><th>AllConf</th><th>MaxConf</th><th>Kulc</th><th>Cosine</th><th>IR</th></tr>
+<tr><td>D1</td><td>10,000</td><td>1,000</td><td>1,000</td><td>100,000</td><td>9.26</td><td>90,557</td><td>0.91</td><td>0.91</td><td>0.91</td><td>0.91</td><td>0</td></tr>
+<tr><td>D2</td><td>10,000</td><td>1,000</td><td>1,000</td><td>100</td><td>1</td><td>0</td><td>0.91</td><td>0.91</td><td>0.91</td><td>0.91</td><td>0</td></tr>
+<tr><td>D3</td><td>100</td><td>1,000</td><td>1,000</td><td>100,000</td><td>8.44</td><td>670</td><td>0.09</td><td>0.09</td><td>0.09</td><td>0.09</td><td>0</td></tr>
+<tr><td>D4</td><td>1,000</td><td>1,000</td><td>1,000</td><td>100,000</td><td>25.75</td><td>24,740</td><td>0.5</td><td>0.5</td><td>0.5</td><td>0.5</td><td>0</td></tr>
+<tr><td>D5</td><td>1,000</td><td>100</td><td>10,000</td><td>100,000</td><td>9.18</td><td>8,173</td><td>0.09</td><td>0.91</td><td>0.5</td><td>0.29</td><td>0.89</td></tr>
+<tr><td>D6</td><td>1,000</td><td>10</td><td>100,000</td><td>100,000</td><td>1.97</td><td>965</td><td>0.01</td><td>0.99</td><td>0.5</td><td>0.10</td><td>0.99</td></tr></table></div>
+<h4>How to read the table</h4>
+<ol class="steps"><li><b>D1 vs D2:</b> only ¬m¬c changes (100,000 → 100). Lift drops from 9.26 to 1 and χ² from 90,557 to 0, yet the four null-invariant measures stay at 0.91. Milk and coffee clearly go together in both (10,000 of the 11,000 milk buyers also buy coffee).</li>
+<li><b>D3:</b> mc = 100 is small compared with m = c = 1,100 → every null-invariant measure says 0.09 (negative), but lift (8.44) wrongly says positive because of the 100,000 null transactions.</li>
+<li><b>D4:</b> everything null-invariant = 0.5 → neutral; IR = 0 → balanced. Lift says 25.75, which is misleading.</li>
+<li><b>D5 and D6:</b> the null-invariant measures <b>disagree</b> (0.09 vs 0.91, or 0.01 vs 0.99). Kulc stays at 0.5 (neutral), and IR (0.89, 0.99) reveals that the data is very <b>imbalanced</b>. So you report Kulc + IR together.</li></ol>
+<h4>D1 worked in full (the balanced, positive case)</h4>
+<ol class="steps"><li>m = 10,000 + 1,000 = 11,000; c = 10,000 + 1,000 = 11,000.</li>
+<li>Both confidences: 10,000/11,000 = 0.909.</li>
+<li>All_conf = max_conf = Kulc = cosine = <b>0.91</b>; IR = |11,000 − 11,000|/(11,000 + 11,000 − 10,000) = 0/12,000 = <b>0</b>.</li>
+<li>Lift = (10,000/112,000)/((11,000/112,000)(11,000/112,000)) = 112,000 × 10,000/(11,000 × 11,000) = <b>9.26</b>.</li></ol>
+<div class="callout exam"><span class="ttl">"Which measure should be used?": answer template</span>For large transaction databases with many null transactions, use a <b>null-invariant</b> measure. The slides recommend <b>Kulczynski together with the Imbalance Ratio</b>: Kulc tells you positive, neutral or negative, and IR tells you whether the two supports are balanced. Lift and χ² should not be relied on, because they change when the number of null transactions changes.</div>
 <div class="callout"><span class="ttl">Why lift and χ² fail here</span>They use ¬m¬c (the null transactions) through the grand total, so adding or removing null transactions changes them. In D1 vs D2 only ¬m¬c differs, yet lift goes from 9.26 to 1. The null-invariant measures stay at 0.91 for both.</div>
 </div>
 </section>
@@ -2396,10 +2613,11 @@ B, E</textarea>
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<script defer src="js/questions.js?v=1797848031"></script>
-<script defer src="js/questions2.js?v=1797848031"></script>
-<script defer src="js/mocks.js?v=1797848031"></script>
-<script defer src="js/videos.js?v=1797848031"></script>
-<script defer src="js/app.js?v=1797848031"></script>
+<script defer src="js/questions.js?v=1797919945"></script>
+<script defer src="js/questions2.js?v=1797919945"></script>
+<script defer src="js/hints.js?v=1797919945"></script>
+<script defer src="js/mocks.js?v=1797919945"></script>
+<script defer src="js/videos.js?v=1797919945"></script>
+<script defer src="js/app.js?v=1797919945"></script>
 </body>
 </html>

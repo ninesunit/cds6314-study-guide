@@ -75,6 +75,7 @@
 <p><b>How to handle noise:</b> <b>binning</b>, <b>regression</b> (fit the data to a function), <b>clustering</b> (detect and remove outliers), and <b>semi-supervised</b> combined computer + human inspection (the computer flags suspicious values and a human checks them).</p>
 
 <h2 id="t3-binning">3.3 Binning (smoothing noisy data) ★ calculation</h2>
+<p class="small"><a class="srcchip" href="#sv-binning" style="text-decoration:none">🧮 Step-by-step working: binning (equal-depth, equal-width, smoothing, awkward cases) →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Sort</b> the data, then split it into bins.</li><li><b>Equal-width</b>: same range per bin. <b>Equal-depth</b>: same count per bin.</li><li>Then replace each value with the bin's <b>mean</b>, <b>median</b> or <b>closest boundary</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 11</span>First sort data and partition into (equal-frequency) bins. Then one can smooth by bin means, bin median, bin boundaries ... Each bin value is then replaced by the <b>closest boundary value</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 12</span>Equal-width ... W = (B – A)/N ... outliers may dominate presentation. Skewed data is not handled well. Equal-depth ... each containing approximately same number of samples.</blockquote>
 
 <div class="grid two">
@@ -140,6 +141,7 @@
 <div class="callout"><span class="ttl">From Tutorial 3: merging in pandas</span><code>pd.merge(df1, df2, on="key", how=...)</code> works like SQL joins. <b>inner</b> keeps only matching keys; <b>outer</b> keeps all keys from both (NaN where there's no match); <b>left</b> keeps all left rows; <b>right</b> keeps all right rows. <code>pd.concat([df1, df2], axis=0)</code> stacks rows; <code>axis=1</code> stacks columns. BigMart: <code>test.csv</code> lacks the <code>Item_Outlet_Sales</code> column, so concatenating train and test by rows gives NaN for test sales.</div>
 
 <h2 id="t3-chi">3.5 Correlation analysis for nominal data: χ² (chi-square) test ★</h2>
+<p class="small"><a class="srcchip" href="#sv-chi3" style="text-decoration:none">🧮 Step-by-step working: χ² (expected counts explained, hypotheses, critical values, a 2×3 example) →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>The <b>χ² test</b> checks whether two <b>categorical</b> attributes are related.</li><li>Expected count = <b>row total × column total ÷ grand total</b>.</li><li>If χ² is <b>bigger than the table value</b>, they are correlated. Correlation is <b>not causation</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 22</span>Null hypothesis: The two distributions (attributes) are <b>independent</b> (no correlation) ... <b>The larger the χ² value, the more likely the variables are related</b> ... Correlation does not imply causality.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 24</span>Compute the degree of freedom, (row − 1) × (column − 1) ... 507.93 &gt; 10.828. It shows that gender and preferred_reading are correlated in the group.</blockquote>
 
 <div class="formula">\[ \chi^2=\sum\frac{(O_i-E_i)^2}{E_i},\qquad E_{ij}=\frac{\text{row}_i\ \text{total}\times\text{col}_j\ \text{total}}{n},\qquad df=(r-1)(c-1) \]</div>
@@ -161,6 +163,7 @@
 <div class="callout"><span class="ttl">Tutorial 3 / scipy version</span><code>chi2_contingency(pd.crosstab(a, b))</code> returns <code>(chi2, p, dof, expected)</code>. Interpret it with the <b>p-value</b>: if <b>p ≤ α (0.05)</b>, the attributes are <b>dependent</b> (reject H₀); otherwise they're independent. That's equivalent to comparing χ² with the critical value. (Common critical values: df = 1 → 3.841 at 0.05, 10.828 at 0.001.)</div>
 
 <h2 id="t3-cov">3.6 Covariance for numeric data ★</h2>
+<p class="small"><a class="srcchip" href="#sv-cov" style="text-decoration:none">🧮 Step-by-step working: covariance (deviation table, a negative example) →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Covariance</b> tells you whether two numbers move together (+) or opposite (−).</li><li>Formula: <b>average of (a×b) − (mean a × mean b)</b>.</li><li>Independent means Cov = 0, but Cov = 0 does <b>not</b> always mean independent.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 27</span>Positive covariance: If Cov &gt; 0. Negative covariance: If Cov &lt; 0. Independence: If X_A and X_B are independent, Cov = 0 <b>but the reverse is not true</b>.</blockquote>
 
 <div class="formula">\[ E(A)=\bar A=\frac{\sum a_i}{n},\qquad Cov(A,B)=E(A\cdot B)-\bar A\,\bar B=\frac{\sum a_ib_i}{n}-\bar A\bar B \]</div>
@@ -172,6 +175,7 @@
 <p class="small">Variances are on the diagonal, and the matrix is symmetric. PCA uses the eigenvectors of this matrix.</p>
 
 <h2 id="t3-corr">3.7 Correlation coefficient (Pearson's r) ★</h2>
+<p class="small"><a class="srcchip" href="#sv-corr" style="text-decoration:none">🧮 Step-by-step working: correlation r (both formulas, how to read r) →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Correlation r</b> = covariance <b>divided by both SDs</b>, so it has no units.</li><li>It always lies <b>between −1 and +1</b>: + means they go up together, − means opposite, 0 means unrelated.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 31</span>Correlation coefficient between two variables ... is the standard covariance, obtained by <b>normalizing the covariance with the standard deviation</b> of each variable. Also known as <b>Pearson's product moment coefficient</b>.</blockquote>
 
 <div class="formula">\[ r_{A,B}=\frac{Cov(A,B)}{\sigma_A\sigma_B}\qquad\text{or}\qquad r=\frac{n\sum xy-(\sum x)(\sum y)}{\sqrt{[n\sum x^2-(\sum x)^2][n\sum y^2-(\sum y)^2]}} \]</div>
@@ -270,6 +274,7 @@
 <p>Create new attributes that capture important information more effectively: <b>attribute extraction</b> (domain-specific), <b>mapping to a new space</b> (Fourier/wavelet, not covered), and <b>attribute construction</b> (combining features, e.g. <i>area = height × width</i>; data discretisation).</p>
 
 <h2 id="t3-trans">3.10 Data transformation and normalisation ★</h2>
+<p class="small"><a class="srcchip" href="#sv-norm" style="text-decoration:none">🧮 Step-by-step working: min-max, z-score and decimal scaling (more cases and a comparison) →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Normalization <b>rescales</b> numbers so that no attribute dominates.</li><li><b>Min-max</b> maps values to a range like [0, 1]. <b>Z-score</b> = (v − mean)/SD. <b>Decimal scaling</b> = divide by 10ʲ.</li><li>Use z-score when the <b>min/max are unknown or there are outliers</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 55</span>Z-score ... useful when the actual minimum and maximum of attribute A are unknown, or when there are outliers that dominate the min-max normalization.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 3, slide 56</span>Necessary to save the normalization parameters ... so that future data can be normalized in a uniform manner. <b>Normalizing the data attempts to give all attributes an equal weight</b>.</blockquote>
 
 <p>A function that maps the entire set of values of an attribute to a new set of replacement values, such that <b>each old value can be identified with one of the new values</b>. Methods: <b>smoothing</b> (remove noise), <b>attribute construction</b>, <b>aggregation</b> (summarisation, data cubes), <b>normalisation</b> (scale to a smaller range), and <b>discretisation</b> (concept hierarchy climbing).</p>

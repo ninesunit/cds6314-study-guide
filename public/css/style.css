@@ -237,3 +237,13 @@ body.quick .page.topic h2{margin-top:1.6em}
 .ws .steps > li{margin-bottom:6px}
 @media (max-width:600px){.ws{padding:12px 12px;border-radius:12px}}
 @media (max-width:420px){.ws .formula .katex-display{font-size:.95em}}
+
+/* hints */
+details.hint{margin:8px 0 4px;border:1px dashed var(--line);border-radius:10px;background:rgba(255,214,0,.08)}
+details.hint>summary{cursor:pointer;padding:6px 12px;font-size:.88rem;font-weight:600;color:var(--muted);list-style:none;min-height:36px;display:flex;align-items:center}
+details.hint>summary::-webkit-details-marker{display:none}
+details.hint[open]>summary{color:var(--ink)}
+details.hint .hintbody{padding:0 12px 10px;font-size:.92rem;line-height:1.5}
+.figure.wide{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:600px){.figure.wide svg{min-width:560px}}
+.swipe{display:none;margin-top:-6px}@media (max-width:600px){.swipe{display:block}}

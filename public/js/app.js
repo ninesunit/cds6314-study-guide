@@ -34,14 +34,18 @@ let current=null;
 function show(pageId,anchor){
   const page=document.getElementById("page-"+pageId)||document.getElementById("page-home");
   const id=page.id.slice(5);
-  if(current!==id){
+  const changed=current!==id;
+  if(changed){
     $$(".page").forEach(p=>p.classList.toggle("active",p===page));
     $$(".sidebar a.nav").forEach(a=>a.classList.toggle("active",a.dataset.page===id));
     current=id; onShow(id);
   }
   mathPage(id);
   closeMenu();
-  if(anchor){const el=document.getElementById(anchor); if(el) setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),30);}
+  if(anchor){const el=document.getElementById(anchor); if(el){
+    setTimeout(()=>el.scrollIntoView({behavior:changed?"auto":"smooth",block:"start"}),30);
+    if(changed){setTimeout(()=>el.scrollIntoView({block:"start"}),350);setTimeout(()=>el.scrollIntoView({block:"start"}),900);}
+  }}
   else window.scrollTo(0,0);
 }
 function route(){
@@ -71,10 +75,14 @@ function updateProgress(){
 $$("input[data-done]").forEach(cb=>{cb.checked=!!S.done[cb.dataset.done];cb.addEventListener("change",()=>{S.done[cb.dataset.done]=cb.checked;save();updateProgress();});});
 
 /* ---------- Question rendering ---------- */
+const HINTS=window.HINTS||{};
+function hintHTML(h){return h?`<details class="hint"><summary>💡 Hint</summary><div class="hintbody">${h}</div></details>`:"";}
+function bindHint(wrap){const d=$("details.hint",wrap);if(d)d.addEventListener("toggle",()=>{if(d.open)math(d);});}
 function renderMCQ(q,{instant=true,onPick=null,state=null}={}){
   const wrap=document.createElement("div");wrap.className="q";
   const order=shuffle(q.o.map((_,i)=>i));
-  wrap.innerHTML=`<div class="qhead">${q.t?`<span class="pill t${q.t}">${TLABEL[q.t]}</span>`:""}<span>MCQ</span>${q.src?`<span class="srcchip">📖 ${q.src}</span>`:""}</div><div class="qtext">${q.q}</div><div class="opts"></div><div class="fb"></div>`;
+  wrap.innerHTML=`<div class="qhead">${q.t?`<span class="pill t${q.t}">${TLABEL[q.t]}</span>`:""}<span>MCQ</span>${q.src?`<span class="srcchip">📖 ${q.src}</span>`:""}</div><div class="qtext">${q.q}</div>${hintHTML(q.hint||HINTS[q.id])}<div class="opts"></div><div class="fb"></div>`;
+  bindHint(wrap);
   const opts=$(".opts",wrap), fb=$(".fb",wrap);
   const L="ABCDEFG";
   order.forEach((oi,pos)=>{
@@ -101,9 +109,10 @@ function renderWritten(q,{bank=true,mock=null}={}){
   const tl=q.type?TYLABEL[q.type]:"Written";
   wrap.innerHTML=`<div class="qhead">${q.t?`<span class="pill t${q.t}">${TLABEL[q.t]}</span>`:""}<span>${tl}</span>${q.marks?`<span style="margin-left:auto;font-weight:700">[${q.marks} marks]</span>`:""}</div>
   <div class="qtext">${q.q}</div>
+  ${hintHTML(q.hint||HINTS[q.id])}
   <details class="reveal"><summary>Show model answer</summary><div class="body small">${q.ans}</div></details>
   ${bank?`<div class="selfmark"><span class="small muted" style="align-self:center">Did you get it?</span><button class="btn sm-ok" type="button">✓ Got it</button><button class="btn sm-part" type="button">≈ Partly</button><button class="btn sm-no" type="button">✗ Missed it</button></div>`:""}`;
-  const det=$("details",wrap); det.addEventListener("toggle",()=>{if(det.open)math(det);});
+  bindHint(wrap);const det=$("details.reveal",wrap); det.addEventListener("toggle",()=>{if(det.open)math(det);});
   if(bank){
     const set=v=>{S.self[q.id]=v;save();paint();updateProgress();updateStats();};
     const paint=()=>{const v=S.self[q.id];$(".sm-ok",wrap).classList.toggle("on",v==="ok");$(".sm-part",wrap).classList.toggle("on",v==="part");const n=$(".sm-no",wrap);n.classList.toggle("on",v==="no");n.classList.toggle("no",v==="no");};
@@ -175,7 +184,7 @@ function mockList(){
   $("#rtStart").onclick=()=>{
     const tp=$$("#rtTopics button.on").map(b=>b.dataset.v);if(!tp.length)return ask("Pick at least one topic.","OK",false);
     const pool=BANK.filter(q=>tp.includes(q.t));
-    const mc=shuffle(pool.filter(q=>q.type==="mcq")).slice(0,15), sh=shuffle(pool.filter(q=>q.type==="short")).slice(0,3), di=shuffle(pool.filter(q=>q.type==="disc")).slice(0,1);
+    const mc=shuffle(pool.filter(q=>q.type==="mcq")).slice(0,15), sh=shuffle(pool.filter(q=>q.type==="short"||q.type==="calc")).slice(0,3), di=shuffle(pool.filter(q=>q.type==="disc")).slice(0,1);
     const m={id:"rand",title:"Random test",time:60,sections:[{name:`Section A: MCQ (${mc.length} marks)`,instr:"1 mark each.",items:mc.map(q=>Object.assign({},q,{type:"mcq"}))},{name:"Section B: Short answer / calculation",instr:"Show working.",items:sh.map(q=>Object.assign({},q,{type:"written"}))},{name:"Section C: Discussion",instr:"",items:di.map(q=>Object.assign({},q,{type:"written"}))}]};
     startMock(m,false,false);
   };
@@ -196,16 +205,17 @@ function startMock(m,timed,viewOnly){
     if(sec.instr){const p=document.createElement("p");p.className="small muted";p.textContent=sec.instr;run.appendChild(p);}
     sec.items.forEach((it,ii)=>{qn++;const key=si+"-"+ii;
       if(it.type==="mcq"){
-        const el=renderMCQ({q:`<span class="muted">Q${qn}.</span> ${it.q}`,o:it.o,a:it.a,e:it.e,src:it.src},{instant:false,onPick:v=>{picks[key]=v;}});
+        const el=renderMCQ({q:`<span class="muted">Q${qn}.</span> ${it.q}`,o:it.o,a:it.a,e:it.e,src:it.src,hint:it.hint||HINTS[it.id]||HINTS[m.id+"-"+si+"-"+ii]},{instant:false,onPick:v=>{picks[key]=v;}});
         mcqEls.push({el,key,it});run.appendChild(el);
         if(viewOnly)el.reveal(null,false);
       }else{
         const el=document.createElement("div");el.className="q";
         el.innerHTML=`<div class="qhead"><span class="muted">Q${qn}</span>${it.src?`<span class="srcchip">📖 ${it.src}</span>`:""}<span style="margin-left:auto;font-weight:700">[${it.marks} marks]</span></div><div class="qtext">${it.q}</div>
+        ${hintHTML(it.hint||HINTS[it.id]||HINTS[m.id+"-"+si+"-"+ii])}
         ${viewOnly?"":`<label class="small muted">Your answer (optional, you can also write on paper)</label><textarea style="width:100%;min-height:90px;font:15px var(--font);padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></textarea>`}
         <div class="ansbox" ${viewOnly?"":"hidden"}><details class="reveal" ${viewOnly?"":"open"}><summary>Model answer</summary><div class="body small">${it.ans}</div></details>
         ${viewOnly?"":`<div class="selfmark"><label class="small" style="align-self:center">Your mark:</label><input type="number" min="0" max="${it.marks}" step="0.5" value="0" style="width:90px;font:16px var(--font);padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"> <span class="small muted" style="align-self:center">/ ${it.marks}</span></div>`}</div>`;
-        writtenEls.push({el,it});run.appendChild(el);
+        bindHint(el);writtenEls.push({el,it});run.appendChild(el);
       }});
   });
   const res=document.createElement("div");run.appendChild(res);

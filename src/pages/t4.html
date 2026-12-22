@@ -24,6 +24,7 @@
 <p><b>Given</b> (1) a database of transactions, where (2) each transaction is a list of items bought in one visit. <b>Find ALL rules</b> that correlate the presence of one set of items with another, e.g. 98% of people who buy tyres and auto accessories also get automotive services done.</p>
 
 <h2 id="t4-sc">4.2 Itemsets, support and confidence ★</h2>
+<p class="small"><a class="srcchip" href="#sv-sc" style="text-decoration:none">🧮 Step-by-step working: support and confidence (picture, % to count, every rule) →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li><b>Support</b> = % of ALL transactions that contain X <b>and</b> Y.</li><li><b>Confidence</b> = of the transactions with X, the % that also have Y = sup(X∪Y) / sup(X).</li><li>An itemset is <b>frequent</b> if support ≥ min_sup.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 9</span>(relative) support, s: The fraction of transactions that contains X ... An itemset X is <b>frequent</b> if the support of X is no less than a min_sup threshold.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 10</span>Support, s: The probability that a transaction contains X∪Y. Confidence, c: The conditional probability that a transaction containing X also contains Y. <b>c = sup(X∪Y) / sup(X)</b>.</blockquote>
 
 <ul><li><b>Itemset</b>: a set of one or more items. A <b>k-itemset</b> has k items, X = {x₁, …, x<sub>k</sub>}.</li>
@@ -103,6 +104,7 @@ return union of all Fk</code></pre>
 <ul class="small"><li>Self-join F₃ * F₃: <b>abcd</b> from abc + abd (both share "ab"); <b>acde</b> from acd + ace (share "ac")</li><li>Pruning: the 3-subsets of acde are acd ✔, ace ✔, <b>ade ✘</b> (not in F₃), cde ✘ → <b>acde removed</b></li><li>The 3-subsets of abcd are abc ✔, abd ✔, acd ✔, bcd ✔ → kept. <b>C₄ = {abcd}</b></li></ul></div>
 
 <h2 id="t4-trace">4.5 Full Apriori trace (the classic exam question) ★</h2>
+<p class="small"><a class="srcchip" href="#sv-apr" style="text-decoration:none">🧮 Step-by-step working: the full Apriori trace, join and prune, hand-counting table →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>Write out <b>C1 → F1 → C2 → F2 → C3 → F3</b>, crossing out anything below min_sup.</li><li>Stop when no new candidates can be made.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 19</span>To generate C2, F1 join F1. To generate C3, F2 join F2.</blockquote>
 
 <div class="grid two">
@@ -145,6 +147,7 @@ return union of all Fk</code></pre>
 </svg></div>
 
 <h2 id="t4-rules">4.6 Generating association rules from frequent itemsets</h2>
+<p class="small"><a class="srcchip" href="#sv-rules" style="text-decoration:none">🧮 Step-by-step working: generating rules →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>From each frequent itemset, try every split <b>LHS ⇒ RHS</b> and keep the ones with confidence ≥ min_conf.</li><li><b>Strong rule</b> = high support <b>and</b> high confidence. <b>Exact rule</b> = 100% confidence.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 34</span>If confidence gets a value of 100% the rule is an <b>exact rule</b> ... Rules that have both high confidence and support are called <b>strong rules</b>. But strong rules are not necessarily interesting.</blockquote>
 
 <p>For each frequent itemset ℓ, generate every non-empty proper subset s. Output <b>s ⇒ (ℓ − s)</b> if <b>sup(ℓ)/sup(s) ≥ min_conf</b>. Support is automatically satisfied because ℓ is frequent. An itemset of size k gives 2<sup>k</sup> − 2 candidate rules.</p>
@@ -178,6 +181,7 @@ return union of all Fk</code></pre>
 </table></div>
 
 <h2 id="t4-eclat">4.8 ECLAT: vertical data format</h2>
+<p class="small"><a class="srcchip" href="#sv-eclat" style="text-decoration:none">🧮 Step-by-step working: ECLAT tid-list intersection →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>ECLAT stores <b>item → list of transaction IDs</b> (vertical format).</li><li>Support = <b>size of the intersection</b> of tid-lists. It's fast, but the lists can <b>use too much memory</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 23</span>Determine the support of any k-itemset by <b>intersecting tid-lists</b> of two of its (k−1) subsets. Advantage: very fast support counting. Disadvantage: intermediate tid-lists may become too large for memory.</blockquote>
 
 <p><b>ECLAT</b> (Equivalence Class Transformation) stores, for each item, the list of <b>transaction IDs (tid-list)</b> that contain it. It's a <b>depth-first search</b> using <b>set intersection</b>.</p>
@@ -189,6 +193,7 @@ return union of all Fk</code></pre>
 <li>✔ <b>Advantage</b>: very fast support counting, with no need to rescan the DB.</li><li>✘ <b>Disadvantage</b>: intermediate tid-lists can get <b>too large for memory</b>.</li></ul>
 
 <h2 id="t4-fp">4.9 FP-Growth: mining without candidate generation ★</h2>
+<p class="small"><a class="srcchip" href="#sv-fp" style="text-decoration:none">🧮 Step-by-step working: building and mining the FP-tree, step by step →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>FP-growth <b>squeezes the database into a tree</b>, so there's <b>no candidate generation</b>.</li><li>Order items by <b>frequency (F-list)</b>, insert each transaction, and share common prefixes.</li><li>Mine each item's <b>conditional pattern base</b> (its prefix paths).</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 24</span>Method to mine frequent pattern <b>without candidate generation</b>. Compress a large database into a compact structure ... avoid costly database scans.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 31</span>For single branch FP-tree, all frequent patterns can be generated <b>in one shot</b>.</blockquote>
 
 <p>FP-growth <b>compresses</b> the database into a compact <b>FP-tree</b> (highly condensed, but complete for frequent pattern mining), so it <b>avoids costly DB scans</b> (only 2 are needed). It then mines with <b>divide and conquer</b>, decomposing the task into smaller ones and testing only sub-databases. There is <b>no candidate generation</b>.</p>
@@ -249,6 +254,7 @@ return union of all Fk</code></pre>
 </table></div></div>
 
 <h2 id="t4-lift">4.10 Beyond support and confidence: lift and χ² ★</h2>
+<p class="small"><a class="srcchip" href="#sv-lift" style="text-decoration:none">🧮 Step-by-step working: lift and χ² (all four combinations) →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>High support and confidence can still be <b>misleading</b> (basketball ⇒ cereal).</li><li><b>Lift</b> compares with chance: <b>= 1</b> independent, <b>&gt; 1</b> positive, <b>&lt; 1</b> negative.</li><li><b>χ²</b> also tests the relationship; compare observed with expected to find the direction.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 36</span>lift(B, C) = 1: B and C are independent. &gt; 1: positively correlated. &lt; 1: negatively correlated ... Thus, B and C are negatively correlated since lift(B, C) &lt; 1.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 37</span>A lift ratio is greater than 1.0 suggest that there is some usefulness to the rule ... The larger the lift ratio, the greater the strength of the association.</blockquote>
 
 <h3>Why support and confidence can mislead</h3>
@@ -281,6 +287,7 @@ A lift ratio &gt; 1 suggests the rule is useful: the antecedent and consequent a
 <p>χ² = (400−450)²/450 + (350−300)²/300 + (200−150)²/150 + (50−100)²/100 = 5.56 + 8.33 + 16.67 + 25 = <b>55.56</b>. χ² = 0 means independent; χ² &gt; 0 means correlated, but <b>χ² alone doesn't give the direction</b>, so compare observed with expected: observed B∧C = 400 &lt; expected 450 → <b>negatively correlated</b>.</p>
 
 <h2 id="t4-null">4.11 Null transactions and null-invariance</h2>
+<p class="small"><a class="srcchip" href="#sv-null" style="text-decoration:none">🧮 Step-by-step working: all six datasets D1–D6 with every measure →</a></p>
 <div class="tldr" data-auto><span class="ttl">In short</span><ul><li>A <b>null transaction</b> contains <b>neither</b> item, and big databases are full of them.</li><li><b>Lift and χ² change</b> when null transactions are added, so they can lie.</li><li><b>Null-invariant</b> measures don't change: <b>AllConf, MaxConf, Kulc, Cosine, Jaccard</b>.</li></ul></div><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 39</span>Null transactions: Transactions that contain neither B nor C ... <b>Too many null transactions may spoil interestingness indication</b>.</blockquote><blockquote class="slide" data-auto><span class="ref">Slide says · Lecture 4, slide 40</span>Null invariance: Value does not change with the # of null-transactions ... χ² and lift are not null-invariant. Jaccard, cosine, AllConf, MaxConf, and Kulczynski are null-invariant measures.</blockquote>
 
 <p>A <b>null transaction</b> contains <b>neither</b> of the items being examined. Big transaction DBs are full of them: most baskets contain neither milk nor coffee.</p>
